@@ -110,5 +110,5 @@ function streetModels(gl,pos,col){
  }}
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {car,servico,autocarro,taxi,person,parcel,beacon,flush}
+ return {shadow,caixaNasMaos:p=>block(p,0,.81,.24,.43,.28,.34,[.68,.37,.14]),car,servico,autocarro,taxi,person,parcel,beacon,flush}
 }

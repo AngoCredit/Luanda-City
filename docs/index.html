@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
+<script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:6,peoes:5,radio:true,aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -22,11 +22,18 @@ async function abrir(){
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const derivados=gl.getExtension('OES_standard_derivatives');
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas;
+ uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
  uniform float sombra,altura; varying vec3 color,world; varying float haze;
  void main(){
-   world=pos;vec3 projected=sombra>.5?vec3(pos.x+.58*pos.y,.43,pos.z+.32*pos.y):pos;vec3 delta=projected-vec3(center.x,altura,center.y);
+   world=pos;
+   if(articulado>.5){
+    vec4 v=vec4(pos,1.);
+    vec3 local=mix((ossos[int(juntas.y)]*v).xyz,(ossos[int(juntas.x)]*v).xyz,juntas.z/255.);
+    world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
+   }
+   vec3 projected=sombra>.5?vec3(pos.x+.58*pos.y,.43,pos.z+.32*pos.y):world;vec3 delta=projected-vec3(center.x,altura,center.y);
    float right=delta.x*orbit.y-delta.z*orbit.x;
    float along=delta.x*orbit.x+delta.z*orbit.y;
    float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
@@ -411,7 +418,8 @@ function drawPeople(){
   if(!session||mode==='local')return null;
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  });
- rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
+ const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
+ rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
  const bases=await (await fetch('bases-servicos.json')).json();
  servicos=criarServicos({bases,locais,gps,modelos:streetModels(gl,pos,col),posicao:()=>({x,z}),
   identidade:()=>mode==='local'?'local':session?.user?.id||'local',
