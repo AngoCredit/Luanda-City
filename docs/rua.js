@@ -58,13 +58,13 @@ function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
  function step(dt){
   const k=(a,b)=>keys.has(a)||keys.has(b),forward=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown')),side=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
   if(gps.aberto){keys.clear()}else if(!pausa){
-   roda+=dt;seguro=Math.max(0,seguro-dt);if(fase===1)seg+=dt;
+   moverTrafego(dt);roda+=dt;seguro=Math.max(0,seguro-dt);if(fase===1)seg+=dt;
    if(conduz){const old=vel;
     vel+=forward*(forward<0&&vel>0?14:7)*dt;
     vel=Math.sign(vel)*Math.max(0,Math.abs(vel)-(keys.has('Space')?23:forward?.7:2.5)*dt);vel=Math.max(-4,Math.min(25,vel));
     const a=carro.angle-side*Math.sign(vel)*Math.min(1.6,Math.abs(vel)*.28)*dt,s=Math.sin(a),c=Math.cos(a),nx=carro.x+s*vel*dt,nz=carro.z+c*vel*dt;
     const passavel=[-1.8,1.8].every(front=>[-.82,.82].every(l=>livre(nx+s*front+c*l,nz+c*front-s*l)));
-    const choque=trafego().some(v=>Math.hypot(v.x-nx,v.z-nz)<2.9);
+    const choque=frota.some(v=>{const p=posicao(v),dx=nx-p.x,dz=nz-p.z;return Math.abs(dx*Math.cos(p.angle)-dz*Math.sin(p.angle))<1.88&&Math.abs(dx*Math.sin(p.angle)+dz*Math.cos(p.angle))<(v.tipo==='autocarro'?5.4:4.15)});
     if(passavel&&!choque){carro.x=nx;carro.z=nz;carro.angle=a}else{vel=0;if(!seguro&&Math.abs(old)>4){seguro=1.3;dano++;dizer('Colisão · recua para recuperar.');}}
     const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
    }else{
@@ -80,13 +80,50 @@ function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
   tempoRadar-=dt;if(tempoRadar<=0){hud();radar();tempoRadar=.1}
   const p=conduz?carro:pessoa;return{x:p.x,z:p.z,yaw:camera,pitch:conduz?.20:.155,h:conduz?8.5:5.8}
  }
- function trafego(){return [45,175,365,520].map((n,i)=>ponto((n+roda*(6+i*.7))%compr.at(-1),i%2?-1.5:1.55))}
+ const percurso=compr.at(-1),paragem=30;
+ const frota=[
+  {d:18,sentido:1,tipo:'autocarro'}, {d:78,sentido:-1,tipo:'taxi'},
+  {d:215,sentido:1,tipo:'taxi'}, {d:350,sentido:-1,tipo:'autocarro'},
+  {d:435,sentido:1,tipo:'car'}, {d:600,sentido:-1,tipo:'car'}
+ ].map(v=>({...v,vel:4,espera:0,atendeu:false}));
+ function posicao(v){
+  const p=ponto(v.d,v.sentido*1.72);
+  if(v.sentido<0)p.angle+=Math.PI;
+  return {...p,tipo:v.tipo}
+ }
+ function moverTrafego(dt){
+  const anterior=frota.map(v=>v.d);
+  for(const [i,v] of frota.entries()){
+   if(v.espera>0){v.espera=Math.max(0,v.espera-dt);continue}
+   let espaco=Infinity;
+   for(const [j,outro] of frota.entries()){
+    if(i===j||outro.sentido!==v.sentido)continue;
+    const frente=((anterior[j]-v.d)*v.sentido+percurso)%percurso;
+    espaco=Math.min(espaco,Math.max(0,frente-(outro.tipo==='autocarro'?3.45:2.3)-(v.tipo==='autocarro'?3.45:2.3)-1.4))
+   }
+   const pos=posicao(v),dirX=Math.sin(pos.angle),dirZ=Math.cos(pos.angle);
+   for(const obst of (conduz?[carro]:[pessoa,carro])){
+    const dx=obst.x-pos.x,dz=obst.z-pos.z,frente=dx*dirX+dz*dirZ;
+    if(frente>0&&Math.abs(dx*dirZ-dz*dirX)<(obst===carro?1.95:1.45))
+     espaco=Math.min(espaco,Math.max(0,frente-(v.tipo==='autocarro'?3.45:2.3)-(obst===carro?2.45:.65)))
+   }
+   const parar=v.tipo==='autocarro'&&v.sentido===1&&!v.atendeu&&v.d<=paragem;
+   const limite=parar?Math.min(espaco,paragem-v.d):espaco;
+   const alvo=Math.min(v.tipo==='autocarro'?7:9,Math.sqrt(6*limite));
+   v.vel+=Math.max(-5*dt,Math.min(2*dt,alvo-v.vel));
+   v.d+=v.sentido*Math.min(limite,v.vel*dt);
+   if(parar&&paragem-v.d<.08){v.d=paragem;v.vel=0;v.espera=5;v.atendeu=true}
+   if(v.d<0||v.d>=percurso){v.d=(v.d+percurso)%percurso;v.atendeu=false}
+  }
+ }
  function draw(){
   modelos.car(carro);
   if(!conduz)modelos.person(pessoa,passo,[.13,.37,.31],fase===1);
   if(fase===0)modelos.parcel(origem);if(fase!==2)modelos.beacon(alvos(),roda);
   modelos.person({...destino,x:destino.x+1.15},0,[.48,.21,.10]);
-  for(const [i,t] of trafego().entries())modelos.car(t,[[.11,.25,.30],[.52,.47,.40],[.12,.15,.19],[.32,.11,.08]][i]);
+  for(const v of frota){const p=posicao(v);if(Math.hypot(p.x-(conduz?carro:pessoa).x,p.z-(conduz?carro:pessoa).z)>650)continue;
+   if(v.tipo==='autocarro')modelos.autocarro(p);else if(v.tipo==='taxi')modelos.taxi(p);else modelos.car(p,[.13,.19,.23])
+  }
   for(let i=0;i<5;i++){const t=ponto(19+i*67+11*Math.sin(roda*.11+i),5.2);if(Math.cos(roda*.11+i)<0)t.angle+=Math.PI;modelos.person(t,roda*3+i,[.16+i*.04,.17,.23])}
   modelos.flush()
  }
