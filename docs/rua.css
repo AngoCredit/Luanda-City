@@ -21,3 +21,11 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
 #gps[open]{display:flex;flex-direction:column}#gps::backdrop{background:#071115c9}#gps header,#gps footer{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}#gps header{justify-content:space-between}#gps canvas{width:100%;height:0;min-height:0;flex:1;touch-action:none;cursor:crosshair}#gps select{max-width:82vw}#gps small{margin-left:auto;color:#b6c4c6}#gps button,#gps select{border:0;border-radius:4px;padding:6px;color:#142327;background:#e8e8d8}#gps output{color:#d39cf8}.rua-nav>button{width:calc(100% - 6px)}
 #autoradio{border-top:1px solid #80968b70;margin-top:8px;padding-top:6px}#autoradio strong{font:600 14px system-ui;color:#f6dfa7}#autoradio small{display:block;color:#d6e0d9}
 #aviso-global{position:fixed;z-index:3;top:3px;left:50%;transform:translateX(-50%);max-width:45vw;background:#13382f;color:white;padding:5px 12px;border-radius:5px;overflow-wrap:anywhere;pointer-events:none}
+#abrir-telefone{position:fixed;right:16px;bottom:80px;z-index:2;background:#16352f;color:white;border:1px solid #829d8b;border-radius:20px;padding:8px 14px}
+#telefone{color:#f3f5e9;background:#152d2a;border:4px solid #425451;border-radius:22px;width:min(360px,92vw);max-height:85dvh;padding:18px;box-shadow:0 12px 50px #04131180}
+#telefone::backdrop{background:#07181380}#telefone header{display:flex;align-items:center;justify-content:space-between}
+#telefone h2,#telefone h3{margin:8px 0}#telefone nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#telefone button,#telefone nav a{margin:0;border:0;border-radius:8px;padding:10px;background:#d5e7cc;color:#183629;font:600 14px system-ui}
+#telefone nav a,#telefone nav button{text-decoration:none;display:grid;place-items:center;min-height:54px;text-align:center}
+#telefone section{border-top:1px solid #587069;padding-top:8px}#telefone li{padding:4px}#telefone a{color:inherit}
+@media(max-width:600px){#abrir-telefone{bottom:auto;top:95px;right:8px}}

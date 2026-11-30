@@ -99,5 +99,9 @@ function criarGPS(bytes,locais,ui){
  canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const r=canvas.getBoundingClientRect();select.value='';choose({x:center[0]+(e.clientX-r.left-r.width/2)/scale,z:center[1]+(e.clientY-r.top-r.height/2)/scale,name:'Ponto marcado'})}drag=null};canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{ui.querySelector('.rua-nav>button').blur()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,get aberto(){return dlg.open},radar(p,heading,goal,vehicle){player=p;rot=heading;if(goal!==mission&&!target)last=null;mission=goal;car=vehicle;updatePath();draw(mini.getContext('2d'),180,120,p.x,p.z,.47,rot,false)}}
+ return {toggle,abrirEm(x,z,heading,naRua){
+  player={x,z};rot=heading;
+  if(!naRua){mission=null;car=null;last=null}
+  updatePath();toggle()
+ },get aberto(){return dlg.open},radar(p,heading,goal,vehicle){player=p;rot=heading;if(goal!==mission&&!target)last=null;mission=goal;car=vehicle;updatePath();draw(mini.getContext('2d'),180,120,p.x,p.z,.47,rot,false)}}
 }
