@@ -1,0 +1,36 @@
+﻿function criarRadio(){
+ const estacoes=[
+  ['Rádio Mais · Luanda','https://radios2.justweb.pt/8024/stream'],
+  ['RNA · Canal A','https://paineldj5.com.br:20087/stream'],
+  ['Rádio Cinco','https://paineldj5.com.br:20088/stream'],
+  ['Ngola Yetu','https://live.paineldj.com.br/proxy/yetu?mp=/stream']
+ ];
+ const painel=document.createElement('section');painel.id='autoradio';painel.hidden=true;
+ painel.setAttribute('aria-label','Rádio do carro');
+ painel.innerHTML='<strong></strong><div><button data-ligar>Ligar rádio</button><button data-trocar>Trocar (R)</button></div><small role="status"></small>';
+ const nome=painel.querySelector('strong'),estado=painel.querySelector('small'),ligar=painel.querySelector('[data-ligar]');
+ let indice=0,audio=null,timer;
+ nome.textContent=estacoes[0][0];
+ function desligar(){
+  clearTimeout(timer);
+  if(audio){const antigo=audio;audio=null;antigo.pause();antigo.removeAttribute('src');antigo.load()}
+  ligar.textContent='Ligar rádio';estado.textContent=''
+ }
+ function tocar(){
+  desligar();const atual=new Audio();audio=atual;atual.volume=.42;
+  nome.textContent=estacoes[indice][0];ligar.textContent='Desligar';estado.textContent='A sintonizar…';
+  function falha(){if(audio!==atual)return;desligar();estado.textContent='Sem emissão. Tenta novamente ou troca de estação.'}
+  atual.onplaying=()=>{if(audio===atual){clearTimeout(timer);estado.textContent='Em direto'}};
+  atual.onerror=falha;timer=setTimeout(falha,20000);
+  atual.src=estacoes[indice][1];atual.play().catch(falha)
+ }
+ function trocar(){indice=(indice+1)%estacoes.length;tocar()}
+ ligar.onclick=()=>audio?desligar():tocar();
+ painel.querySelector('[data-trocar]').onclick=trocar;
+ window.addEventListener('keydown',e=>{
+  if(painel.hidden||document.querySelector('dialog[open]')||e.code!=='KeyR'||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();if(!e.repeat)trocar()
+ });
+ window.addEventListener('pagehide',desligar);
+ return {mostrar(contentor){contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true}}
+}

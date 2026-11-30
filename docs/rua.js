@@ -1,4 +1,4 @@
-function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
+function criarRua(gl,pos,col,ruta,livre,gps,radio,aoSair){
  const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
@@ -8,7 +8,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
  const origem=ponto(4,4.0),destino=ponto(425,4.0),keys=new Set();
  const alvos=()=>fase===0?origem:destino;
  function inicio(){
-  ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);pessoa=ponto(2,3.8);heading=pessoa.angle;camera=heading+Math.PI;ui.hidden=false;hud()
+  radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);pessoa=ponto(2,3.8);heading=pessoa.angle;camera=heading+Math.PI;ui.hidden=false;hud()
  }
  function dizer(s){mensagem=s;ate=performance.now()+2400}
  function usar(){
@@ -33,7 +33,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
     const x=carro.x+lado*right.x,z=carro.z+lado*right.z;if(livre(x,z)){pessoa={x,z,angle:carro.angle};livreSaida=true;break}}
    if(!livreSaida){dizer('Estaciona com espaço junto à porta.');return}
    conduz=false;vel=0
-  }keys.clear();hud()
+  }if(conduz)radio.mostrar(ui.querySelector(".rua-job"));else radio.ocultar();keys.clear();hud()
  }
  function hud(){
   const p=conduz?carro:pessoa,d=Math.round(distancia(p,alvos()));
@@ -128,7 +128,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
   modelos.flush()
  }
  acao.onclick=usar;carroBtn.onclick=entrar;ui.querySelector('[data-pausar]').onclick=pausar;
- ui.querySelector('[data-mapa]').onclick=()=>{ativo=false;ui.hidden=true;keys.clear();aoSair()};
+ ui.querySelector('[data-mapa]').onclick=()=>{radio.ocultar();ativo=false;ui.hidden=true;keys.clear();aoSair()};
  for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
  window.addEventListener('blur',()=>keys.clear());
  return{inicio,step,draw,input,olhar,get ativo(){return ativo}}
