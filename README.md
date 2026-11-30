@@ -19,3 +19,5 @@ Dados © colaboradores do OpenStreetMap, disponíveis sob ODbL 1.0. O recorte ca
 [OpenStreetMap e atribuição](https://www.openstreetmap.org/copyright) · [Extrato de Angola](https://download.geofabrik.de/africa/angola.html) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
 O pavimento da missão usa [Asphalt 04, da Poly Haven](https://polyhaven.com/a/asphalt_04), disponibilizado sob [CC0](https://polyhaven.com/license).
+
+O painel em /admin.html usa Supabase Auth. Os convites ficam no esquema privado luanda_gestao e só se convertem em acesso após confirmação do email. As definições são versionadas e o jogo lê a versão publicada no arranque. Ao acrescentar uma opção de gestão, implementar a validação na base de dados, o campo em docs/admin.js e o comportamento no módulo do jogo, mantendo os valores atuais como predefinições.

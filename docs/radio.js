@@ -33,5 +33,5 @@
   e.preventDefault();if(!e.repeat)trocar()
  });
  window.addEventListener('pagehide',desligar);
- return {mostrar(contentor){contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true}}
+ return {mostrar(contentor){if(!configuracaoCidade.radio)return;contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true}}
 }

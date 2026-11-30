@@ -85,7 +85,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,aoSair){
   {d:18,sentido:1,tipo:'autocarro'}, {d:78,sentido:-1,tipo:'taxi'},
   {d:215,sentido:1,tipo:'taxi'}, {d:350,sentido:-1,tipo:'autocarro'},
   {d:435,sentido:1,tipo:'car'}, {d:600,sentido:-1,tipo:'car'}
- ].map(v=>({...v,vel:4,espera:0,atendeu:false}));
+ ].slice(0,configuracaoCidade.veiculos).map(v=>({...v,vel:4,espera:0,atendeu:false}));
  function posicao(v){
   const p=ponto(v.d,v.sentido*1.72);
   if(v.sentido<0)p.angle+=Math.PI;
@@ -124,7 +124,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,aoSair){
   for(const v of frota){const p=posicao(v);if(Math.hypot(p.x-(conduz?carro:pessoa).x,p.z-(conduz?carro:pessoa).z)>650)continue;
    if(v.tipo==='autocarro')modelos.autocarro(p);else if(v.tipo==='taxi')modelos.taxi(p);else modelos.car(p,[.13,.19,.23])
   }
-  for(let i=0;i<5;i++){const t=ponto(19+i*67+11*Math.sin(roda*.11+i),5.2);if(Math.cos(roda*.11+i)<0)t.angle+=Math.PI;modelos.person(t,roda*3+i,[.16+i*.04,.17,.23])}
+  for(let i=0;i<configuracaoCidade.peoes;i++){const t=ponto(19+i*67+11*Math.sin(roda*.11+i),5.2);if(Math.cos(roda*.11+i)<0)t.angle+=Math.PI;modelos.person(t,roda*3+i,[.16+i*.04,.17,.23])}
   modelos.flush()
  }
  acao.onclick=usar;carroBtn.onclick=entrar;ui.querySelector('[data-pausar]').onclick=pausar;
