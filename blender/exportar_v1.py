@@ -17,7 +17,7 @@ assert len(mapping)<65536
 verts=np.array([k[0] for k in mapping])
 uvs=np.array([k[1:] for k in mapping],dtype='<f4')
 poses=[];rig.animation_data.use_nla=False
-for clip in ['Idle','Caminhada natural','Run','Wave']:
+for clip in ['Idle','Caminhada com apoio plantar','Run','Wave','CrouchIdle','CrouchWalk','Jump']:
     action=bpy.data.actions[clip];rig.animation_data.action=action;rig.animation_data.action_slot=action.slots[0]
     start,end=action.frame_range
     for i in range(12):
@@ -28,7 +28,7 @@ for clip in ['Idle','Caminhada natural','Run','Wave']:
         m=np.array(obj_eval.matrix_world);arr=coords.reshape(-1,3)@m[:3,:3].T+m[:3,3]
         if not poses:
             scale=1.8/(arr[:,2].max()-arr[:,2].min());floor=arr[:,2].min()
-        arr[:,2]-=floor
+        arr[:,2]-=arr[:,2].min() if clip in ('CrouchIdle','CrouchWalk') else floor
         pos=arr[verts][:,[0,2,1]]*scale*1000;pos[:,2]*=-1
         assert np.isfinite(pos).all() and np.abs(pos).max()<32767
         poses.append(pos.round().astype('<i2').tobytes())

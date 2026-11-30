@@ -1,6 +1,6 @@
 async function carregarProtagonistaV1(gl,programa,pos){
  const [res,foto]=await Promise.all([
-  fetch('modelos/protagonista-v1.bin'),
+  fetch('modelos/protagonista-v1.bin?poses=7'),
   (async()=>{const img=new Image();img.src='modelos/protagonista-v1.jpg';await img.decode();return img})()
  ]);
  if(!res.ok)throw Error('Personagem V1 indisponível');
@@ -10,7 +10,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,dados,gl.STATIC_DRAW);return b
  }
  const geometria=buffer(gl.ARRAY_BUFFER,new Uint8Array(bytes));
- const faces=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,frameOffset+4*amostras*frameSize,indices));
+ const faces=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,frameOffset+7*amostras*frameSize,indices));
  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,foto);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -22,8 +22,11 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
  const transicao=gl.getUniformLocation(programa,'v1Transicao');
  let ultimo=null,anterior=null,inicio=0;
- return function desenhar(p,fase,amplitude,corrida,tempo,acenar=false){
-  const clip=acenar?3:amplitude<.08?0:corrida?2:1,periodo=clip===1||clip===2?fase/(2*Math.PI):tempo/3;
+ return function desenhar(p,fase,amplitude,corrida,tempo,acenar=false,acoes=null){
+  let clip=amplitude<.08?0:corrida?2:1,periodo=clip?fase/(2*Math.PI):tempo/3;
+  if(acoes?.salto>=0){clip=6;periodo=Math.min(.999,acoes.salto/1.65)}
+  else if(acoes?.agachado){clip=amplitude<.08?4:5;periodo=clip===4?tempo/3:fase/(2*Math.PI)}
+  else if(acoes?.aceno>=0||acenar){clip=3;periodo=acoes?.aceno>=0?acoes.aceno/3.8:tempo/3.8}
   const progresso=((periodo%1+1)%1)*amostras,i=Math.floor(progresso),base=frameOffset+clip*amostras*frameSize;
   const amostra={clip,a:base+i*frameSize,b:base+(i+1)%amostras*frameSize,t:progresso-i},agora=performance.now();
   if(ultimo&&ultimo.clip!==clip){anterior=ultimo;inicio=agora}
