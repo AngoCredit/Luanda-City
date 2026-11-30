@@ -25,6 +25,6 @@
    gl.disableVertexAttribArray(pesos);gl.uniform1f(ativo,0)
   }
  }
- const [morador,sedan]=await Promise.all([ler('morador'),ler('sedan')]);
+ const [morador,sedan]=await Promise.all([carregarProtagonistaV1(gl,programa,pos).catch(()=>ler('morador')),ler('sedan')]);
  return {morador,sedan}
 }

@@ -1,0 +1,38 @@
+"""Run inside protagonista-v1.blend. Bake skinned clips in millimetres for WebGL."""
+import bpy, math, struct
+from pathlib import Path
+import numpy as np
+out=Path(bpy.data.filepath).parent.parent/'docs/modelos'
+rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
+obj=next(o for o in bpy.context.scene.objects if o.type=='MESH' and o.find_armature()==rig)
+mesh=obj.data;mesh.calc_loop_triangles()
+uv=mesh.uv_layers.active.data
+mapping={};indices=[]
+for tri in mesh.loop_triangles:
+    for loop in tri.loops:
+        u,v=uv[loop].uv
+        key=(mesh.loops[loop].vertex_index,round(u,6),round(v,6))
+        indices.append(mapping.setdefault(key,len(mapping)))
+assert len(mapping)<65536
+verts=np.array([k[0] for k in mapping])
+uvs=np.array([k[1:] for k in mapping],dtype='<f4')
+poses=[];rig.animation_data.use_nla=False
+for clip in ['Idle','Walk','Run','Wave']:
+    action=bpy.data.actions[clip];rig.animation_data.action=action;rig.animation_data.action_slot=action.slots[0]
+    start,end=action.frame_range
+    for i in range(12):
+        t=start+(end-start)*i/12
+        bpy.context.scene.frame_set(math.floor(t),subframe=t%1)
+        obj_eval=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        coords=np.empty(len(mesh.vertices)*3,dtype=np.float32);obj_eval.data.vertices.foreach_get('co',coords)
+        m=np.array(obj_eval.matrix_world);arr=coords.reshape(-1,3)@m[:3,:3].T+m[:3,3]
+        if not poses:
+            scale=1.8/(arr[:,2].max()-arr[:,2].min());floor=arr[:,2].min()
+        arr[:,2]-=floor
+        pos=arr[verts][:,[0,2,1]]*scale*1000;pos[:,2]*=-1
+        assert np.isfinite(pos).all() and np.abs(pos).max()<32767
+        poses.append(pos.round().astype('<i2').tobytes())
+(out/'protagonista-v1.bin').write_bytes(struct.pack('<III',len(mapping),len(indices),12)+uvs.tobytes()+b''.join(poses)+np.array(indices,dtype='<u2').tobytes())
+image=next(i for i in bpy.data.images if 'basecolor' in i.name.lower())
+image.filepath_raw=str(out/'protagonista-v1.jpg');image.file_format='JPEG';image.save()
+print('PROTAGONISTA',len(mapping),len(indices),len(poses),[len(rig.data.bones),scale])

@@ -1,0 +1,33 @@
+async function carregarProtagonistaV1(gl,programa,pos){
+ const [res,foto]=await Promise.all([
+  fetch('modelos/protagonista-v1.bin'),
+  (async()=>{const img=new Image();img.src='modelos/protagonista-v1.jpg';await img.decode();return img})()
+ ]);
+ if(!res.ok)throw Error('Personagem V1 indisponível');
+ const bytes=await res.arrayBuffer(),[vertices,indices,amostras]=new Uint32Array(bytes,0,3);
+ const uvOffset=12,frameOffset=uvOffset+vertices*8,frameSize=vertices*6;
+ function buffer(tipo,dados){
+  const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,dados,gl.STATIC_DRAW);return b
+ }
+ const geometria=buffer(gl.ARRAY_BUFFER,new Uint8Array(bytes));
+ const faces=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,frameOffset+4*amostras*frameSize,indices));
+ const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,foto);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);
+ const cor=gl.getAttribLocation(programa,'col');
+ const textura=gl.getUniformLocation(programa,'roupa');gl.uniform1i(textura,1);
+ const ativo=gl.getUniformLocation(programa,'v1Ativo'),mistura=gl.getUniformLocation(programa,'v1Mistura'),pose=gl.getUniformLocation(programa,'poseModelo');
+ const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
+ return function desenhar(p,fase,amplitude,corrida,tempo,acenar=false){
+  const clip=acenar?3:amplitude<.08?0:corrida?2:1,periodo=clip===1||clip===2?fase/(2*Math.PI):tempo/3;
+  const progresso=((periodo%1+1)%1)*amostras,i=Math.floor(progresso),base=frameOffset+clip*amostras*frameSize;
+  gl.uniform1f(ativo,1);gl.uniform1f(mistura,progresso-i);
+  gl.uniform4f(pose,p.x,p.z,Math.cos(p.angle),Math.sin(p.angle));
+  gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.vertexAttribPointer(pos,3,gl.SHORT,false,6,base+i*frameSize);
+  gl.disableVertexAttribArray(cor);gl.enableVertexAttribArray(destino);gl.vertexAttribPointer(destino,3,gl.SHORT,false,6,base+(i+1)%amostras*frameSize);
+  gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,8,uvOffset);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
+  gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0)
+ }
+}

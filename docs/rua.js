@@ -122,7 +122,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
   if(blender){
    blender.sedan(carro,giroPneus,1);modelos.shadow(carro,1.08,2.38);
    if(!conduz&&!passageiro){
-    blender.morador(pessoa,passo,amplitudePasso);modelos.shadow(pessoa,.32,.24);
+    blender.morador(pessoa,passo,amplitudePasso,keys.has("ShiftLeft")||keys.has("ShiftRight"),roda);modelos.shadow(pessoa,.32,.24);
     if(fase===1)modelos.caixaNasMaos(pessoa)
    }
   }else{
