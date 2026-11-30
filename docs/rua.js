@@ -116,9 +116,9 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,aoSair){
    if(v.d<0||v.d>=percurso){v.d=(v.d+percurso)%percurso;v.atendeu=false}
   }
  }
- function draw(){
+ function draw(passageiro=false){
   modelos.car(carro);
-  if(!conduz)modelos.person(pessoa,passo,[.13,.37,.31],fase===1);
+  if(!conduz&&!passageiro)modelos.person(pessoa,passo,[.13,.37,.31],fase===1);
   if(fase===0)modelos.parcel(origem);if(fase!==2)modelos.beacon(alvos(),roda);
   modelos.person({...destino,x:destino.x+1.15},0,[.48,.21,.10]);
   for(const v of frota){const p=posicao(v);if(Math.hypot(p.x-(conduz?carro:pessoa).x,p.z-(conduz?carro:pessoa).z)>650)continue;
@@ -131,5 +131,5 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,aoSair){
  ui.querySelector('[data-mapa]').onclick=()=>{radio.ocultar();ativo=false;ui.hidden=true;keys.clear();aoSair()};
  for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
  window.addEventListener('blur',()=>keys.clear());
- return{inicio,step,draw,input,olhar,get ativo(){return ativo}}
+ return{inicio,step,draw,input,olhar,get conduzindo(){return conduz},transportar(p){pessoa={...p};heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
 }

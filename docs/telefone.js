@@ -2,11 +2,12 @@
  const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent='Telemóvel (T)';
  const dlg=document.createElement('dialog');dlg.id='telefone';dlg.setAttribute('aria-labelledby','telefone-titulo');
  dlg.innerHTML=`<header><h2 id="telefone-titulo">Telemóvel</h2><button data-fechar aria-label="Fechar telemóvel">Fechar</button></header>
- <nav aria-label="Aplicações"><button data-mapa>Mapa</button><button data-amigos>Amigos</button><button data-servicos>Serviços públicos</button><a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer">Suporte no WhatsApp ↗</a></nav>
+ <nav aria-label="Aplicações"><button data-mapa>Mapa</button><button data-amigos>Amigos</button><button data-servicos>Serviços</button><a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer">Suporte no WhatsApp ↗</a></nav>
  <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>
- <section data-lista hidden><h3>Serviços públicos de Angola</h3>
- <p><strong>EPAL · Água de Luanda</strong><br><a href="tel:+244921553333">Ligar para +244 921 553 333</a> · <a href="https://www.epal.co.ao/contactos.php" target="_blank" rel="noopener">Contactos oficiais</a></p>
- <p><strong>ENDE · Eletricidade</strong><br><a href="https://sepe.gov.ao/catalogo/eservicos/fale-com-o-provedor-do-cliente-ende" target="_blank" rel="noopener">Contactar o provedor do cliente ↗</a></p></section>`;
+ <section data-lista hidden><h3>Serviços da cidade</h3><p>Pedidos simulados no jogo. A viatura dirige-se à rua mais próxima.</p>
+ <label>Serviço <select data-tipo></select></label><label>Destino da viagem <select data-destino></select></label>
+ <button data-solicitar>Solicitar serviço</button><button data-atender hidden></button><button data-cancelar hidden>Cancelar pedido</button>
+ <output aria-live="polite"></output><small data-bolsa></small></section>`;
  document.body.append(botao,dlg);
  const amigos=dlg.querySelector('[data-contactos]'),servicos=dlg.querySelector('[data-lista]'),lista=amigos.querySelector('ul'),estado=amigos.querySelector('p');
  let pedido=0;

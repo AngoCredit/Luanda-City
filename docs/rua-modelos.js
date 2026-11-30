@@ -59,6 +59,26 @@ function streetModels(gl,pos,col){
   block(p,0,.79,3.40,1.2,.23,.04,azul);
  }
  function taxi(p){car(p,[.92,.54,.055]);block(p,0,1.55,-.10,.42,.15,.25,[1,.75,.19])}
+ function servico(p,tipo){
+  if(tipo==='agua'||tipo==='bombeiros'){
+   const cor=tipo==='agua'?[.11,.41,.62]:[.70,.052,.025];
+   shadow(p,1.18,3.10);
+   for(const x of [-.98,.98])for(const z of [-1.9,1.85])wheel(p,x,z);
+   block(p,0,.42,0,2.1,.37,5.9,cor);block(p,0,.77,1.87,2.03,1.42,1.84,cor);
+   block(p,0,1.41,2.81,1.75,.61,.04,[.05,.10,.13]);
+   if(tipo==='agua'){
+    for(let i=0;i<16;i++){
+     const a=i*Math.PI/8,b=a+Math.PI/8,r=(k,z)=>[.99*Math.cos(k),1.58+.79*Math.sin(k),z];
+     quad(p,r(a,-2.8),r(b,-2.8),r(b,.89),r(a,.89),[.48,.65,.68],.8+.16*Math.sin(a));
+     for(const z of [-2.8,.89])face(p,[0,1.58,z],r(a,z),r(b,z),cor)
+    }
+   }else{block(p,0,.78,-1.03,2,1.6,3.75,cor);for(const x of [-.4,.4])block(p,x,2.4,-1,.08,.08,3.8,[.57,.60,.59])}
+  }else{
+   car(p,tipo==='policia'?[.075,.145,.32]:[.58,.29,.12]);
+   if(tipo==='policia')block(p,0,1.57,-.1,.90,.16,.28,[.08,.25,.95]);
+   else block(p,0,.91,-1.65,.85,.56,.67,[.76,.36,.065])
+  }
+ }
  function limb(p,a,b,r1,r2,c){
   const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d)||1;
   const u=[d[1],-d[0],0],l=Math.hypot(...u)||1;for(let i=0;i<3;i++)u[i]/=l;
@@ -90,5 +110,5 @@ function streetModels(gl,pos,col){
  }}
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {car,autocarro,taxi,person,parcel,beacon,flush}
+ return {car,servico,autocarro,taxi,person,parcel,beacon,flush}
 }
