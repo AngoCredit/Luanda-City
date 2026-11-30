@@ -340,14 +340,31 @@ function drawPeople(){
     entrega=criarEntrega(gl,pos,col,await res.json(),()=>{
      ({x,z,h,yaw,pitch,walking}=anterior);setTop(anterior.topView);
      document.querySelector('aside').hidden=false;keys.clear();canvas.focus()
-    },piso.livre);
+    },passagemLivre);
    }
    anterior={x,z,h,yaw,pitch,topView,walking};
    walking=false;toggle();setTop(false);keys.clear();entrega.inicio();document.querySelector('aside').hidden=true;canvas.focus()
   }catch(e){note(e.message)}finally{iniciarEntrega.disabled=false}
  };
+ // Pilot street furniture recovered from the original Luanda City models.
+ const mobiliario=await fetch('marginal-piloto.bin');
+ if(!mobiliario.ok)throw Error('Falha ao carregar o mobiliário da Marginal');
+ const verticesPiloto=await mobiliario.arrayBuffer(),piloto=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,piloto);gl.bufferData(gl.ARRAY_BUFFER,verticesPiloto,gl.STATIC_DRAW);
+ const obstaculos=[[-331.02961, 243.95413, 0.91837, 0.39571, 0.9, 0.29], [-325.87551, 247.15495, 0.91837, 0.39571, 0.32, 0.32], [-313.4617, 252.18861, 0.93804, 0.34653, 2.1, 1]];
+ function passagemLivre(x,z){
+  return piso.livre(x,z)&&!obstaculos.some(([cx,cz,dx,dz,largura,fundo])=>{
+   const u=x-cx,v=z-cz;
+   return Math.abs(u*dx+v*dz)<largura+.25&&Math.abs(u*dz-v*dx)<fundo+.25;
+  });
+ }
+ function desenharPiloto(){
+  if(Math.hypot(x-obstaculos[0][0],z-obstaculos[0][1])>2500)return;
+  gl.bindBuffer(gl.ARRAY_BUFFER,piloto);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,16,0);
+  gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,16,12);gl.drawArrays(gl.TRIANGLES,0,verticesPiloto.byteLength/16);
+ }
  const rota=await (await fetch('percurso.json')).json();
- rua=criarRua(gl,pos,col,rota,piso.livre,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
+ rua=criarRua(gl,pos,col,rota,passagemLivre,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
  function entrarRua(){if(entrega?.ativo||walking||panel)return;setTop(false);keys.clear();rua.inicio();document.querySelector('aside').hidden=true;canvas.focus()}
  document.querySelector('#jogar-rua').onclick=entrarRua;
  entrarRua();
@@ -366,7 +383,7 @@ function drawPeople(){
  }
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
  gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
- desenharMarcos(angle);drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}sombras();if(rua?.ativo)rua.draw();else if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
+ desenharMarcos(angle);drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();sombras();if(rua?.ativo)rua.draw();else if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
 }
 abrir().catch(e=>document.querySelector('#estado').textContent=e.message);
