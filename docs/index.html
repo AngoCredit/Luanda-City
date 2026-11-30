@@ -1,0 +1,244 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><aside><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<script src="supabase-config.js"></script><script>
+async function abrir(){
+ const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true});
+ if(!gl)throw Error('WebGL indisponível neste navegador');
+ const response=await fetch('modelo.glb?revisao=2');if(!response.ok)throw Error('Modelo indisponível');
+ const file=await response.arrayBuffer(),n=new DataView(file).getUint32(12,true);
+ const model=JSON.parse(new TextDecoder().decode(new Uint8Array(file,20,n)));
+ const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(file,28+n),gl.STATIC_DRAW);
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const prog=gl.createProgram();
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec2 center;uniform float distanceToGround,aspect;varying vec3 color;void main(){vec3 v=pos-vec3(center.x,distanceToGround,center.y+distanceToGround*.66);float depth=dot(v,normalize(vec3(0.,-1.,-.66)));float up=dot(v,normalize(vec3(0.,.66,-1.)));gl_Position=vec4(v.x*1.30/aspect,up*1.30,depth*1.0002-2.,depth);color=col;}`));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055),1.);}`));
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Falha no programa WebGL');gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+ const keys=new Set();let x=0,z=0,h=650,previous=0;
+ const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+ onkeydown=e=>{
+  if(e.code==='Escape'){e.preventDefault();toggle();return}
+  if(panel||['SELECT','INPUT','BUTTON'].includes(document.activeElement?.tagName))return;
+  if(e.code==='Enter'&&walking){e.preventDefault();toggle('fala');return}
+  if(movement[e.code]){e.preventDefault();keys.add(e.code)}
+ };
+ onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
+ canvas.onwheel=e=>{e.preventDefault();h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))};
+ const loc=name=>gl.getUniformLocation(prog,name);
+ const center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
+ const draw=model.meshes.flatMap(m=>m.primitives).map(p=>{
+ const a=model.accessors[p.attributes.POSITION],v=model.bufferViews[a.bufferView],c=model.accessors[p.attributes.COLOR_0];
+ return {count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
+ const pos=gl.getAttribLocation(prog,'pos'),col=gl.getAttribLocation(prog,'col');gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
+ const region=await (await fetch('regiao/regiao.json?revisao=2')).json();
+const available=new Set(region.tiles), loaded=new Map(), pending=new Set();
+let desired=new Set(), lastCell='';
+const picker=document.querySelector('#local');
+for(const [name,point] of Object.entries(region.places)){
+ const option=new Option(name,name); picker.add(option);
+}
+picker.onchange=()=>{[x,z]=region.places[picker.value];h=region.detail_views?.[picker.value] ?? 650;lastCell='';canvas.focus()};
+const signalPalette=[0x53886b,0xb9984b,0xe45f49];
+async function loadTile(key){
+ pending.add(key);
+ try{
+  const res=await fetch('regiao/'+key+'.bin?revisao=2');if(!res.ok)throw Error(res.status);
+  const bytes=await res.arrayBuffer();if(!desired.has(key))return;
+  const d=new DataView(bytes),parts=[];let offset=4;
+  for(let j=0;j<d.getUint32(0,true);j++){
+   const rgb=[0,1,2].map(i=>{const s=d.getUint8(offset+i)/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4});
+   const count=d.getUint32(offset+4,true);offset+=8;
+   const signal=signalPalette.indexOf(d.getUint32(offset-8,false) >>> 8);
+   parts.push({rgb,count,offset,signal});offset+=count*12;
+  }
+  const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);loaded.set(key,{gpu,parts});
+ }catch(e){document.querySelector('#estado').textContent='Falha ao carregar setor '+key; lastCell=''}
+ finally{pending.delete(key)}
+}
+function updateTiles(){
+ const a=Math.floor(x/region.size),b=Math.floor(z/region.size),cell=a+'_'+b;
+ if(cell===lastCell)return;lastCell=cell;desired=new Set();
+ for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
+  const key=i+'_'+j;if(available.has(key))desired.add(key);
+ }
+ for(const [key,tile] of loaded)if(!desired.has(key)){gl.deleteBuffer(tile.gpu);loaded.delete(key)}
+ for(const key of desired)if(!loaded.has(key)&&!pending.has(key))loadTile(key);
+}
+function drawRegion(t){
+ const second=t/1000%20, lit=second<9?0:second<11?1:2;
+ updateTiles();gl.disableVertexAttribArray(col);
+ for(const {gpu,parts} of loaded.values()){
+  gl.bindBuffer(gl.ARRAY_BUFFER,gpu);
+  for(const part of parts){
+   gl.vertexAttrib3fv(col,part.signal>=0 && part.signal!==lit ? part.rgb.map(c=>c*.16) : part.rgb);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,12,part.offset);
+   gl.drawArrays(gl.TRIANGLES,0,part.count);
+  }
+ }
+ gl.enableVertexAttribArray(col);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+}
+
+const statusLine = document.querySelector('#vida-status');
+const controls = document.querySelector('#vida-panel');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wages = {'Jardinagem':65,'Manutenção urbana':80,'Entregas':70};
+const prices = {Cadeira:35,Mesa:55,Planta:20};
+
+let me=null, peers=[], links=[], chat=[], mode='', panel='', walking=false, polling=false, busy=false, stateVersion=0;
+const clock=()=>Math.floor(Date.now()/1000);
+function note(text){statusLine.textContent=text}
+function save(){if(mode==='local'&&me)localStorage.setItem('luanda.vida.local',JSON.stringify(me))}
+function go(p){[x,z]=p;h=32;lastCell='';keys.clear()}
+function toggle(page=''){
+ panel=page;keys.clear();controls.hidden=!page;
+ if(page) renderPanel();else canvas.focus()
+}
+const cloud=window.luandaCloud;
+const sessionKey='luanda.cloud.session';
+let session=JSON.parse(localStorage.getItem(sessionKey)||'null'),refreshing;
+async function cloudCall(path,payload,jwt){
+ const headers={apikey:cloud.key,'Content-Type':'application/json'};
+ if(jwt)headers.Authorization='Bearer '+jwt;
+ const res=await fetch(cloud.url+path,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+ const body=await res.json();
+ if(!res.ok)throw Error(body.msg||body.message||body.error_description||'Serviço indisponível.');
+ return body
+}
+function keepSession(v){session=v;localStorage.setItem(sessionKey,JSON.stringify(v))}
+async function request(action,data={}){
+ if(!session)throw Error('Entra na tua conta.');
+ if(session.expires_at<Date.now()/1000+60){
+  refreshing??=cloudCall('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(keepSession).finally(()=>refreshing=null);
+  await refreshing
+ }
+ return cloudCall('/rest/v1/rpc/luanda_vida_action',{action,data},session.access_token)
+}
+function sync(data){
+ me=data.self;peers=data.peers||[];links=data.links||[];chat=data.chat||[];
+}
+function startLife(){
+ walking=true;go(me.pos);note(me.name+' · '+(mode==='online'?'Sessão partilhada':'Vida local'));toggle();
+}
+function button(action,label,value=''){return '<button type="button" data-do="'+action+'" data-val="'+esc(value)+'">'+esc(label)+'</button>'}
+function renderPanel(){
+ const close=button('fechar','Fechar ×');let html='';
+ if(panel==='vida'){
+  html='<h2>Vida em Luanda</h2>';
+  if(!walking){html+='<form id="novo"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><label><input type="checkbox" name="adult"> Tenho 18 anos ou mais</label><div><button name="mode" value="local">Jogar localmente</button> </div><fieldset><legend>Multijogador</legend><label>Email <input type="email" name="email" autocomplete="username"></label><label>Senha <input type="password" name="password" autocomplete="current-password"></label><button name="mode" value="online">Entrar</button> <button name="mode" value="criar">Criar conta</button></fieldset><div></div></form>'}
+  else html+='<p>'+esc(me.name)+' · '+me.balance+' créditos</p>'+button('trabalho','Trabalho')+button('lar','Casa')+button('social','Pessoas')+button('gesto','Acenar')+button('explorar','Voltar à exploração');
+ }else if(panel==='trabalho'){
+  html='<h2>Trabalho</h2><p>Saldo: '+me.balance+' créditos</p>';
+  if(me.shift){const left=Math.max(0,me.shift.until-clock());html+='<p>'+esc(me.shift.job)+' · '+(left?left+' s restantes':'turno concluído')+'</p>'+button('receber','Receber pagamento')}
+  else for(const [job,pay] of Object.entries(wages))html+=button('trabalhar',job+' · 30 s · '+pay+' créditos',job);
+ }else if(panel==='lar'){
+  html='<h2>Minha casa</h2><p>'+me.balance+' créditos · '+me.items.length+'/16 peças</p><div class="room">'+me.items.map(v=>'<span title="'+esc(v)+'">'+({Planta:'🪴',Mesa:'▤',Cadeira:'🪑'}[v]||'')+'</span>').join('')+'</div>'+button('casa','Ir para casa');
+  for(const [item,price] of Object.entries(prices))html+=button('comprar',item+' · '+price,item)
+ }else if(panel==='social'){
+  html='<h2>Pessoas</h2>';
+  if(mode==='local')html+='<p>Entra no multijogador para conhecer outros jogadores.</p>';
+  else if(!peers.length)html+='<p>És o único jogador ligado.</p>';
+  else for(const p of peers){const r=links.find(r=>[r.a,r.b].includes(p.id));html+='<p>'+esc(p.name)+' · '+esc(r?.stage||'conhecido')+'</p>'+button('visitar','Visitar',p.id);
+   if(r?.offer){html+=r.sender===me.id?' Convite enviado':button('aceitar','Aceitar '+r.offer,p.id)+button('recusar','Recusar',p.id)}
+   else if(r?.stage!=='casados')html+=button('convidar',r?.stage==='amigos'?'Propor namoro':r?.stage==='namorados'?'Propor casamento':'Pedir amizade',p.id)
+  }
+ }else if(panel==='fala'){
+  html='<h2>Falar '+(mode==='online'?'nas proximidades':'localmente')+'</h2><div>'+chat.slice(-5).map(m=>'<p>'+esc(m.name)+': '+esc(m.text)+'</p>').join('')+'</div><form id="dizer"><input name="text" maxlength="160" required autocomplete="off" aria-label="Mensagem"><button>Falar</button></form>';
+ }
+ controls.innerHTML=close+html;
+ if(panel==='fala')controls.querySelector('input')?.focus()
+}
+async function act(action,value=''){
+ if(busy)return;
+ if(action==='fechar'){toggle();return}
+ if(['trabalho','lar','social'].includes(action)){toggle(action);return}
+ if(action==='sair'){localStorage.removeItem(sessionKey);session=null;action='explorar'}
+ if(action==='explorar'){if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];h=650;toggle();note('Exploração da cidade');return}
+ if(action==='visitar'){const p=peers.find(p=>p.id===value);if(p)go(p.pos);toggle();return}
+ busy=true;stateVersion++;
+ try{
+  if(mode==='online'){
+   const data=await request(action,{pos:[x,z],job:value,item:value,text:value,other:value});
+   sync(data)
+  }else if(action==='trabalhar'){if(me.shift||!(value in wages))throw Error('Turno indisponível.');me.shift={job:value,until:clock()+30}}
+  else if(action==='receber'){if(!me.shift||clock()<me.shift.until)throw Error('O turno ainda não terminou.');me.balance+=wages[me.shift.job];me.shift=null}
+  else if(action==='comprar'){if(!(value in prices)||me.balance<prices[value]||me.items.length>=16)throw Error('Compra indisponível.');me.balance-=prices[value];me.items.push(value)}
+  else if(action==='falar'){chat.push({name:me.name,text:value});chat=chat.slice(-8)}
+  else if(action==='gesto'){me.gestureUntil=clock()+4}
+  if(action==='casa'){go(me.home);me.pos=[x,z]}
+  save();if(action==='gesto')note(me.name+' acenou');if(action==='falar'){note(me.name+': '+value);toggle()}else if(panel)renderPanel()
+ }catch(e){note(e.message)}finally{busy=false}
+}
+controls.onclick=e=>{const b=e.target.closest('[data-do]');if(b)act(b.dataset.do,b.dataset.val)};
+controls.onsubmit=async e=>{
+ e.preventDefault();const form=e.target,data=new FormData(form);
+ if(form.id==='dizer'){const t=String(data.get('text')).trim();if(t)await act('falar',t);return}
+ if(busy)return;busy=true;
+ try{
+  const next=e.submitter?.value||'local';const name=String(data.get('name')).trim();if(!name)throw Error('Indica um nome.');
+  if(next==='local'){
+   const stored=localStorage.getItem('luanda.vida.local');
+   const homes=['Cazenga','Talatona','Kilamba','Maianga'];const home=region.places[homes[Math.floor(Math.random()*homes.length)]];
+   me=stored?JSON.parse(stored):{id:'local',name,home,pos:home,balance:100,items:[],shift:null,gestureUntil:0};peers=[];links=[];chat=[];
+  }else{
+
+   if(next==='criar'||!session){
+    const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
+    if(!email||password.length<6)throw Error('Indica o email e uma senha de pelo menos seis caracteres.');
+    const result=await cloudCall(next==='criar'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
+    if(!result.access_token){note('Confirma o email e depois escolhe Entrar.');return}
+    keepSession(result)
+   }
+   sync(await request('entrar',{name,adult:data.get('adult')==='on'}));
+  }
+  mode=next==='local'?'local':'online';save();startLife()
+ }catch(err){note(err.message)}finally{busy=false}
+};
+document.querySelector('#vida-abrir').onclick=()=>toggle(panel==='vida'?'':'vida');
+setInterval(async()=>{
+ if(!walking||busy)return;
+ if(mode==='local'){me.pos=[x,z];save();if(panel==='trabalho')renderPanel();return}
+ if(polling)return;polling=true;const version=stateVersion;
+ try{const data=await request('estado',{pos:[x,z]});if(walking&&mode==='online'&&version===stateVersion){sync(data);if(panel==='social'||panel==='trabalho')renderPanel();if(!panel&&chat.length)note(chat.at(-1).name+': '+chat.at(-1).text)}}
+ catch(e){note('Ligação interrompida. A tentar novamente…')}finally{polling=false}
+},1000);
+window.addEventListener('pagehide',()=>{if(walking&&mode==='local'){me.pos=[x,z];save()}});
+const peopleBuffer=gl.createBuffer();
+const cloth={own:[.84,.21,.11],peer:[.09,.49,.52],skin:[.29,.135,.08],legs:[.04,.07,.095],hair:[.045,.032,.026]};
+function drawPeople(){
+ if(!walking)return;
+ const vertices=[];
+ function cube(cx,cy,cz,w,d,height,color){
+  const corners=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]];
+  for(const [a,b,c,e,light] of [[4,5,6,7,1],[0,1,5,4,.72],[1,2,6,5,.82],[2,3,7,6,.90],[3,0,4,7,.76]]){
+   for(const i of [a,b,c,a,c,e]){
+    const [dx,dy,dz]=corners[i];vertices.push(cx+dx*w/2,cy+dy*height,cz+dz*d/2,...color.map(v=>v*light));
+   }
+  }
+ }
+ function avatar(px,pz,own,wave){
+  const y=.32;
+  cube(px-.11,y,pz,.16,.19,.72,cloth.legs);cube(px+.11,y,pz,.16,.19,.72,cloth.legs);
+  cube(px,y+.70,pz,.42,.25,.68,own?cloth.own:cloth.peer);
+  cube(px-.26,y+.83,pz,.12,.15,.46,cloth.skin);
+  cube(px+.26,y+(wave?1.27:.83),pz,.12,.15,.46,cloth.skin);
+  cube(px,y+1.38,pz,.29,.26,.33,cloth.skin);
+  cube(px,y+1.69,pz,.30,.27,.09,cloth.hair)
+ }
+ for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock());
+ avatar(x,z,true,me.gestureUntil>clock());gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+ gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
+ gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+}
+
+ function frame(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;
+ const held=new Set([...keys].map(code=>movement[code]));
+ const dx=Number(held.has('right'))-Number(held.has('left')), dz=Number(held.has('down'))-Number(held.has('up'));
+ const step=dt*(walking?5.5:Math.min(220,h*.65))/Math.max(1,Math.hypot(dx,dz));
+ x=Math.max(region.bounds[0],Math.min(region.bounds[2]-1,x+step*dx));z=Math.max(region.bounds[1],Math.min(region.bounds[3]-1,z+step*dz));
+ const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
+ gl.viewport(0,0,w,y);gl.clearColor(.23,.57,.61,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);
+ drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}drawPeople();requestAnimationFrame(frame)}
+ document.querySelector('#estado').textContent='WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
+}
+abrir().catch(e=>document.querySelector('#estado').textContent=e.message);
+</script></html>

@@ -1,0 +1,19 @@
+# Luanda City
+
+## Jogar
+
+Abre a cena principal com o Godot 4.7.2 ou serve a pasta docs com um servidor HTTP estático. Para o GitHub Pages, usa docs como pasta de publicação. Para testar no computador, executa python -m http.server 8765 --bind 127.0.0.1 --directory docs na raiz do repositório.
+
+O seletor de locais permite explorar a cidade. Em Vida em Luanda, escolhe o modo local ou entra com uma conta por email. WASD e as setas deslocam a personagem, a roda do rato altera o zoom, Enter abre a fala e Esc fecha o painel. O turno de trabalho dura 30 segundos. A decoração é guardada no inventário da casa. As amizades e relações entre jogadores requerem aceitação do destinatário. Os gestos e a conversa são transmitidos por consulta periódica.
+
+## Dados e serviços
+
+A simulação local é guardada no navegador ou em user:// no Godot. O multijogador usa Supabase Auth e a função luanda_vida_action no projeto Luanda City. O cliente contém apenas a chave publicável. O ficheiro supabase/luanda_vida.sql regista o esquema já aplicado. As tabelas da simulação ficam num esquema privado e as regras de saldo e de convites são verificadas no servidor. A autenticação usa confirmação de email conforme a configuração do projeto.
+
+No Godot, a variável GOOGLE_MAPS_STATIC_KEY permite usar o minimapa Google com a Maps Static API ativa.
+
+## Cartografia
+
+Dados © colaboradores do OpenStreetMap, disponíveis sob ODbL 1.0. O recorte cartográfico dos setores e do modelo deriva do extrato de Angola da Geofabrik. As alturas estimadas, a vegetação ilustrativa e as fases dos semáforos são aproximações para o jogo.
+
+[OpenStreetMap e atribuição](https://www.openstreetmap.org/copyright) · [Extrato de Angola](https://download.geofabrik.de/africa/angola.html) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
