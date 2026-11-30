@@ -17,7 +17,7 @@ assert len(mapping)<65536
 verts=np.array([k[0] for k in mapping])
 uvs=np.array([k[1:] for k in mapping],dtype='<f4')
 poses=[];rig.animation_data.use_nla=False
-for clip in ['Idle','Passada da Marginal','Run','Wave']:
+for clip in ['Idle','Caminhada natural','Run','Wave']:
     action=bpy.data.actions[clip];rig.animation_data.action=action;rig.animation_data.action_slot=action.slots[0]
     start,end=action.frame_range
     for i in range(12):
