@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
-<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><aside><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><aside><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="supabase-config.js"></script><script>
 async function abrir(){
  const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true});
@@ -11,10 +11,40 @@ async function abrir(){
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(file,28+n),gl.STATIC_DRAW);
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec2 center;uniform float distanceToGround,aspect;varying vec3 color;void main(){vec3 v=pos-vec3(center.x,distanceToGround,center.y+distanceToGround*.66);float depth=dot(v,normalize(vec3(0.,-1.,-.66)));float up=dot(v,normalize(vec3(0.,.66,-1.)));gl_Position=vec4(v.x*1.30/aspect,up*1.30,depth*1.0002-2.,depth);color=col;}`));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055),1.);}`));
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;
+ uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
+ varying vec3 color; varying float haze;
+ void main(){
+   vec3 delta=pos-vec3(center.x,0.,center.y);
+   float right=delta.x*orbit.y-delta.z*orbit.x;
+   float along=delta.x*orbit.x+delta.z*orbit.y;
+   float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
+   float up=delta.y*orbit.w-along*orbit.z;
+   gl_Position=vec4(right*1.55/aspect,up*1.55,depth*1.00013-2.,depth);
+   color=col;haze=smoothstep(1200.,4800.,depth);
+ }`));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;varying float haze;
+ void main(){vec3 srgb=max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055);
+ gl_FragColor=vec4(mix(srgb,vec3(.75,.85,.89),haze),1.);}`));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Falha no programa WebGL');gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
- const keys=new Set();let x=0,z=0,h=650,previous=0;
+ const keys=new Set();let x=-215,z=355,h=340,previous=0;
+ let yaw=2.78,pitch=.43,topView=false,pointer=null;
+ const modeButton=document.querySelector('#camera-mode');
+ function setTop(value){topView=value;modeButton.textContent=value?'Voltar à vista 3D':'Vista de cima'}
+ modeButton.onclick=()=>{setTop(!topView);canvas.focus()};
+ canvas.style.touchAction='none';
+ canvas.onpointerdown=e=>{
+  if(pointer||e.button!==0)return;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus();
+ };
+ canvas.onpointermove=e=>{
+  if(pointer?.id!==e.pointerId)return;
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+  if(dx||dy){setTop(false);yaw-=dx*.006;pitch=Math.max(.22,Math.min(1.40,pitch+dy*.005))}
+  pointer.x=e.clientX;pointer.y=e.clientY;
+ };
+ canvas.onlostpointercapture=()=>{pointer=null};
+
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
   if(e.code==='Escape'){e.preventDefault();toggle();return}
@@ -25,7 +55,7 @@ async function abrir(){
  onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
  canvas.onwheel=e=>{e.preventDefault();h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))};
  const loc=name=>gl.getUniformLocation(prog,name);
- const center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
+ const orbit=loc('orbit'),center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
  const draw=model.meshes.flatMap(m=>m.primitives).map(p=>{
  const a=model.accessors[p.attributes.POSITION],v=model.bufferViews[a.bufferView],c=model.accessors[p.attributes.COLOR_0];
  return {count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
@@ -230,15 +260,22 @@ function drawPeople(){
  gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
 }
 
+ const ocean=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,ocean);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-30000,-3,-30000,50000,-3,-30000,50000,-3,50000,-30000,-3,-30000,50000,-3,50000,-30000,-3,50000]),gl.STATIC_DRAW);
+ function drawSea(){
+  gl.bindBuffer(gl.ARRAY_BUFFER,ocean);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
+  gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);gl.drawArrays(gl.TRIANGLES,0,6);gl.enableVertexAttribArray(col);
+ }
  function frame(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;
  const held=new Set([...keys].map(code=>movement[code]));
  const dx=Number(held.has('right'))-Number(held.has('left')), dz=Number(held.has('down'))-Number(held.has('up'));
  const step=dt*(walking?5.5:Math.min(220,h*.65))/Math.max(1,Math.hypot(dx,dz));
- x=Math.max(region.bounds[0],Math.min(region.bounds[2]-1,x+step*dx));z=Math.max(region.bounds[1],Math.min(region.bounds[3]-1,z+step*dz));
+ x=Math.max(region.bounds[0],Math.min(region.bounds[2]-1,x+step*(dx*Math.cos(yaw)+dz*Math.sin(yaw))));z=Math.max(region.bounds[1],Math.min(region.bounds[3]-1,z+step*(dz*Math.cos(yaw)-dx*Math.sin(yaw))));
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
- gl.viewport(0,0,w,y);gl.clearColor(.23,.57,.61,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);
- drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}drawPeople();requestAnimationFrame(frame)}
- document.querySelector('#estado').textContent='WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
+ gl.viewport(0,0,w,y);gl.clearColor(.75,.85,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
+ drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}drawPeople();requestAnimationFrame(frame)}
+ document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
 }
 abrir().catch(e=>document.querySelector('#estado').textContent=e.message);
 </script></html>
