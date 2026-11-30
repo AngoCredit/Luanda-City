@@ -103,6 +103,21 @@ for(const [name,point] of Object.entries(region.places)){
 const locais=await (await fetch('locais.json')).json();
 const grupo=document.createElement('optgroup');grupo.label='Locais reais de Luanda';picker.add(grupo);
 const territorios=await (await fetch('territorios.json')).json();
+const referencias=await (await fetch('referencias-zonas.json')).json();
+function referenciaProxima(municipio,x,z){
+ let melhor=null,distancia=Infinity;
+ for(const ponto of referencias){
+  const [px,pz,,raio,mun]=ponto;
+  if(mun!==municipio)continue;
+  const d=Math.hypot(x-px,z-pz);
+  if(d>raio)continue;
+  // A square or landmark identifies a smaller area than a neighbourhood centre.
+  if(!melhor||(raio<=105&&melhor[3]>105)||((raio<=105)===(melhor[3]<=105)&&d<distancia)){
+   melhor=ponto;distancia=d;
+  }
+ }
+ return melhor
+}
 for(const lugar of locais){
  lugar.x=(lugar.lon-13.2305)*110007.2;lugar.z=(-8.8085-lugar.lat)*111320;
  grupo.append(new Option(lugar.name,lugar.osm));
@@ -130,10 +145,13 @@ function mostrarTerritorio(t){
  ultimaLeitura=t;ultimoX=x;ultimoZ=z;
  const zona=territorios.find(({limites:[o,n,e,s],aneis})=>
   x>=o&&x<=e&&z>=n&&z<=s&&contemPonto(aneis[0],x,z)&&!aneis.slice(1).some(anel=>contemPonto(anel,x,z)));
- const id=zona?zona.tipo+' '+zona.nome:'';
+ const perto=zona?.tipo==='Município'?referenciaProxima(zona.nome,x,z):null;
+ const nome=perto?perto[2]:zona?.nome;
+ const descricao=perto?zona.nome+' · Perto de':zona?.tipo;
+ const id=zona?descricao+' '+nome:'';
  if(id===territorioAtual)return;
  territorioAtual=id;aviso.hidden=!zona;if(!zona)return;
- aviso.querySelector('small').textContent=zona.tipo;aviso.querySelector('strong').textContent=zona.nome;
+ aviso.querySelector('small').textContent=descricao;aviso.querySelector('strong').textContent=nome;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   aviso.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:380});
 }
