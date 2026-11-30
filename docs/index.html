@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
-<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="iniciar-entrega">Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 async function abrir(){
  const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true});
@@ -271,8 +271,11 @@ function drawPeople(){
   gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);gl.drawArrays(gl.TRIANGLES,0,6);gl.enableVertexAttribArray(col);
  }
  let anterior=null;
- document.querySelector('#iniciar-entrega').onclick=async()=>{
-  if(entrega?.ativo||busy)return;
+ const iniciarEntrega=document.querySelector('#iniciar-entrega');
+ iniciarEntrega.disabled=false;
+ iniciarEntrega.onclick=async()=>{
+  if(entrega?.ativo||busy||iniciarEntrega.disabled)return;
+  iniciarEntrega.disabled=true;
   try{
    if(!entrega){
     const res=await fetch('percurso.json');if(!res.ok)throw Error('Percurso indisponível.');
@@ -283,7 +286,7 @@ function drawPeople(){
    }
    anterior={x,z,h,yaw,pitch,topView,walking};
    walking=false;toggle();setTop(false);keys.clear();entrega.inicio();document.querySelector('aside').hidden=true;canvas.focus()
-  }catch(e){note(e.message)}
+  }catch(e){note(e.message)}finally{iniciarEntrega.disabled=false}
  };
  function frame(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;
  if(entrega?.ativo){const car=entrega.passo(dt);x=car.x;z=car.z;yaw=car.yaw;pitch=.32;h=11.5}else{
