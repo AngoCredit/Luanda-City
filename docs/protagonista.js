@@ -19,15 +19,27 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const textura=gl.getUniformLocation(programa,'roupa');gl.uniform1i(textura,1);
  const ativo=gl.getUniformLocation(programa,'v1Ativo'),mistura=gl.getUniformLocation(programa,'v1Mistura'),pose=gl.getUniformLocation(programa,'poseModelo');
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
+ const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
+ const transicao=gl.getUniformLocation(programa,'v1Transicao');
+ let ultimo=null,anterior=null,inicio=0;
  return function desenhar(p,fase,amplitude,corrida,tempo,acenar=false){
   const clip=acenar?3:amplitude<.08?0:corrida?2:1,periodo=clip===1||clip===2?fase/(2*Math.PI):tempo/3;
   const progresso=((periodo%1+1)%1)*amostras,i=Math.floor(progresso),base=frameOffset+clip*amostras*frameSize;
+  const amostra={clip,a:base+i*frameSize,b:base+(i+1)%amostras*frameSize,t:progresso-i},agora=performance.now();
+  if(ultimo&&ultimo.clip!==clip){anterior=ultimo;inicio=agora}
+  ultimo=amostra;
+  const peso=Math.min(1,(agora-inicio)/160);
+  if(peso===1)anterior=null;
+  const origem=anterior||amostra;
+  gl.uniform2f(transicao,origem.t,anterior?peso*peso*(3-2*peso):1);
   gl.uniform1f(ativo,1);gl.uniform1f(mistura,progresso-i);
   gl.uniform4f(pose,p.x,p.z,Math.cos(p.angle),Math.sin(p.angle));
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.vertexAttribPointer(pos,3,gl.SHORT,false,6,base+i*frameSize);
+  gl.enableVertexAttribArray(anteriorA);gl.vertexAttribPointer(anteriorA,3,gl.SHORT,false,6,origem.a);
+  gl.enableVertexAttribArray(anteriorB);gl.vertexAttribPointer(anteriorB,3,gl.SHORT,false,6,origem.b);
   gl.disableVertexAttribArray(cor);gl.enableVertexAttribArray(destino);gl.vertexAttribPointer(destino,3,gl.SHORT,false,6,base+(i+1)%amostras*frameSize);
   gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,8,uvOffset);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
-  gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0)
+  gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0)
  }
 }

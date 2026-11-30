@@ -5,10 +5,11 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
  return{x:a[0]+f*(b[0]-a[0])-side*sz,z:a[1]+f*(b[1]-a[1])+side*sx,angle:Math.atan2(sx,sz)}}
  const distancia=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let ativo=false,conduz=false,fase=0,vel=0,seg=0,passo=0,heading=0,carro,pessoa,camera=0,pausa=false,seguro=0,dano=0,mensagem='',ate=0,tempoRadar=0;
+ const andamento=criarAndamento();
  const origem=ponto(4,4.0),destino=ponto(425,4.0),keys=new Set();
  const alvos=()=>fase===0?origem:destino;
  function inicio(){
-  radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);pessoa=ponto(2,3.8);heading=pessoa.angle;camera=heading+Math.PI;ui.hidden=false;hud()
+  radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);pessoa=ponto(2,3.8);heading=pessoa.angle;andamento.parar(heading);camera=heading+Math.PI;ui.hidden=false;hud()
  }
  function dizer(s){mensagem=s;ate=performance.now()+2400}
  function usar(){
@@ -32,7 +33,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
    for(const lado of [-1.6,1.6,-2.3,2.3]){
     const x=carro.x+lado*right.x,z=carro.z+lado*right.z;if(livre(x,z)){pessoa={x,z,angle:carro.angle};livreSaida=true;break}}
    if(!livreSaida){dizer('Estaciona com espaço junto à porta.');return}
-   conduz=false;vel=0
+   andamento.parar(carro.angle);conduz=false;vel=0
   }if(conduz)radio.mostrar(ui.querySelector(".rua-job"));else radio.ocultar();keys.clear();hud()
  }
  function hud(){
@@ -68,15 +69,11 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
     if(passavel&&!choque){carro.x=nx;carro.z=nz;carro.angle=a;giroPneus+=vel*dt/.34}else{vel=0;if(!seguro&&Math.abs(old)>4){seguro=1.3;dano++;dizer('Colisão · recua para recuperar.');}}
     const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
    }else{
-    const n=Math.max(1,Math.hypot(forward,side)),speed=k('ShiftLeft','ShiftRight')?5.8:2.9;
-    const dx=(side*Math.cos(camera)-forward*Math.sin(camera))*speed*dt/n,dz=(-side*Math.sin(camera)-forward*Math.cos(camera))*speed*dt/n;
-    const nx=pessoa.x+dx,nz=pessoa.z+dz;
-    if(livre(nx,pessoa.z)&&Math.hypot(nx-carro.x,pessoa.z-carro.z)>1.03)pessoa.x=nx;
-    if(livre(pessoa.x,nz)&&Math.hypot(pessoa.x-carro.x,nz-carro.z)>1.03)pessoa.z=nz;
-    const mover=Math.abs(dx)+Math.abs(dz)>0;
-    amplitudePasso+=(Number(mover)-amplitudePasso)*Math.min(1,dt*12);
-    if(mover){heading=Math.atan2(dx,dz);passo+=dt*speed*3.1}
-    pessoa.angle=heading
+    const c=Math.cos(camera),s=Math.sin(camera);
+    andamento.avancar(pessoa,side*c-forward*s,-side*s-forward*c,k('ShiftLeft','ShiftRight'),dt,
+     (x,z)=>livre(x,z)&&Math.hypot(x-carro.x,z-carro.z)>1.03);
+    pessoa.angle=andamento.rumo;passo=andamento.fase;amplitudePasso=Math.min(1,andamento.velocidade);
+
    }
   }
   tempoRadar-=dt;if(tempoRadar<=0){hud();radar();tempoRadar=.1}
@@ -122,7 +119,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
   if(blender){
    blender.sedan(carro,giroPneus,1);modelos.shadow(carro,1.08,2.38);
    if(!conduz&&!passageiro){
-    blender.morador(pessoa,passo,amplitudePasso,keys.has("ShiftLeft")||keys.has("ShiftRight"),roda);modelos.shadow(pessoa,.32,.24);
+    blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda);modelos.shadow(pessoa,.32,.24);
     if(fase===1)modelos.caixaNasMaos(pessoa)
    }
   }else{
@@ -141,5 +138,5 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,aoSair){
  ui.querySelector('[data-mapa]').onclick=()=>{radio.ocultar();ativo=false;ui.hidden=true;keys.clear();aoSair()};
  for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
  window.addEventListener('blur',()=>keys.clear());
- return{inicio,step,draw,input,olhar,get conduzindo(){return conduz},transportar(p){pessoa={...p};heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
+ return{inicio,step,draw,input,olhar,get conduzindo(){return conduz},transportar(p){pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
 }
