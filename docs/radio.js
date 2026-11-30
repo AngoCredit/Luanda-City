@@ -3,6 +3,7 @@
   ['Rádio Mais · Luanda','https://radios2.justweb.pt/8024/stream'],
   ['RNA · Canal A','https://paineldj5.com.br:20087/stream'],
   ['Rádio Cinco','https://paineldj5.com.br:20088/stream'],
+  ['Girassol FM','https://radios.justweb.pt/8014/stream'],
   ['Ngola Yetu','https://live.paineldj.com.br/proxy/yetu?mp=/stream']
  ];
  const painel=document.createElement('section');painel.id='autoradio';painel.hidden=true;
