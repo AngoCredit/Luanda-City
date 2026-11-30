@@ -1,0 +1,12 @@
+﻿body>canvas{background:radial-gradient(ellipse at 78% 39%,#ffedcb 0%,transparent 34%),linear-gradient(180deg,#578497 0%,#9fbac1 21%,#d1d6c9 42%,#eee1c6 61%,#e0cba9 100%)}
+#rua{font:15px/1.35 system-ui;color:#faf8ea}#rua[hidden]{display:none}
+.rua-job,.rua-nav,.rua-help{position:fixed;z-index:2;background:linear-gradient(115deg,#112322f2,#203333dc);box-shadow:0 6px 24px #17252344;border:1px solid #f1e8c72b;border-radius:10px}
+.rua-job{top:18px;left:18px;padding:13px 17px;max-width:min(370px,70vw);border-top:3px solid #e8ad59}
+.rua-job h2{color:#f7cc85;font-size:13px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 5px}
+.rua-job strong{font-size:19px;line-height:1.13}.rua-job p{margin:5px 0 8px;color:#c5d4ce}
+#rua button{border:0;border-radius:4px;padding:5px 9px;background:#ffe0a2;color:#25332e;font:600 13px system-ui}
+#rua button:disabled{opacity:.48}
+.rua-nav{bottom:18px;left:18px;padding:6px}.rua-nav canvas{display:block;width:180px;height:120px;border-radius:6px}.rua-nav>div{display:flex;justify-content:space-between}
+.rua-help{bottom:18px;right:18px;padding:8px 12px;color:#e3e7d9;font-size:13px}.rua-touch{display:none}
+@media(pointer:coarse){.rua-touch{display:flex}.rua-touch button{min-height:44px;min-width:36px;touch-action:none}}
+@media(max-width:600px){.rua-nav canvas{width:125px;height:82px}.rua-job{max-width:85vw}.rua-help{max-width:43vw;font-size:11px}}

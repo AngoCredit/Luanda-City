@@ -17,3 +17,5 @@ No Godot, a variável GOOGLE_MAPS_STATIC_KEY permite usar o minimapa Google com 
 Dados © colaboradores do OpenStreetMap, disponíveis sob ODbL 1.0. O recorte cartográfico dos setores e do modelo deriva do extrato de Angola da Geofabrik. As alturas estimadas, a vegetação ilustrativa e as fases dos semáforos são aproximações para o jogo.
 
 [OpenStreetMap e atribuição](https://www.openstreetmap.org/copyright) · [Extrato de Angola](https://download.geofabrik.de/africa/angola.html) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+O pavimento da missão usa [Asphalt 04, da Poly Haven](https://polyhaven.com/a/asphalt_04), disponibilizado sob [CC0](https://polyhaven.com/license).

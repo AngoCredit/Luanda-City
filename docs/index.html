@@ -1,9 +1,9 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
-<link rel="stylesheet" href="entrega.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
-<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
+<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<script src="rua-modelos.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 async function abrir(){
- const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true});
+ const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true,stencil:true,alpha:true});
  if(!gl)throw Error('WebGL indisponível neste navegador');
  const response=await fetch('modelo.glb?revisao=2');if(!response.ok)throw Error('Modelo indisponível');
  const file=await response.arrayBuffer(),n=new DataView(file).getUint32(12,true);
@@ -11,12 +11,13 @@ async function abrir(){
  const piso=criarPiso();piso.centro(file,28+n,model);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(file,28+n),gl.STATIC_DRAW);
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const derivados=gl.getExtension('OES_standard_derivatives');
  const prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
- varying vec3 color; varying float haze;
+ uniform float sombra,altura; varying vec3 color,world; varying float haze;
  void main(){
-   vec3 delta=pos-vec3(center.x,0.,center.y);
+   world=pos;vec3 projected=sombra>.5?vec3(pos.x+.58*pos.y,.43,pos.z+.32*pos.y):pos;vec3 delta=projected-vec3(center.x,altura,center.y);
    float right=delta.x*orbit.y-delta.z*orbit.x;
    float along=delta.x*orbit.x+delta.z*orbit.y;
    float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
@@ -24,10 +25,38 @@ async function abrir(){
    gl_Position=vec4(right*1.55/aspect,up*1.55,depth*1.00013-2.,depth);
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;varying float haze;
- void main(){vec3 srgb=max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055);
- gl_FragColor=vec4(mix(srgb,vec3(.75,.85,.89),haze),1.);}`));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
+ varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto;
+ void main(){
+  if(sombra>.5){gl_FragColor=vec4(.075,.11,.14,.30*(1.-haze));return;}
+  vec3 srgb=max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055);
+  vec3 n=${derivados?'normalize(cross(dFdx(world),dFdy(world)))':'vec3(0.,1.,0.)'};
+  float sun=dot(n,normalize(vec3(-.52,.83,-.25)));
+  srgb*=vec3(1.05,1.,.93)*(.88+.19*sun);
+  if(abs(n.y)>.75 && world.y>=0. && world.y<.39 && max(max(srgb.r,srgb.g),srgb.b)<.55 && abs(srgb.r-srgb.b)<.1){
+    vec3 surface=texture2D(asfalto,world.xz*.19).rgb;
+    srgb=mix(srgb,surface*.78,.64);
+  }
+  if(abs(n.y)<.45 && world.y>2. && color.r>color.b*1.1){
+    float floorLine=smoothstep(.03,.13,mod(world.y,3.2));
+    srgb*=mix(.88,1.,floorLine);
+  }
+  if(world.y<-.4 && color.g>color.r*1.5)srgb+=.022*sin(world.z*.64+sin(world.x*.19)*1.8)*(1.-haze);
+  gl_FragColor=vec4(mix(srgb,vec3(.86,.85,.77),haze),1.);
+ }`));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Falha no programa WebGL');gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+ const roadTexture=gl.createTexture();
+ gl.bindTexture(gl.TEXTURE_2D,roadTexture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([75,72,70]));
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ const roadImage=new Image();
+ roadImage.onload=()=>{
+   gl.bindTexture(gl.TEXTURE_2D,roadTexture);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,roadImage);
+   gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ };
+ roadImage.src='materiais/asfalto.jpg';
  const keys=new Set();let x=-215,z=355,h=340,previous=0;
  let yaw=2.78,pitch=.43,topView=false,pointer=null;
  const modeButton=document.querySelector('#camera-mode');
@@ -41,27 +70,28 @@ async function abrir(){
  canvas.onpointermove=e=>{
   if(pointer?.id!==e.pointerId)return;
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-  if(dx||dy){setTop(false);yaw-=dx*.006;pitch=Math.max(.22,Math.min(1.40,pitch+dy*.005))}
+  if(rua?.ativo){rua.olhar(dx)}else if(dx||dy){setTop(false);yaw-=dx*.006;pitch=Math.max(.22,Math.min(1.40,pitch+dy*.005))}
   pointer.x=e.clientX;pointer.y=e.clientY;
  };
  canvas.onlostpointercapture=()=>{pointer=null};
 
- let entrega=null;
+ let entrega=null,rua=null;
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
-  if(entrega?.tecla(e,true))return;
+  if(rua?.input(e,true)||entrega?.tecla(e,true))return;
   if(e.code==='Escape'){e.preventDefault();toggle();return}
   if(panel||['SELECT','INPUT','BUTTON'].includes(document.activeElement?.tagName))return;
   if(e.code==='Enter'&&walking){e.preventDefault();toggle('fala');return}
   if(movement[e.code]){e.preventDefault();keys.add(e.code)}
  };
- onkeyup=e=>{if(!entrega?.tecla(e,false))keys.delete(e.code)};onblur=()=>keys.clear();
+ onkeyup=e=>{if(!rua?.input(e,false)&&!entrega?.tecla(e,false))keys.delete(e.code)};onblur=()=>keys.clear();
  canvas.onwheel=e=>{e.preventDefault();if(entrega?.ativo)return;h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))};
  const loc=name=>gl.getUniformLocation(prog,name);
- const orbit=loc('orbit'),center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
- const draw=model.meshes.flatMap(m=>m.primitives).map(p=>{
+ const sombra=loc('sombra'),altura=loc('altura'),orbit=loc('orbit'),center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
+ const buildingMesh=model.nodes.find(n=>n.name==="Edificios")?.mesh;
+ const draw=model.meshes.flatMap((m,i)=>m.primitives.map(p=>({...p,building:i===buildingMesh}))).map(p=>{
  const a=model.accessors[p.attributes.POSITION],v=model.bufferViews[a.bufferView],c=model.accessors[p.attributes.COLOR_0];
- return {count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
+ return {building:p.building,count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
  const pos=gl.getAttribLocation(prog,'pos'),col=gl.getAttribLocation(prog,'col');gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
  const region=await (await fetch('regiao/regiao.json?revisao=2')).json();
 const available=new Set(region.tiles), loaded=new Map(), pending=new Set();
@@ -288,16 +318,27 @@ function drawPeople(){
    walking=false;toggle();setTop(false);keys.clear();entrega.inicio();document.querySelector('aside').hidden=true;canvas.focus()
   }catch(e){note(e.message)}finally{iniciarEntrega.disabled=false}
  };
+ const rota=await (await fetch('percurso.json')).json();
+ rua=criarRua(gl,pos,col,rota,piso.livre,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
+ function entrarRua(){if(entrega?.ativo||walking||panel)return;setTop(false);keys.clear();rua.inicio();document.querySelector('aside').hidden=true;canvas.focus()}
+ document.querySelector('#jogar-rua').onclick=entrarRua;
+ entrarRua();
+ function sombras(){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.uniform1f(sombra,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
+  for(const a of draw)if(a.building){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}
+  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(sombra,0)
+ }
  function frame(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;
- if(entrega?.ativo){const car=entrega.passo(dt);x=car.x;z=car.z;yaw=car.yaw;pitch=.32;h=11.5}else{
+ if(rua?.ativo){const p=rua.step(dt);x=p.x;z=p.z;yaw=p.yaw;pitch=p.pitch;h=p.h}else if(entrega?.ativo){const car=entrega.passo(dt);x=car.x;z=car.z;yaw=car.yaw;pitch=.32;h=11.5}else{
  const held=new Set([...keys].map(code=>movement[code]));
  const dx=Number(held.has('right'))-Number(held.has('left')), dz=Number(held.has('down'))-Number(held.has('up'));
  const step=dt*(walking?5.5:Math.min(220,h*.65))/Math.max(1,Math.hypot(dx,dz));
  x=Math.max(region.bounds[0],Math.min(region.bounds[2]-1,x+step*(dx*Math.cos(yaw)+dz*Math.sin(yaw))));z=Math.max(region.bounds[1],Math.min(region.bounds[3]-1,z+step*(dz*Math.cos(yaw)-dx*Math.sin(yaw))));
  }
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
- gl.viewport(0,0,w,y);gl.clearColor(.75,.85,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
- drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
+ gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
+ drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}sombras();if(rua?.ativo)rua.draw();else if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
 }
 abrir().catch(e=>document.querySelector('#estado').textContent=e.message);

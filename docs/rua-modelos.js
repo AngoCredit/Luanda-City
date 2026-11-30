@@ -1,0 +1,77 @@
+﻿/* Original street meshes, in metres. The forward axis is +Z. */
+function streetModels(gl,pos,col){
+ const buffer=gl.createBuffer();let vertices=[];
+ function face(p,a,b,c,color,shade=1){
+  const co=Math.cos(p.angle),si=Math.sin(p.angle);
+  for(const [x,y,z] of [a,b,c])vertices.push(p.x+x*co+z*si,y+.32,p.z-x*si+z*co,...color.map(v=>v*shade))
+ }
+ function quad(p,a,b,c,d,k,l=1){face(p,a,b,c,k,l);face(p,a,c,d,k,l)}
+ function shell(p,rows,color){
+  const rings=rows.map(([z,w,lo,hi,top])=>[[-w,lo,z],[w,lo,z],[w,hi-.07,z],[top,hi,z],[-top,hi,z],[-w,hi-.07,z]]);
+  for(let n=1;n<rings.length;n++)for(let i=0;i<6;i++){let j=(i+1)%6;quad(p,rings[n-1][i],rings[n-1][j],rings[n][j],rings[n][i],color,[.62,.83,.94,1,.91,.72][i])}
+  for(const r of [rings[0],rings.at(-1)])for(let i=1;i<5;i++)face(p,r[0],r[i],r[i+1],color,.82)
+ }
+ function block(p,x,y,z,w,h,d,c){
+  const co=Math.cos(p.angle),si=Math.sin(p.angle),part={x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
+  shell(part,[[-d/2,w/2,y,y+h,w*.47],[d/2,w/2,y,y+h,w*.47]],c)
+ }
+ function wheel(p,x,z){
+  const direction=Math.sign(x),outer=x+.12*direction,inner=x-.12*direction;
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,b=(i+1)*Math.PI/8,ring=(side,angle,r)=>[side,.37+Math.cos(angle)*r,z+Math.sin(angle)*r];
+   quad(p,ring(inner,a,.35),ring(inner,b,.35),ring(outer,b,.35),ring(outer,a,.35),[.023,.026,.030]);
+   face(p,[outer,.37,z],ring(outer,a,.35),ring(outer,b,.35),[.035,.04,.046]);
+   face(p,[outer+.007*direction,.37,z],ring(outer+.007*direction,a,.216),ring(outer+.007*direction,b,.216),i%2?[.32,.35,.37]:[.12,.14,.16])
+  }
+ }
+ function shadow(p,rx,rz){
+  for(let i=0;i<24;i++){let a=i*Math.PI/12,b=(i+1)*Math.PI/12;face(p,[0,-.045,0],[Math.cos(a)*rx,-.045,Math.sin(a)*rz],[Math.cos(b)*rx,-.045,Math.sin(b)*rz],[.045,.049,.048])}
+ }
+ function car(p,paint=[.50,.095,.037]){
+  shadow(p,1.08,2.38);
+  for(const x of [-.88,.88])for(const z of [-1.34,1.32])wheel(p,x,z);
+  shell(p,[[-2.25,.78,.34,.78,.70],[-1.95,.94,.30,.89,.83],[-1.12,.98,.30,.96,.89],[.9,.97,.30,.95,.89],[1.84,.93,.34,.83,.84],[2.20,.78,.36,.67,.71]],paint);
+  shell(p,[[-1.52,.79,.87,.94,.72],[-.83,.80,.91,1.51,.66],[.34,.80,.91,1.54,.66],[1.05,.82,.91,.98,.78]],[.055,.115,.15]);
+  shell(p,[[-.82,.64,1.49,1.54,.59],[.32,.64,1.52,1.56,.60]],paint);
+  for(const sign of [-1,1]){
+   block(p,sign*.80,.93,-.16,.045,.51,.10,paint);
+   block(p,sign*.98,.96,.60,.21,.13,.24,paint);
+   block(p,sign*.66,.59,2.18,.34,.12,.08,[.96,.89,.62]);
+   block(p,sign*.57,.62,-2.24,.39,.115,.07,[.91,.042,.022]);
+   block(p,sign*.925,.77,-.32,.04,.035,.16,[.32,.34,.35])
+  }
+  block(p,0,.42,-2.26,.46,.14,.04,[.77,.77,.65]);block(p,0,.44,2.20,.81,.12,.04,[.035,.037,.04])
+ }
+ function limb(p,a,b,r1,r2,c){
+  const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d)||1;
+  const u=[d[1],-d[0],0],l=Math.hypot(...u)||1;for(let i=0;i<3;i++)u[i]/=l;
+  const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]].map(n=>n/len);
+  const ring=(o,r,t)=>o.map((n,i)=>n+r*(u[i]*Math.cos(t)+v[i]*Math.sin(t)));
+  for(let i=0;i<8;i++){const t=i*Math.PI/4,n=t+Math.PI/4;quad(p,ring(a,r1,t),ring(a,r1,n),ring(b,r2,n),ring(b,r2,t),c,.78+.20*(1+Math.cos(t))/2);face(p,b,ring(b,r2,t),ring(b,r2,n),c)}
+ }
+ function person(p,step,shirt=[.12,.30,.25],carrying=false){
+  const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
+  limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
+  limb(p,[0,1.38,0],[0,1.48,0],.073,.08,skin);
+  limb(p,[0,1.48,.01],[0,1.70,.015],.10,.137,skin);
+  limb(p,[0,1.68,0],[0,1.77,-.007],.138,.102,[.040,.033,.031]);
+  for(const s of [-1,1]){
+   const swing=Math.sin(step)*s*.23;
+   limb(p,[s*.105,.83,0],[s*.105,.44,swing*.52],.10,.081,pants);
+   limb(p,[s*.105,.44,swing*.52],[s*.105,.10,swing],.081,.060,pants);
+   block(p,s*.105,.015,swing+.04,.14,.09,.24,[.063,.059,.055]);
+   const elbow=[s*.255,1.08,-swing*.52];
+   limb(p,[s*.20,1.33,0],elbow,.081,.072,shirt);
+   limb(p,elbow,[s*.23,carrying?1.04:.88,carrying?.22:-swing],.061,.049,skin)
+  }
+  if(carrying)block(p,0,.91,.23,.43,.28,.34,[.68,.37,.14])
+ }
+ function parcel(p){block(p,0,.02,0,.61,.43,.48,[.70,.38,.16]);block(p,0,.445,0,.095,.012,.48,[.9,.72,.44])}
+ function beacon(p,t){const r=1.35+.10*Math.sin(t*3);for(let i=0;i<32;i++){
+  const a=i*Math.PI/16,b=a+Math.PI/16,pt=(a,r)=>[r*Math.cos(a),.04,r*Math.sin(a)];
+  quad(p,pt(a,r),pt(b,r),pt(b,r+.11),pt(a,r+.11),[1,.53,.07])
+ }}
+ function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
+ return {car,person,parcel,beacon,flush}
+}
