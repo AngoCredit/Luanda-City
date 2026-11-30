@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
-<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="marcos" aria-hidden="true"></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="rua-modelos.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 async function abrir(){
  const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl',{antialias:true,stencil:true,alpha:true});
@@ -100,7 +100,35 @@ const picker=document.querySelector('#local');
 for(const [name,point] of Object.entries(region.places)){
  const option=new Option(name,name); picker.add(option);
 }
-picker.onchange=()=>{[x,z]=region.places[picker.value];h=region.detail_views?.[picker.value] ?? 650;lastCell='';canvas.focus()};
+const locais=await (await fetch('locais.json')).json();
+const grupo=document.createElement('optgroup');grupo.label='Locais reais de Luanda';picker.add(grupo);
+const camada=document.querySelector('#marcos');
+for(const lugar of locais){
+ lugar.x=(lugar.lon-13.2305)*110007.2;lugar.z=(-8.8085-lugar.lat)*111320;
+ grupo.append(new Option(lugar.name,lugar.osm));
+ lugar.label=document.createElement('span');lugar.label.textContent=lugar.name;lugar.label.hidden=true;camada.append(lugar.label);
+}
+const referencia=document.createElement('a');referencia.target='_blank';referencia.rel='noopener';referencia.hidden=true;picker.parentElement.after(referencia);
+picker.onchange=()=>{
+ const lugar=locais.find(p=>p.osm===picker.value);
+ referencia.hidden=!lugar;
+ if(lugar){x=lugar.x;z=lugar.z;h=160;referencia.textContent='Ver no Google Maps';referencia.href='https://www.google.com/maps/search/?api=1&query='+lugar.lat+','+lugar.lon}
+ else{[x,z]=region.places[picker.value];h=region.detail_views?.[picker.value] ?? 650}
+ lastCell='';canvas.focus()
+};
+function desenharMarcos(angle){
+ const width=canvas.clientWidth,height=canvas.clientHeight,ocupados=[];
+ const perto=locais.map(p=>({p,d:Math.hypot(p.x-x,p.z-z)})).sort((a,b)=>Number(b.p.osm===picker.value)-Number(a.p.osm===picker.value)||a.d-b.d);
+ for(const {p,d} of perto){
+  const dx=p.x-x,dz=p.z-z,dy=8-(rua?.ativo?1.05:0);
+  const along=dx*Math.sin(yaw)+dz*Math.cos(yaw),depth=h-along*Math.cos(angle)-dy*Math.sin(angle);
+  const sx=width/2+(dx*Math.cos(yaw)-dz*Math.sin(yaw))*height*.775/depth;
+  const sy=height/2-(dy*Math.cos(angle)-along*Math.sin(angle))*height*.775/depth;
+  const half=Math.min(118,p.name.length*3.7+12);
+  const vis=d<Math.max(800,h*2)&&depth>2&&sx>half&&sx<width-half&&sy>36&&sy<height-10&&!ocupados.some(o=>Math.abs(o.x-sx)<o.half+half&&Math.abs(o.y-sy)<32);
+  p.label.hidden=!vis;if(vis){p.label.style.left=sx+'px';p.label.style.top=sy+'px';ocupados.push({x:sx,y:sy,half})}
+ }
+}
 const signalPalette=[0x53886b,0xb9984b,0xe45f49];
 async function loadTile(key){
  pending.add(key);
@@ -338,7 +366,7 @@ function drawPeople(){
  }
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
  gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
- drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}sombras();if(rua?.ativo)rua.draw();else if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
+ desenharMarcos(angle);drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}sombras();if(rua?.ativo)rua.draw();else if(entrega?.ativo)entrega.desenhar();else drawPeople();requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
 }
 abrir().catch(e=>document.querySelector('#estado').textContent=e.message);

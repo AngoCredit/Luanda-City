@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Casa Museu Óscar Ribas",
+    "lat": -8.8153194,
+    "lon": 13.2443927,
+    "osm": "node/4189768201"
+  },
+  {
+    "name": "Cine Teatro Nacional Luanda",
+    "lat": -8.8154268,
+    "lon": 13.2302924,
+    "osm": "way/192079536"
+  },
+  {
+    "name": "Estádio Municipal dos Coqueiros",
+    "lat": -8.8143581,
+    "lon": 13.2261696,
+    "osm": "way/37053633"
+  },
+  {
+    "name": "Fortaleza de São Miguel de Luanda",
+    "lat": -8.8077552,
+    "lon": 13.2232012,
+    "osm": "node/7246710027"
+  },
+  {
+    "name": "Igreja de Jesus",
+    "lat": -8.8173776,
+    "lon": 13.2241234,
+    "osm": "node/1641882906"
+  },
+  {
+    "name": "Largo da Mutamba",
+    "lat": -8.8148184,
+    "lon": 13.2315809,
+    "osm": "node/9959968996"
+  },
+  {
+    "name": "Largo do Ambiente",
+    "lat": -8.8084157,
+    "lon": 13.2397217,
+    "osm": "way/37668481"
+  },
+  {
+    "name": "Largo do Baleizão",
+    "lat": -8.8101807,
+    "lon": 13.2257225,
+    "osm": "node/10282252850"
+  },
+  {
+    "name": "Largo do Carmo",
+    "lat": -8.8162633,
+    "lon": 13.2333428,
+    "osm": "node/9979356602"
+  },
+  {
+    "name": "Museu Nacional de Antropologia",
+    "lat": -8.8135824,
+    "lon": 13.2278019,
+    "osm": "node/5891924764"
+  },
+  {
+    "name": "Museu Nacional de História Militar",
+    "lat": -8.8091638,
+    "lon": 13.2233993,
+    "osm": "node/1700958810"
+  },
+  {
+    "name": "Museu da Moeda",
+    "lat": -8.8108992,
+    "lon": 13.2334048,
+    "osm": "node/10286512369"
+  },
+  {
+    "name": "Palácio de Ferro",
+    "lat": -8.812179,
+    "lon": 13.2356506,
+    "osm": "way/408043157"
+  },
+  {
+    "name": "Praça 17 de Setembro",
+    "lat": -8.8027795,
+    "lon": 13.2422416,
+    "osm": "way/61885000"
+  },
+  {
+    "name": "Sé Catedral-Paróquia dos Remédios",
+    "lat": -8.8137977,
+    "lon": 13.2297226,
+    "osm": "way/376997812"
+  }
+]

@@ -10,3 +10,8 @@
 .rua-help{bottom:18px;right:18px;padding:8px 12px;color:#e3e7d9;font-size:13px}.rua-touch{display:none}
 @media(pointer:coarse){.rua-touch{display:flex}.rua-touch button{min-height:44px;min-width:36px;touch-action:none}}
 @media(max-width:600px){.rua-nav canvas{width:125px;height:82px}.rua-job{max-width:85vw}.rua-help{max-width:43vw;font-size:11px}}
+
+#marcos{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#marcos span{position:absolute;transform:translate(-50%,-100%);max-width:235px;text-align:center;padding:3px 7px;border-radius:4px;background:#102e32e8;color:#fff4ce;font:600 12px/1.2 system-ui}
+#marcos span::after{content:'';position:absolute;left:50%;top:100%;border:4px solid transparent;border-top-color:#102e32}
+aside label+a{display:block}aside label+a[hidden]{display:none}
