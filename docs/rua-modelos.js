@@ -3,7 +3,7 @@ function streetModels(gl,pos,col){
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
-  for(const [x,y,z] of [a,b,c])vertices.push(p.x+x*co+z*si,y+.32,p.z-x*si+z*co,...color.map(v=>v*shade))
+  for(const [x,y,z] of [a,b,c])vertices.push(p.x+x*co+z*si,y+.32+(p.y||0),p.z-x*si+z*co,...color.map(v=>v*shade))
  }
  function quad(p,a,b,c,d,k,l=1){face(p,a,b,c,k,l);face(p,a,c,d,k,l)}
  function shell(p,rows,color){
@@ -12,7 +12,7 @@ function streetModels(gl,pos,col){
   for(const r of [rings[0],rings.at(-1)])for(let i=1;i<5;i++)face(p,r[0],r[i],r[i+1],color,.82)
  }
  function block(p,x,y,z,w,h,d,c){
-  const co=Math.cos(p.angle),si=Math.sin(p.angle),part={x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
+  const co=Math.cos(p.angle),si=Math.sin(p.angle),part={y:p.y,x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
   shell(part,[[-d/2,w/2,y,y+h,w*.47],[d/2,w/2,y,y+h,w*.47]],c)
  }
  function wheel(p,x,z){
@@ -110,5 +110,5 @@ function streetModels(gl,pos,col){
  }}
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {shadow,caixaNasMaos:p=>block(p,0,.81,.24,.43,.28,.34,[.68,.37,.14]),car,servico,autocarro,taxi,person,parcel,beacon,flush}
+ return {shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush}
 }

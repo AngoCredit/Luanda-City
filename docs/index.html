@@ -25,18 +25,18 @@ async function abrir(){
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas,v1Proximo,v1AnteriorA,v1AnteriorB;uniform vec2 v1Transicao;attribute vec2 v1UV;varying vec2 roupaUV;uniform float v1Ativo,v1Mistura;
  uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
- uniform float sombra,altura; varying vec3 color,world; varying float haze;
+ uniform float sombra,altura,alturaModelo; varying vec3 color,world; varying float haze;
  void main(){
    roupaUV=v1UV;world=pos;
    if(v1Ativo>.5){
     vec3 atual=mix(pos,v1Proximo,v1Mistura);
     vec3 local=mix(mix(v1AnteriorA,v1AnteriorB,v1Transicao.x),atual,v1Transicao.y)*.001;
-    world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
+    world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32+alturaModelo,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
    }
    if(articulado>.5){
     vec4 v=vec4(pos,1.);
     vec3 local=mix((ossos[int(juntas.y)]*v).xyz,(ossos[int(juntas.x)]*v).xyz,juntas.z/255.);
-    world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
+    world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32+alturaModelo,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
    }
    vec3 projected=sombra>.5?vec3(pos.x+.58*pos.y,.43,pos.z+.32*pos.y):world;vec3 delta=projected-vec3(center.x,altura,center.y);
    float right=delta.x*orbit.y-delta.z*orbit.x;
@@ -374,7 +374,7 @@ function drawPeople(){
  }
  for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock());
  if(modelosBlender){
-  modelosBlender.morador({x,z,angle:passadaVida.rumo},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),acoesVida);
+  modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),acoesVida);
  }else avatar(x,z,true,me.gestureUntil>clock());
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
@@ -414,10 +414,19 @@ function drawPeople(){
  gl.bindBuffer(gl.ARRAY_BUFFER,piloto);gl.bufferData(gl.ARRAY_BUFFER,verticesPiloto,gl.STATIC_DRAW);
  const obstaculos=[[-331.02961, 243.95413, 0.91837, 0.39571, 0.9, 0.29], [-325.87551, 247.15495, 0.91837, 0.39571, 0.32, 0.32], [-313.4617, 252.18861, 0.93804, 0.34653, 2.1, 1]];
  function passagemLivre(x,z){
-  return piso.livre(x,z)&&!obstaculos.some(([cx,cz,dx,dz,largura,fundo])=>{
+  return alturaMobilia(x,z,.25)===0
+ }
+ function alturaMobilia(x,z,margem=0){
+  if(!piso.livre(x,z))return Infinity;
+  for(const [i,[cx,cz,dx,dz,w,d]] of obstaculos.entries()){
    const u=x-cx,v=z-cz;
-   return Math.abs(u*dx+v*dz)<largura+.25&&Math.abs(u*dz-v*dx)<fundo+.25;
-  });
+   const lateral=u*dz-v*dx;
+   if(Math.abs(u*dx+v*dz)<w+margem&&Math.abs(lateral)<d+margem){
+    if(i===0)return lateral<-.17?.975:.45;
+    return i===1?Infinity:2.60
+   }
+  }
+  return 0
  }
  function desenharPiloto(){
   if(Math.hypot(x-obstaculos[0][0],z-obstaculos[0][1])>2500)return;
@@ -432,7 +441,7 @@ function drawPeople(){
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  });
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
- rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
+ rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
  const bases=await (await fetch('bases-servicos.json')).json();
  servicos=criarServicos({bases,locais,gps,modelos:streetModels(gl,pos,col),posicao:()=>({x,z}),
   identidade:()=>mode==='local'?'local':session?.user?.id||'local',
@@ -471,7 +480,7 @@ function drawPeople(){
  }
  servicos.passo(tempo);
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
- gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
+ gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05+rua.altura:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
  mostrarTerritorio(t);drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();sombras();if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();servicos.desenhar();requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
 }
