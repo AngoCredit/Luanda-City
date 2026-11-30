@@ -52,14 +52,20 @@ function criarGPS(bytes,locais,ui){
  const mini=ui.querySelector('.rua-nav canvas'),btn=document.createElement('button');btn.textContent='Mapa (M)';mini.after(btn);
  let player={x:0,z:0},mission,car,rot=0,target=null,path=[],last=null,center=[0,0],scale=.12,drag=null;
  function choose(pt){path=[];pt={...pt};pt.x=Math.min(30000,Math.max(-14000,pt.x));pt.z=Math.min(30000,Math.max(-10000,pt.z));target=pt;last=null;updatePath();paint()}
- function updatePath(){const dest=target||mission;if(!dest){path=[];return}
+ let arrivedAt=null;
+ function updatePath(){const dest=target||mission;
+  if(!dest){path=[];arrivedAt=null;last=null;status.textContent='';return}
+  if(dest===arrivedAt)return;
+  arrivedAt=null;
+  if(Math.hypot(player.x-dest.x,player.z-dest.z)<=15){
+   arrivedAt=dest;path=[];last=null;status.textContent='Destino alcançado';paint();return
+  }
   if(last&&Math.hypot(player.x-last.x,player.z-last.z)<22)return;
   const wasTracking=last!==null;last={...player};
   const start=nearest(player.x,player.z),[sx,sz]=coord(start);
   const ahead=wasTracking?path.findIndex(([x,z])=>x===sx&&z===sz):-1;
   path=ahead>=0?path.slice(ahead):route(start,nearest(dest.x,dest.z));
-  const dist=Math.hypot(player.x-dest.x,player.z-dest.z);
-  status.textContent=dist<15?'Destino alcançado':(dest.name||'Objetivo da missão')+(path.length?'':' · Sem ligação rodoviária')
+  status.textContent=(dest.name||'Objetivo da missão')+(path.length?'':' · Sem ligação rodoviária')
  }
  function draw(c,w,h,cx,cz,s,angle,full){
   c.resetTransform();c.fillStyle='#192327';c.fillRect(0,0,w,h);
