@@ -15,3 +15,5 @@
 #marcos span{position:absolute;transform:translate(-50%,-100%);max-width:235px;text-align:center;padding:3px 7px;border-radius:4px;background:#102e32e8;color:#fff4ce;font:600 12px/1.2 system-ui}
 #marcos span::after{content:'';position:absolute;left:50%;top:100%;border:4px solid transparent;border-top-color:#102e32}
 aside label+a{display:block}aside label+a[hidden]{display:none}
+#gps{width:min(96vw,1150px);max-width:96vw;height:min(90dvh,820px);padding:0;color:#f5f4dd;background:#172328;border:1px solid #718183;border-radius:8px;font:15px system-ui}
+#gps[open]{display:flex;flex-direction:column}#gps::backdrop{background:#071115c9}#gps header,#gps footer{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}#gps header{justify-content:space-between}#gps canvas{width:100%;height:0;min-height:0;flex:1;touch-action:none;cursor:crosshair}#gps select{max-width:82vw}#gps small{margin-left:auto;color:#b6c4c6}#gps button,#gps select{border:0;border-radius:4px;padding:6px;color:#142327;background:#e8e8d8}#gps output{color:#d39cf8}.rua-nav>button{width:calc(100% - 6px)}

@@ -1,5 +1,5 @@
-﻿function criarRua(gl,pos,col,ruta,livre,aoSair){
- const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]'),mapa=ui.querySelector('canvas'),mc=mapa.getContext('2d');
+function criarRua(gl,pos,col,ruta,livre,gps,aoSair){
+ const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
  return{x:a[0]+f*(b[0]-a[0])-side*sz,z:a[1]+f*(b[1]-a[1])+side*sx,angle:Math.atan2(sx,sz)}}
@@ -44,15 +44,10 @@
   ui.querySelector('[data-comandos]').textContent=conduz?'W/S acelerar e travar · A/D virar · Espaço travão de mão':'WASD mover · Shift correr · Arrasta para olhar';
   ui.querySelector('[data-pausar]').textContent=pausa?'Continuar':'Pausa'
  }
- function radar(){
-  const p=conduz?carro:pessoa;mc.clearRect(0,0,180,120);mc.fillStyle='#193634';mc.fillRect(0,0,180,120);
-  const target=alvos(),scale=Math.min(1.3,72/Math.max(34,distancia(p,target))),rot=camera-Math.PI;
-  function local(v){const dx=v.x-p.x,dz=v.z-p.z;return[90+(-dx*Math.cos(rot)+dz*Math.sin(rot))*scale,64-(dx*Math.sin(rot)+dz*Math.cos(rot))*scale]}
-  mc.beginPath();ruta.forEach(([x,z],i)=>{const a=local({x,z});i?mc.lineTo(...a):mc.moveTo(...a)});mc.strokeStyle='#77928b';mc.lineWidth=5;mc.stroke();
-  function dot(v,c,r){mc.fillStyle=c;mc.beginPath();mc.arc(...local(v),r,0,Math.PI*2);mc.fill()}
-  dot(target,'#ffd06d',5);if(!conduz)dot(carro,'#ff8154',4);dot(p,'#fff',3)
- }
+ function radar(){gps.radar(conduz?carro:pessoa,camera,fase===2?null:alvos(),conduz?null:carro)}
  function input(e,on){if(!ativo)return false;
+  if(gps.aberto){keys.clear();return true}
+  if(e.code==='KeyM'){e.preventDefault();if(on&&!e.repeat){keys.clear();gps.toggle()}return true}
   if(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyF','KeyE','Escape'].includes(e.code)){
    e.preventDefault();if(on){if(!e.repeat){if(e.code==='KeyF')entrar();if(e.code==='KeyE')usar();if(e.code==='Escape')pausar()}keys.add(e.code)}else keys.delete(e.code)
   }return true
@@ -62,7 +57,7 @@
  let roda=0;
  function step(dt){
   const k=(a,b)=>keys.has(a)||keys.has(b),forward=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown')),side=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
-  if(!pausa){
+  if(gps.aberto){keys.clear()}else if(!pausa){
    roda+=dt;seguro=Math.max(0,seguro-dt);if(fase===1)seg+=dt;
    if(conduz){const old=vel;
     vel+=forward*(forward<0&&vel>0?14:7)*dt;
