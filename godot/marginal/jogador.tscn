@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://marginal/jogador.gd" id="1_jogador"]
-[ext_resource type="PackedScene" path="res://marginal/Weyni_animado.glb" id="2_weyni"]
+[ext_resource type="PackedScene" path="res://marginal/Weyni_fbx_animado.glb" id="2_weyni"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_jogador"]
 radius = 0.34

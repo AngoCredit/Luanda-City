@@ -22,7 +22,10 @@ func _configurar_animacao() -> void:
 		push_warning("Weyni: AnimationPlayer não encontrado")
 		return
 	var blend := AnimationNodeBlendSpace1D.new()
-	var nomes := {"Idle": -1.0, "Walk": 0.35, "Run": 1.0}
+	# A corrida FBX retargetada substitui a corrida antiga; os restantes
+	# movimentos do pacote base (Idle/Walk) continuam a ser reutilizados.
+	var corrida := "RunFBX" if animation_player.has_animation("RunFBX") else "Run"
+	var nomes := {"Idle": -1.0, "Walk": 0.35, corrida: 1.0}
 	for nome in nomes:
 		if not animation_player.has_animation(nome):
 			continue

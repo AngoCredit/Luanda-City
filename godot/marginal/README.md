@@ -17,3 +17,14 @@ Referências oficiais:
 - [AnimationTree](https://docs.godotengine.org/en/stable/tutorials/animation/animation_tree.html)
 - [Retargeting de esqueletos 3D](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html)
 - [CharacterBody3D](https://docs.godotengine.org/en/stable/tutorials/physics/using_character_body_3d.html)
+
+## Movimentos FBX do Weyni
+
+`Weyni_fbx_animado.glb` é o modelo usado por `jogador.tscn`. Os clips foram
+retargetados no Blender para o esqueleto real do Weyni. `RunFBX` substitui a
+corrida anterior; `JumpDown`, `FallRoll` e `KneelingDown` ficam disponíveis no
+`AnimationPlayer` para os estados de salto, queda/rolamento e ajoelhar.
+
+`Running (1).fbx` não é importado porque duplica `Running.fbx`. O inventário
+completo, incluindo os nomes dos ossos e dos clips, está em
+`fbx-movimentos.json`.

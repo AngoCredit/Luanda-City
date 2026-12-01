@@ -1,0 +1,26 @@
+{
+  "esqueleto": "Weyni.glb",
+  "retarget": "Weyni_fbx_animado.glb",
+  "fonte": "Mixamo FBX",
+  "clips": [
+    { "ficheiro": "Running.fbx", "animacao": "RunFBX", "uso": "corrida", "substitui": "Run" },
+    { "ficheiro": "Jumping Down.fbx", "animacao": "JumpDown", "uso": "salto/descida" },
+    { "ficheiro": "Falling To Roll.fbx", "animacao": "FallRoll", "uso": "queda e rolamento" },
+    { "ficheiro": "Kneeling Down.fbx", "animacao": "KneelingDown", "uso": "ajoelhar" }
+  ],
+  "duplicados_ignorados": [
+    { "ficheiro": "Running (1).fbx", "motivo": "duplicado de Running.fbx" }
+  ],
+  "ossos": {
+    "principal": "BoneRoot",
+    "pelvis": "Pelvis",
+    "braco_esquerdo": "L_Upperarm",
+    "braco_direito": "R_Upperarm",
+    "mao_esquerda": "L_Hand",
+    "mao_direita": "R_Hand",
+    "perna_esquerda": "L_Thigh",
+    "perna_direita": "R_Thigh",
+    "pe_esquerdo": "L_Foot",
+    "pe_direito": "R_Foot"
+  }
+}
