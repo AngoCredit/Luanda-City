@@ -1,9 +1,9 @@
 async function carregarProtagonistaV1(gl,programa,pos){
  const [res,foto,pegas]=await Promise.all([
-  fetch('modelos/protagonista-v1.bin?poses=14'),
-  (async()=>{const img=new Image();img.src='modelos/protagonista-v1.jpg';await img.decode();return img})(),fetch("modelos/pegas-v1.json?poses=14").then(r=>r.json())
+  fetch('modelos/protagonista-weyni.bin?poses=14'),
+  (async()=>{const img=new Image();img.src='modelos/protagonista-weyni.jpg';await img.decode();return img})(),fetch("modelos/pegas-weyni.json?poses=14").then(r=>r.json())
  ]);
- if(!res.ok)throw Error('Personagem V1 indisponÃ­vel');
+ if(!res.ok)throw Error('Personagem Weyni indisponível');
  const bytes=await res.arrayBuffer(),[vertices,indices,amostras]=new Uint32Array(bytes,0,3);
  const uvOffset=12,frameOffset=uvOffset+vertices*8,frameSize=vertices*6;
  function buffer(tipo,dados){
