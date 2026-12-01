@@ -28,3 +28,10 @@ corrida anterior; `JumpDown`, `FallRoll` e `KneelingDown` ficam disponíveis no
 `Running (1).fbx` não é importado porque duplica `Running.fbx`. O inventário
 completo, incluindo os nomes dos ossos e dos clips, está em
 `fbx-movimentos.json`.
+
+## Táxi Toyota Hiace
+
+O `taxi_hiace_luanda.glb` é a versão azul/branca do Toyota Hiace 2005. Para o
+renderer WebGL, a mesma malha otimizada está em `docs/modelos/taxi-hiace.bin`;
+os táxis de transporte e os táxis que circulam na rua usam esse asset quando
+ele está disponível, com fallback procedural azul/branco.

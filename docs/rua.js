@@ -1,4 +1,4 @@
-function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity,aguaEm=()=>false){
+function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity,aguaEm=()=>false,taxiModelo=null){
  const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
@@ -398,7 +398,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(entregue||(fase===1&&recolha?.t>=.5))modelos.parcel(entregue||{...destino,angle:recolha.angle});if(fase!==2)modelos.beacon(alvos(),roda);
   modelos.person({...destino,x:destino.x+1.15},0,[.48,.21,.10]);
   for(const v of frota){const p=posicao(v);if(Math.hypot(p.x-(conduz?carro:pessoa).x,p.z-(conduz?carro:pessoa).z)>650)continue;
-   modelos.escape(p);if(v.tipo==='autocarro')modelos.autocarro(p);else if(v.tipo==='taxi')modelos.taxi(p);else modelos.car(p,[.13,.19,.23])
+   modelos.escape(p);if(v.tipo==='autocarro')modelos.autocarro(p);else if(v.tipo==='taxi'&&taxiModelo)taxiModelo(p,roda,1);else if(v.tipo==='taxi')modelos.taxi(p);else modelos.car(p,[.13,.19,.23])
   }
   for(let i=0;i<configuracaoCidade.peoes;i++){const t=ponto(19+i*67+11*Math.sin(roda*.11+i),5.2);if(Math.cos(roda*.11+i)<0)t.angle+=Math.PI;modelos.person(t,roda*3+i,[.16+i*.04,.17,.23])}
   modelos.flush();modelos.desenharVapor(particulas)

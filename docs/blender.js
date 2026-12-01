@@ -27,6 +27,10 @@
    gl.disableVertexAttribArray(pesos);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);gl.uniform1f(rolagem,0);gl.uniform2f(abertura,0,0)
   }
  }
- const [morador,sedan]=await Promise.all([carregarProtagonistaV1(gl,programa,pos).catch(()=>ler('morador')),ler('sedan')]);
- return {morador,sedan}
+ const [morador,sedan,taxi]=await Promise.all([
+  carregarProtagonistaV1(gl,programa,pos).catch(()=>ler('morador')),
+  ler('sedan'),
+  ler('taxi-hiace')
+ ]);
+ return {morador,sedan,taxi}
 }

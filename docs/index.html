@@ -546,9 +546,11 @@ function drawPeople(){
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  });
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
- rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()},()=>servicos?.veiculo,distanciaAoVermelho,(x,z)=>{const m=costa(x,z);return configuracaoCidade.mundo.mergulho&&piso.mar(x,z)&&m&&(x-m.x)*m.nx+(z-m.z)*m.nz>0});
+ rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()},()=>servicos?.veiculo,distanciaAoVermelho,(x,z)=>{const m=costa(x,z);return configuracaoCidade.mundo.mergulho&&piso.mar(x,z)&&m&&(x-m.x)*m.nx+(z-m.z)*m.nz>0},modelosBlender?.taxi);
  const bases=await (await fetch('bases-servicos.json')).json();
- servicos=criarServicos({bases,locais,gps,modelos:streetModels(gl,pos,col),posicao:()=>({x,z}),
+ const modelosServicos=streetModels(gl,pos,col);
+ if(modelosBlender?.taxi)modelosServicos.taxi=(p)=>modelosBlender.taxi(p,0,1);
+ servicos=criarServicos({bases,locais,gps,modelos:modelosServicos,posicao:()=>({x,z}),
   identidade:()=>mode==='local'?'local':session?.user?.id||'local',
   emCarro:()=>rua.conduzindo||entrega?.ativo,
   transportar:(p,fim)=>{

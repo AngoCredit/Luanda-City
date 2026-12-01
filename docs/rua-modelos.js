@@ -70,7 +70,12 @@ function streetModels(gl,pos,col){
   block(p,0,1.63,-3.40,1.81,.70,.035,vidro);
   block(p,0,.79,3.40,1.2,.23,.04,azul);
  }
- function taxi(p){car(p,[.92,.54,.055]);block(p,0,1.55,-.10,.42,.15,.25,[1,.75,.19])}
+ function taxi(p){
+  // Fallback visual caso o asset Hiace ainda não esteja disponível.
+  car(p,[.035,.18,.72]);
+  block(p,0,1.48,-.10,.46,.15,.25,[.92,.92,.88]);
+  block(p,0,1.60,.04,.62,.06,.42,[.92,.92,.88]);
+ }
  function servico(p,tipo){
   if(tipo==='agua'||tipo==='bombeiros'){
    const cor=tipo==='agua'?[.11,.41,.62]:[.70,.052,.025];
