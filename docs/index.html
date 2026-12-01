@@ -268,11 +268,21 @@ const wages = {'Jardinagem':65,'Manutenção urbana':80,'Entregas':70};
 const prices = {Cadeira:35,Mesa:55,Planta:20};
 
 let me=null, peers=[], links=[], chat=[], mode='', panel='', walking=false, polling=false, busy=false, stateVersion=0;
+let vidaEcra='entrar', registo={nascimento:'',adult:false,email:'',outfit:'vermelho'};
+const outfits={vermelho:[.84,.21,.11],azul:[.16,.32,.58],verde:[.16,.45,.27],amarelo:[.78,.62,.14],roxo:[.45,.19,.55]};
+function outfitRadios(){return Object.keys(outfits).map(k=>'<label><input type="radio" name="outfit" value="'+k+'"'+(k===registo.outfit?' checked':'')+'> '+k[0].toUpperCase()+k.slice(1)+'</label>').join('')}
+function idadeAnos(iso){
+ const nascimento=new Date(iso+'T00:00:00');if(isNaN(nascimento))return null;
+ const hoje=new Date();let idade=hoje.getFullYear()-nascimento.getFullYear();
+ const m=hoje.getMonth()-nascimento.getMonth();if(m<0||(m===0&&hoje.getDate()<nascimento.getDate()))idade--;
+ return idade>=0&&idade<130?idade:null
+}
 const clock=()=>Math.floor(Date.now()/1000);
 function note(text){statusLine.textContent=text}
 function save(){if(mode==='local'&&me)localStorage.setItem('luanda.vida.local',JSON.stringify(me))}
 function go(p){acoesVida.limpar();passadaVida.parar();[x,z]=p;h=32;lastCell='';keys.clear()}
 function toggle(page=''){
+ if(page==='vida'&&panel!=='vida'&&!walking)vidaEcra='entrar';
  panel=page;keys.clear();controls.hidden=!page;
  if(page) renderPanel();else canvas.focus()
 }
@@ -310,8 +320,19 @@ function renderPanel(){
  const close=button('fechar','Fechar ×');let html='';
  if(panel==='vida'){
   html='<h2>Vida em Luanda</h2>';
-  if(!walking){html+='<form id="novo"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><label><input type="checkbox" name="adult"> Tenho 18 anos ou mais</label><div><button name="mode" value="local">Jogar localmente</button> </div><fieldset><legend>Multijogador</legend><label>Email <input type="email" name="email" autocomplete="username"></label><label>Senha <input type="password" name="password" autocomplete="current-password"></label><button name="mode" value="online">Entrar</button> <button name="mode" value="criar">Criar conta</button></fieldset><div></div></form>'}
-  else html+='<p>'+esc(me.name)+' · '+me.balance+' créditos</p>'+button('trabalho','Trabalho')+button('lar','Casa')+button('social','Pessoas')+button('gesto','Acenar')+button('explorar','Voltar à exploração');
+  if(walking){
+   html+='<p>'+esc(me.name)+' · '+me.balance+' créditos</p>'+button('trabalho','Trabalho')+button('lar','Casa')+button('social','Pessoas')+button('gesto','Acenar')+button('explorar','Voltar à exploração');
+  }else if(vidaEcra==='local'){
+   html+='<form id="localForm"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><fieldset><legend>Aparência</legend>'+outfitRadios()+'</fieldset><button>Jogar localmente</button></form>'+button('registoVoltar','Voltar');
+  }else if(vidaEcra==='idade'){
+   html+='<p>Para criares uma conta é preciso confirmar a tua idade.</p><form id="idadeForm"><label>Data de nascimento <input type="date" name="nascimento" required max="'+new Date().toISOString().slice(0,10)+'" value="'+esc(registo.nascimento)+'"></label><button>Continuar</button></form>'+button('registoVoltar','Voltar');
+  }else if(vidaEcra==='personagem'){
+   html+='<form id="novo"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><fieldset><legend>Aparência</legend>'+outfitRadios()+'</fieldset><fieldset><legend>Conta</legend><label>Email <input type="email" name="email" autocomplete="username" required value="'+esc(registo.email)+'"></label><label>Senha <input type="password" name="password" autocomplete="new-password" required minlength="6"></label></fieldset><button>Criar conta</button></form>'+button('registoVoltar','Voltar');
+  }else if(vidaEcra==='confirmar'){
+   html+='<p>Enviámos um email de confirmação para <strong>'+esc(registo.email)+'</strong>. Abre a mensagem e segue a hiperligação para ativares a conta.</p>'+button('reenviarConfirmacao','Reenviar email')+' '+button('registoVoltar','Voltar ao login');
+  }else{
+   html+='<form id="loginForm"><fieldset><legend>Já tens conta</legend><label>Email <input type="email" name="email" autocomplete="username" required></label><label>Senha <input type="password" name="password" autocomplete="current-password" required></label><button>Entrar</button></fieldset></form><div>'+button('localIniciar','Jogar localmente')+' '+button('registoIniciar','Criar conta nova')+'</div>';
+  }
  }else if(panel==='trabalho'){
   html='<h2>Trabalho</h2><p>Saldo: '+me.balance+' créditos</p>';
   if(me.shift){const left=Math.max(0,me.shift.until-clock());html+='<p>'+esc(me.shift.job)+' · '+(left?left+' s restantes':'turno concluído')+'</p>'+button('receber','Receber pagamento')}
@@ -336,6 +357,16 @@ function renderPanel(){
 async function act(action,value=''){
  if(busy)return;
  if(action==='fechar'){toggle();return}
+ if(action==='localIniciar'){vidaEcra='local';renderPanel();return}
+ if(action==='registoIniciar'){vidaEcra='idade';renderPanel();return}
+ if(action==='registoVoltar'){vidaEcra=vidaEcra==='personagem'?'idade':'entrar';renderPanel();return}
+ if(action==='reenviarConfirmacao'){
+  busy=true;
+  try{await cloudCall('/auth/v1/resend',{type:'signup',email:registo.email});note('Email reenviado para '+registo.email+'.')}
+  catch(e){note(e.message)}
+  finally{busy=false}
+  return
+ }
  if(['trabalho','lar','social'].includes(action)){toggle(action);return}
  if(action==='sair'){localStorage.removeItem(sessionKey);session=null;action='explorar'}
  if(action==='explorar'){if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];h=650;toggle();note('Exploração da cidade');return}
@@ -360,23 +391,38 @@ controls.onsubmit=async e=>{
  if(form.id==='dizer'){const t=String(data.get('text')).trim();if(t)await act('falar',t);return}
  if(busy)return;busy=true;
  try{
-  const next=e.submitter?.value||'local';const name=String(data.get('name')).trim();if(!name)throw Error('Indica um nome.');
-  if(next==='local'){
+  if(form.id==='loginForm'){
+   const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
+   if(!email||!password)throw Error('Indica o email e a senha.');
+   keepSession(await cloudCall('/auth/v1/token?grant_type=password',{email,password}));
+   sync(await request('estado',{pos:[x,z]}));
+   mode='online';save();startLife()
+  }else if(form.id==='localForm'){
+   const name=String(data.get('name')||'').trim();if(!name)throw Error('Indica um nome.');
+   const outfit=String(data.get('outfit')||'vermelho');
    const stored=localStorage.getItem('luanda.vida.local');
    const homes=['Cazenga','Talatona','Kilamba','Maianga'];const home=region.places[homes[Math.floor(Math.random()*homes.length)]];
-   me=stored?JSON.parse(stored):{id:'local',name,home,pos:home,balance:100,items:[],shift:null,gestureUntil:0};peers=[];links=[];chat=[];
-  }else{
-
-   if(next==='criar'||!session){
-    const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
-    if(!email||password.length<6)throw Error('Indica o email e uma senha de pelo menos seis caracteres.');
-    const result=await cloudCall(next==='criar'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
-    if(!result.access_token){note('Confirma o email e depois escolhe Entrar.');return}
-    keepSession(result)
-   }
-   sync(await request('entrar',{name,adult:data.get('adult')==='on'}));
+   me=stored?JSON.parse(stored):{id:'local',name,home,pos:home,balance:100,items:[],shift:null,gestureUntil:0};
+   if(!me.outfit)me.outfit=outfit;
+   peers=[];links=[];chat=[];
+   mode='local';save();startLife()
+  }else if(form.id==='idadeForm'){
+   const nascimento=String(data.get('nascimento')||'');const idade=idadeAnos(nascimento);
+   if(idade===null)throw Error('Indica uma data de nascimento válida.');
+   if(idade<18){note('É necessário ter 18 anos ou mais para criar conta.');return}
+   registo.nascimento=nascimento;registo.adult=true;vidaEcra='personagem';renderPanel()
+  }else if(form.id==='novo'){
+   const name=String(data.get('name')||'').trim();if(!name)throw Error('Indica um nome.');
+   const outfit=String(data.get('outfit')||'vermelho');
+   const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
+   if(!email||password.length<6)throw Error('Indica o email e uma senha de pelo menos seis caracteres.');
+   registo.outfit=outfit;registo.email=email;
+   const result=await cloudCall('/auth/v1/signup',{email,password});
+   if(!result.access_token){vidaEcra='confirmar';renderPanel();return}
+   keepSession(result);
+   sync(await request('entrar',{name,adult:registo.adult,outfit}));
+   mode='online';save();startLife()
   }
-  mode=next==='local'?'local':'online';save();startLife()
  }catch(err){note(err.message)}finally{busy=false}
 };
 document.querySelector('#vida-abrir').onclick=()=>toggle(panel==='vida'?'':'vida');
@@ -402,19 +448,19 @@ function drawPeople(){
    }
   }
  }
- function avatar(px,pz,own,wave){
+ function avatar(px,pz,own,wave,cor){
   const y=.32;
   cube(px-.11,y,pz,.16,.19,.72,cloth.legs);cube(px+.11,y,pz,.16,.19,.72,cloth.legs);
-  cube(px,y+.70,pz,.42,.25,.68,own?cloth.own:cloth.peer);
+  cube(px,y+.70,pz,.42,.25,.68,cor||(own?cloth.own:cloth.peer));
   cube(px-.26,y+.83,pz,.12,.15,.46,cloth.skin);
   cube(px+.26,y+(wave?1.27:.83),pz,.12,.15,.46,cloth.skin);
   cube(px,y+1.38,pz,.29,.26,.33,cloth.skin);
   cube(px,y+1.69,pz,.30,.27,.09,cloth.hair)
  }
- for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock());
+ for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock(),outfits[p.outfit]);
  if(modelosBlender){
   modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),acoesVida);
- }else avatar(x,z,true,me.gestureUntil>clock());
+ }else avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);

@@ -10,15 +10,16 @@ alter table luanda_vida.links enable row level security;
 alter table luanda_vida.chat enable row level security;
 create function luanda_vida.act(action text, data jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare
- uid uuid:=auth.uid(); s jsonb; target uuid; name text; pos jsonb; xx float8; zz float8; item text; cost int; job text; pay int; other_state jsonb; l luanda_vida.links;
+ uid uuid:=auth.uid(); s jsonb; target uuid; name text; pos jsonb; xx float8; zz float8; item text; cost int; job text; pay int; other_state jsonb; l luanda_vida.links; outfit text;
  sec bigint:=floor(extract(epoch from now())); previous_chat timestamptz; response jsonb;
 begin
  if uid is null then raise exception 'Sessão necessária'; end if;
  if octet_length(data::text)>4096 then raise exception 'Pedido demasiado longo'; end if;
  if action='entrar' then
   name:=btrim(data->>'name'); if coalesce(length(name),0) not between 1 and 24 then raise exception 'Nome inválido'; end if;
+  outfit:=data->>'outfit'; if outfit is null or outfit not in ('vermelho','azul','verde','amarelo','roxo') then outfit:='vermelho'; end if;
   pos:=(array['[-12,2034]'::jsonb,'[-4332,12474]'::jsonb,'[7020,3087]'::jsonb,'[3840,21265]'::jsonb])[1+floor(random()*4)::int];
-  insert into luanda_vida.players(id,state) values(uid,jsonb_build_object('id',uid,'name',name,'adult',coalesce((data->>'adult')::boolean,false),'balance',100,'items','[]'::jsonb,'shift',null,'pos',pos,'home',pos,'gestureUntil',0)) on conflict do nothing;
+  insert into luanda_vida.players(id,state) values(uid,jsonb_build_object('id',uid,'name',name,'adult',coalesce((data->>'adult')::boolean,false),'outfit',outfit,'balance',100,'items','[]'::jsonb,'shift',null,'pos',pos,'home',pos,'gestureUntil',0)) on conflict do nothing;
  end if;
  select state,last_chat into s,previous_chat from luanda_vida.players where id=uid for update;
  if s is null then raise exception 'Cria a personagem'; end if;
@@ -66,7 +67,7 @@ begin
  else raise exception 'Ação desconhecida';
  end case;
  update luanda_vida.players set state=s,seen=now(),last_chat=previous_chat where id=uid;
- select jsonb_build_object('self',s,'peers',coalesce((select jsonb_agg(v) from (select jsonb_build_object('id',id,'name',state->'name','pos',state->'pos','gestureUntil',state->'gestureUntil') v from luanda_vida.players where id<>uid and seen>now()-interval '15 seconds' order by seen desc limit 100) q),'[]'::jsonb),'links',coalesce((select jsonb_agg(to_jsonb(k)) from luanda_vida.links k where a=uid or b=uid),'[]'::jsonb),'chat',coalesce((select jsonb_agg(v order by id) from (select id,jsonb_build_object('name',m.name,'text',m.msg) v from luanda_vida.chat m where ts>now()-interval '120 seconds' and abs(x-(s#>>'{pos,0}')::float8)<250 and abs(z-(s#>>'{pos,1}')::float8)<250 order by id desc limit 8) q),'[]'::jsonb)) into response;
+ select jsonb_build_object('self',s,'peers',coalesce((select jsonb_agg(v) from (select jsonb_build_object('id',id,'name',state->'name','pos',state->'pos','gestureUntil',state->'gestureUntil','outfit',state->'outfit') v from luanda_vida.players where id<>uid and seen>now()-interval '15 seconds' order by seen desc limit 100) q),'[]'::jsonb),'links',coalesce((select jsonb_agg(to_jsonb(k)) from luanda_vida.links k where a=uid or b=uid),'[]'::jsonb),'chat',coalesce((select jsonb_agg(v order by id) from (select id,jsonb_build_object('name',m.name,'text',m.msg) v from luanda_vida.chat m where ts>now()-interval '120 seconds' and abs(x-(s#>>'{pos,0}')::float8)<250 and abs(z-(s#>>'{pos,1}')::float8)<250 order by id desc limit 8) q),'[]'::jsonb)) into response;
  return response;
 end $$;
 create function public.luanda_vida_action(action text,data jsonb default '{}') returns jsonb language sql security invoker set search_path='' as $$select luanda_vida.act(action,data)$$;
