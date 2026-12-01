@@ -25,10 +25,13 @@ func mover_camara() -> void:
 
 func _process(delta:float) -> void:
 	if $Vida.pagina == "":
-		var direcao := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-		var wasd := Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
-		var velocidade := 5.5 if $Vida.em_jogo else minf(220.0,distancia*0.65)
-		centro += (direcao+wasd).limit_length() * delta * velocidade
+		if has_node("Jogador") and $Vida.em_jogo:
+			centro = Vector2($Jogador.position.x,$Jogador.position.z)
+		else:
+			var direcao := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+			var wasd := Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
+			var velocidade := minf(220.0,distancia*0.65)
+			centro += (direcao+wasd).limit_length() * delta * velocidade
 	centro = centro.clamp(Vector2(-14000,-10000),Vector2(29999,29999))
 	mover_camara()
 	espera -= delta

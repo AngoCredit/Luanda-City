@@ -1,0 +1,29 @@
+{
+  "arquivo": "Weyni.glb",
+  "ossos": 78,
+  "root_bone": "BoneRoot",
+  "cadeia_principal": ["BoneRoot", "Hip", "Pelvis", "Waist", "Spine01", "Spine02", "NeckTwist01", "NeckTwist02", "Head"],
+  "animacoes_embutidas": [],
+  "mapeamento_humano": {
+    "Root": "BoneRoot",
+    "Hips": "Pelvis",
+    "LeftUpperLeg": "L_Thigh",
+    "LeftLowerLeg": "L_Calf",
+    "LeftFoot": "L_Foot",
+    "RightUpperLeg": "R_Thigh",
+    "RightLowerLeg": "R_Calf",
+    "RightFoot": "R_Foot",
+    "Spine": "Spine01",
+    "Chest": "Spine02",
+    "LeftShoulder": "L_Clavicle",
+    "LeftUpperArm": "L_Upperarm",
+    "LeftLowerArm": "L_Forearm",
+    "LeftHand": "L_Hand",
+    "RightShoulder": "R_Clavicle",
+    "RightUpperArm": "R_Upperarm",
+    "RightLowerArm": "R_Forearm",
+    "RightHand": "R_Hand",
+    "Neck": "NeckTwist01",
+    "Head": "Head"
+  }
+}

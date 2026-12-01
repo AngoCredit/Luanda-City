@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://marginal/jogador.gd" id="1_jogador"]
+[ext_resource type="PackedScene" path="res://marginal/Weyni_animado.glb" id="2_weyni"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_jogador"]
+radius = 0.34
+height = 1.8
+
+[node name="Jogador" type="CharacterBody3D"]
+script = ExtResource("1_jogador")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule_jogador")
+
+[node name="Weyni" parent="." instance=ExtResource("2_weyni")]
+position = Vector3(0, 0, 0)
