@@ -10,8 +10,8 @@ function criarTrafegoAereo(gl,pos,col){
  }
  function passo(dt,x,z,yaw){
   tempo+=dt;
-  if(tempo>=proximoAviao){iniciar('aviao',x,z,yaw);proximoAviao=tempo+105+Math.random()*65}
-  if(tempo>=proximaRonda){iniciar('heli',x,z,yaw);proximaRonda=tempo+180+Math.random()*135}
+  if(configuracaoCidade.mundo.avioes&&tempo>=proximoAviao){iniciar('aviao',x,z,yaw);proximoAviao=tempo+105+Math.random()*65}
+  if(configuracaoCidade.mundo.helicoptero&&tempo>=proximaRonda){iniciar('heli',x,z,yaw);proximaRonda=tempo+180+Math.random()*135}
   for(let i=voos.length-1;i>=0;i--){voos[i].idade+=dt;if(voos[i].idade>=voos[i].duracao)voos.splice(i,1)}
  }
  const branco=[.82,.85,.82],azul=[.022,.08,.19],vidro=[.026,.092,.13],preto=[.023,.028,.034],ouro=[.87,.57,.10];

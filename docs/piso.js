@@ -43,6 +43,10 @@
    porSetor.set(key,{terra:indexar(terra),casas:indexar(casas)})
   },
   apagar:key=>porSetor.delete(key),
+  mar(x,z){
+   const tile=porSetor.get(Math.floor(x/2000)+'_'+Math.floor(z/2000));
+   return !!tile&&!perto(tile.terra,x,z)&&!perto(tile.casas,x,z)&&!perto(central,x,z)
+  },
   livre(x,z){
    const ix=Math.floor(x/2000),iz=Math.floor(z/2000),local=porSetor.get(ix+'_'+iz);
    if(!local||!perto(local.terra,x,z)||perto(central,x,z))return false;

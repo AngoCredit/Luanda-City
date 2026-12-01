@@ -1,7 +1,7 @@
 async function carregarProtagonistaV1(gl,programa,pos){
  const [res,foto,pegas]=await Promise.all([
-  fetch('modelos/protagonista-v1.bin?poses=13'),
-  (async()=>{const img=new Image();img.src='modelos/protagonista-v1.jpg';await img.decode();return img})(),fetch("modelos/pegas-v1.json?poses=13").then(r=>r.json())
+  fetch('modelos/protagonista-v1.bin?poses=14'),
+  (async()=>{const img=new Image();img.src='modelos/protagonista-v1.jpg';await img.decode();return img})(),fetch("modelos/pegas-v1.json?poses=14").then(r=>r.json())
  ]);
  if(!res.ok)throw Error('Personagem V1 indisponÃ­vel');
  const bytes=await res.arrayBuffer(),[vertices,indices,amostras]=new Uint32Array(bytes,0,3);
@@ -10,7 +10,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,dados,gl.STATIC_DRAW);return b
  }
  const geometria=buffer(gl.ARRAY_BUFFER,new Uint8Array(bytes));
- const faces=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,frameOffset+13*amostras*frameSize,indices));
+ const faces=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,frameOffset+14*amostras*frameSize,indices));
  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,foto);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -29,6 +29,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   else if(acoes?.agachado){clip=amplitude<.08?4:5;periodo=clip===4?tempo/3:fase/(2*Math.PI)}
   else if(acoes?.aceno>=0||acenar){clip=3;periodo=acoes?.aceno>=0?acoes.aceno/3.8:tempo/3.8}
   if(acoes?.carga){clip=amplitude<.08?8:9;periodo=clip===8?tempo/3:fase/(2*Math.PI)}
+  if(acoes?.nado){clip=13;periodo=tempo/1.8}
   const gesto=acoes?.pega;
   if(gesto){clip=gesto.de;periodo=0}
   const progresso=((periodo%1+1)%1)*amostras,i=Math.floor(progresso),base=frameOffset+clip*amostras*frameSize;

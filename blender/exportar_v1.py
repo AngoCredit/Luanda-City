@@ -24,7 +24,7 @@ for side in ('Left','Right'):
     target=bpy.data.objects.new('Pega '+side,None);bpy.context.scene.collection.objects.link(target)
     bone=rig.pose.bones[side+'_Hand'];ik=bone.constraints.new('IK');ik.target=target;ik.chain_count=3;ik.use_stretch=False;ik.influence=0
     targets.append((target,ik,bone))
-for clip in ['Idle','Caminhada com apoio plantar','Run','Wave','CrouchIdle','CrouchWalk','Jump','Reach','Hold','Carry','Lift','OverBoot','Stow']:
+for clip in ['Idle','Caminhada com apoio plantar','Run','Wave','CrouchIdle','CrouchWalk','Jump','Reach','Hold','Carry','Lift','OverBoot','Stow','SwimIdle']:
     source={'Reach':'CrouchIdle','Hold':'Idle','Lift':'Idle','OverBoot':'Idle','Stow':'Idle','Carry':'Caminhada com apoio plantar'}.get(clip,clip)
     action=bpy.data.actions[source];rig.animation_data.action=action;rig.animation_data.action_slot=action.slots[0]
     start,end=action.frame_range

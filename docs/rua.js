@@ -1,4 +1,4 @@
-function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity){
+function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity,aguaEm=()=>false){
  const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
@@ -110,7 +110,9 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   }
  }
 
+ let nadando=false,mergulhar=false,profundidade=0,ar=0,resgate=null;
  function reiniciarPe(){
+  nadando=mergulhar=false;acoes.nado=false;profundidade=ar=0;resgate=null;
   vertical=0;apoiado=true;plataforma=null;recolha=null;acoes.pega=null;acoes.carga=false
  }
  function local(p,x,z){
@@ -134,7 +136,8 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   return {y,veiculo}
  }
  function caminhavel(x,z,y){
-  if(superficie(x,z).y>y+.19)return false;
+  if(aguaEm(x,z))return true;
+  if(superficie(x,z).y>(nadando?0:y)+.19)return false;
   // A capsule needs clearance on both sides, including at a bumper or a corner.
   for(const [dx,dz] of [[.23,0],[-.23,0],[0,.23],[0,-.23]]){
    const b=superficie(x+dx,z+dz);
@@ -153,12 +156,26 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   }
  }
  function gesto(code){
+  if(nadando){if(code==='KeyC')mergulhar=!mergulhar;if(code==='Space')mergulhar=false;return}
   if(cena||recolha||!apoiado||(acoes.carga&&code!=='Space'))return;
   acoes.tecla(code);
   if(code==='Space'){vertical=6.6;apoiado=false;plataforma=null}
  }
  function moverVertical(dt){
+  if(aguaEm(pessoa.x,pessoa.z)){
+   nadando=true;acoes.nado=true;apoiado=false;plataforma=null;vertical=0;acoes.agachado=false;acoes.salto=-1;
+   profundidade=Math.max(0,Math.min(3.2,profundidade+(mergulhar?.92:-1.6)*dt));
+   pessoa.y=-1.98-profundidade+.075*Math.sin(roda*2.7);
+   ar=Math.max(0,ar+(profundidade>.36?1:-3)*dt);
+   if(ar>=configuracaoCidade.mundo.folego){
+    const seguro=resgate||ponto(2,3.8);Object.assign(pessoa,seguro,{y:0});andamento.parar(pessoa.angle);
+    reiniciarPe();acoes.carga=!!artigoNaMao;acoes.nado=false;dizer('Afogaste-te. Regressaste à margem.')
+   }
+   return
+  }
+  if(nadando){pessoa.y=0;apoiado=true;nadando=mergulhar=acoes.nado=false;ar=profundidade=0}
   const base=superficie(pessoa.x,pessoa.z);
+  if(apoiado&&base.y===0)resgate={...pessoa};
   const y=pessoa.y||0;
   if(apoiado&&base.y<y-.19)apoiado=false;
   if(!apoiado){vertical-=11.5*dt;pessoa.y=y+vertical*dt}
@@ -234,6 +251,10 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   carroBtn.textContent=carro.virado?'F · Endireitar carro':!conduz&&artigoNaMao?'F · Abrir porta-malas':conduz?'F · Sair do carro':'F · Entrar no carro';carroBtn.disabled=!!carro.giro||(conduz?Math.abs(vel)>1:distancia(pessoa,carro)>(artigoNaMao||carro.virado?4.4:3.8));
   if(cena){acao.disabled=carroBtn.disabled=true;leitura.textContent=cena.retirar?'A retirar a carga…':'A guardar a carga e entrar no carro…'}
   ui.querySelector('[data-comandos]').textContent=conduz?'W/S acelerar e travar · A/D virar · Espaço travão de mão':'WASD mover · Shift correr · G acenar · C agachar/levantar · Espaço saltar';
+  if(nadando){
+   leitura.textContent=profundidade>.36?'Oxigénio · '+Math.ceil(configuracaoCidade.mundo.folego-ar)+' s':'A nadar à superfície';
+   ui.querySelector('[data-comandos]').textContent='WASD nadar · C mergulhar · Espaço subir';acao.disabled=carroBtn.disabled=true
+  }
   ui.querySelector('[data-pausar]').textContent=pausa?'Continuar':'Pausa'
  }
  function radar(){gps.radar(conduz?carro:pessoa,camera,fase===2?null:alvos(),conduz?null:carro)}
@@ -263,7 +284,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     }else{plataforma=null;apoiado=false}
    }
    roda+=dt;seguro=Math.max(0,seguro-dt);if(fase===1)seg+=dt;
-   motor(dt);
+   if(configuracaoCidade.mundo?.fumo!==false)motor(dt);
    if(carro.giro){
     const g=carro.giro,deslizar=(g.recuo||0)*(1-g.t)*dt;
     const nx=carro.x+Math.sin(carro.angle)*deslizar,nz=carro.z+Math.cos(carro.angle)*deslizar;
@@ -387,5 +408,5 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  for(const b of ui.querySelectorAll('[data-gesto]'))b.onclick=()=>{if(!pausa&&!conduz)gesto(b.dataset.gesto)};
  for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
  window.addEventListener('blur',()=>keys.clear());
- return{inicio,step,draw,input,olhar,get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return conduz},transportar(p){cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
+ return{inicio,step,draw,input,olhar,get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return conduz},transportar(p){cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
 }

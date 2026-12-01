@@ -4,6 +4,11 @@
 <main><form id="login"><h1>Acesso à gestão</h1><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Palavra-passe<input name="senha" type="password" autocomplete="current-password" required></label><div class="acoes"><button value="login">Entrar</button><button class="sec" value="registo">Criar conta</button></div></form>
 <p id="estado" role="status"></p><section id="painel" hidden><div class="titulo"><h1>Gestão do jogo</h1><button id="atualizar" class="sec">Atualizar</button></div>
 <div class="resumo"><div>Personagens online registadas<b id="personagens"></b></div><div>Ativas nos últimos 5 min<b id="recentes"></b></div><div>Mensagens no jogo<b id="mensagens"></b></div></div>
-<form id="definicoes"><h2>Configuração da cidade</h2><p>As alterações aplicam-se ao abrir ou recarregar o jogo.</p><div id="campos"></div><button>Guardar alterações</button></form>
+<form id="definicoes"><h2>Configuração da cidade</h2><p>As alterações aplicam-se ao abrir ou recarregar o jogo.</p><div id="campos"></div><p id="aviso-mundo" hidden>A configura??o ampliada aguarda ativa??o na base de dados do jogo.</p>
+<fieldset id="config-mundo"><legend>Ambiente e jogabilidade</legend><div id="mundo"></div>
+<h2>Publicidade nos locais</h2><label>Categoria<select id="categoria"></select></label><label>Procurar estabelecimento<input id="procurar" type="search"></label><label>Aplicar a<select id="estabelecimento"></select></label>
+<label>Mostrar painel<input type="checkbox" id="banner-ativo"></label><label>Mensagem do banner<input id="banner-texto" maxlength="120"></label><label>Cor de fundo<input id="banner-cor" type="color"></label><label>Imagem HTTPS (opcional)<input id="banner-imagem" type="url" pattern="https://.*" maxlength="1500"></label>
+<p>A imagem deve permitir carregamento por outros sites. Sem imagem, o jogo usa a cor e a mensagem.</p>
+<p id="amostra"></p><button type="button" class="sec" id="repor-banner">Repor este banner</button></fieldset><button>Guardar alterações</button></form>
 <section class="historico"><h2>Histórico de alterações</h2><ol id="lista"></ol></section></section></main>
-<script src="supabase-config.js"></script><script src="admin.js"></script></body></html>
+<script src="supabase-config.js"></script><script src="mundo.js"></script><script src="admin.js"></script></body></html>

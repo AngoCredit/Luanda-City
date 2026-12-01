@@ -1,13 +1,13 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div data-gestos><button data-gesto="KeyG">Acenar</button><button data-gesto="KeyC">Agachar / levantar</button><button data-gesto="Space">Saltar</button></div><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
-const configuracaoCidade={veiculos:6,peoes:5,radio:true,aviso:''};
+<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script src="ativos-3d.js"></script><script>
+const configuracaoCidade={veiculos:6,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
-  const res=await fetch(luandaCloud.url+'/rest/v1/luanda_config?id=eq.1&select=veiculos,peoes,radio,aviso',{headers:{apikey:luandaCloud.key},signal:AbortSignal.timeout(3500)});
+  const res=await fetch(luandaCloud.url+'/rest/v1/luanda_config?id=eq.1&select=*',{headers:{apikey:luandaCloud.key},signal:AbortSignal.timeout(3500)});
   if(!res.ok)return;const [cfg]=await res.json();if(!cfg)return;
-  Object.assign(configuracaoCidade,cfg);
+  Object.assign(configuracaoCidade,cfg,{mundo:{...padraoMundo,...cfg.mundo}});
   const aviso=document.querySelector('#aviso-global');aviso.textContent=cfg.aviso;aviso.hidden=!cfg.aviso;
  }catch{}
 })();
@@ -51,9 +51,19 @@ async function abrir(){
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
+ uniform sampler2D arteLocal;uniform float letreiro,agua,tempoMar,ondas,submerso;uniform vec4 margemMar;
  uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo;uniform vec2 origemLuzes;uniform sampler2D mapaLuzes;varying vec3 localCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform float v1Ativo;varying vec2 roupaUV;
  void main(){
+  if(letreiro>.5){gl_FragColor=vec4(texture2D(arteLocal,color.xy).rgb*(.69+.31*luzAmbiente),1.);return;}
+  if(agua>.5){
+   float t=tempoMar*ondas,d=dot(world.xz-margemMar.xy,margemMar.zw);
+   float r=sin(world.x*.51+world.z*.19+t*1.6)+.52*sin(world.z*.81-world.x*.23+t*1.1);
+   float espuma=(1.-smoothstep(1.,9.,abs(d)))*smoothstep(.2,.8,sin(d*1.7-t*1.9+r*.46));
+   vec3 tom=mix(vec3(.12,.48,.48),vec3(.035,.22,.33),smoothstep(1.,36.,abs(d)));
+   tom+=vec3(.28,.34,.32)*pow(max(0.,r/1.53),9.);
+   gl_FragColor=vec4(mix(tom,vec3(.81,.87,.79),espuma*.81)*(.48+.52*luzAmbiente),mix(.52,.94,smoothstep(1.,38.,abs(d))));return;
+  }
   if(vapor>.5){
    float r=length(gl_PointCoord-.5)*2.;
    gl_FragColor=vec4(vec3(.64,.65,.66),color.y*(1.-smoothstep(.15,1.,r)));return;
@@ -75,6 +85,9 @@ async function abrir(){
     srgb*=mix(.88,1.,floorLine);
   }
   if(world.y<-.4 && color.g>color.r*1.5)srgb+=.022*sin(world.z*.64+sin(world.x*.19)*1.8)*(1.-haze);
+  if(world.y<.3&&color.r>color.g&&color.g>color.b*1.22&&abs(n.y)>.75)
+   srgb*=.93+.09*fract(sin(dot(floor(mod(world.xz,60.)*13.),vec2(12.9,41.7)))*4375.);
+  if(submerso>.5)srgb=mix(srgb*vec3(.52,.84,.86),vec3(.10,.43,.46),.28);
   vec3 iluminacao=vec3(luzAmbiente);
   if(luzAmbiente<.85 && world.y<18.){
    vec2 uv=(world.xz-origemLuzes)/384.;
@@ -469,10 +482,16 @@ function drawPeople(){
 
  const ocean=gl.createBuffer();
  gl.bindBuffer(gl.ARRAY_BUFFER,ocean);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-30000,-3,-30000,50000,-3,-30000,50000,-3,50000,-30000,-3,-30000,50000,-3,50000,-30000,-3,50000]),gl.STATIC_DRAW);
- function drawSea(){
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-30000,-.40,-30000,50000,-.40,-30000,50000,-.40,50000,-30000,-.40,-30000,50000,-.40,50000,-30000,-.40,50000]),gl.STATIC_DRAW);
+ const marLoc=Object.fromEntries(['agua','tempoMar','ondas','submerso','margemMar'].map(k=>[k,loc(k)]));
+ function drawSea(t){
+  ativos3D?.desenhar(x,z,yaw);
+  const m=costa(x,z);
+  gl.uniform4f(marLoc.margemMar,m?.x??1e5,m?.z??1e5,m?.nx??1,m?.nz??0);
+  gl.uniform1f(marLoc.tempoMar,t*.001%6000);gl.uniform1f(marLoc.ondas,Number(configuracaoCidade.mundo.ondas));
+  gl.uniform1f(marLoc.agua,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.bindBuffer(gl.ARRAY_BUFFER,ocean);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
-  gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);gl.drawArrays(gl.TRIANGLES,0,6);gl.enableVertexAttribArray(col);
+  gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);gl.drawArrays(gl.TRIANGLES,0,6);gl.enableVertexAttribArray(col);gl.disable(gl.BLEND);gl.uniform1f(marLoc.agua,0);
  }
  let anterior=null;
  const iniciarEntrega=document.querySelector('#iniciar-entrega');
@@ -519,14 +538,17 @@ function drawPeople(){
   gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,16,12);gl.drawArrays(gl.TRIANGLES,0,verticesPiloto.byteLength/16);
  }
  const rota=await (await fetch('percurso.json')).json();
+ const ativos3D=criarAtivos3D(gl,prog,pos,col,rota);
  const rede=await fetch("gps.bin");if(!rede.ok)throw Error("Rede de ruas indisponível");
- const gps=criarGPS(await rede.arrayBuffer(),locais,document.querySelector("#rua"));
+ const redeDados=await rede.arrayBuffer(),costa=criarCosta(redeDados),fauna=criarFauna(gl,pos,col,costa);
+ const publicidade=await criarPublicidade(gl,prog,pos,col,await (await fetch("estabelecimentos.json")).json());
+ const gps=criarGPS(redeDados,locais,document.querySelector("#rua"));
  const telefone=criarTelemovel(()=>gps.abrirEm(x,z,yaw,!!rua?.ativo),async()=>{
   if(!session||mode==='local')return null;
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  });
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
- rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()},()=>servicos?.veiculo,distanciaAoVermelho);
+ rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()},()=>servicos?.veiculo,distanciaAoVermelho,(x,z)=>{const m=costa(x,z);return configuracaoCidade.mundo.mergulho&&piso.mar(x,z)&&m&&(x-m.x)*m.nx+(z-m.z)*m.nz>0});
  const bases=await (await fetch('bases-servicos.json')).json();
  servicos=criarServicos({bases,locais,gps,modelos:streetModels(gl,pos,col),posicao:()=>({x,z}),
   identidade:()=>mode==='local'?'local':session?.user?.id||'local',
@@ -566,8 +588,8 @@ function drawPeople(){
  servicos.passo(tempo);
  const w=Math.round(canvas.clientWidth*devicePixelRatio),y=Math.round(canvas.clientHeight*devicePixelRatio);if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
  gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05+rua.altura:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
- luzes.atualizar(x,z);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
- mostrarTerritorio(t);drawSea();drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();luzes.desenhar(luzAtual);if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();servicos.desenhar();aereo.desenhar();requestAnimationFrame(frame)}
+ luzes.atualizar(x,z);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
+ gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001);drawSea(t);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
  toggle('vida');
 }

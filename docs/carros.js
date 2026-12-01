@@ -1,4 +1,4 @@
-﻿// Vehicle footprints and contact response in metres.
+// Vehicle footprints and contact response in metres.
 function dimensoesCarro(p){
  if(p.tipo==='autocarro')return [1.16,3.46,2.69];
  if(p.tipo==='agua'||p.tipo==='bombeiros')return [1.17,3.1,2.42];
@@ -11,7 +11,7 @@ function tocaCarros(a,b){
  return [...A,...B].every(n=>Math.abs(dot(n,delta))<wa*Math.abs(dot(n,A[0]))+la*Math.abs(dot(n,A[1]))+wb*Math.abs(dot(n,B[0]))+lb*Math.abs(dot(n,B[1])))
 }
 function iniciarCapotamento(p,impacto,lado){
- if(p.giro||impacto<15)return;
+ if(configuracaoCidade.mundo?.capotar===false||p.giro||impacto<15)return;
  p.giro={t:0,duracao:1.55,sign:lado<0?-1:1};p.rolagem=0
 }
 function avancarCapotamento(p,dt){

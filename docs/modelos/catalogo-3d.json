@@ -1,0 +1,34 @@
+{
+  "integrados": [
+    {"ficheiro":"tree_low_poly_lowpoly.glb","papel":"arvore","cena":"margem"},
+    {"ficheiro":"bridge_road_lowpoly_2.glb","papel":"ponte","cena":"marginal"},
+    {"ficheiro":"slum_area_village_lowpoly.glb","papel":"bairro","cena":"marginal"},
+    {"ficheiro":"free_pack_-_boxes.glb","papel":"caixas","cena":"missao"},
+    {"ficheiro":"land_rover_defender_milicija.glb","papel":"policia","cena":"trafego"},
+    {"ficheiro":"2013_ford_shelby_gt500_-_patrol.glb","papel":"viatura policial","cena":"trafego"},
+    {"ficheiro":"2005_toyota_hiace.glb","papel":"autocarro","cena":"trafego"},
+    {"ficheiro":"2006_chevrolet_impala.glb","papel":"automovel","cena":"trafego"},
+    {"ficheiro":"md_500.glb","papel":"helicoptero","cena":"ceu"},
+    {"ficheiro":"dc-9-15_template.glb","papel":"aviao","cena":"ceu"}
+  ],
+  "converter_antes_de_publicar": [
+    {"ficheiro":"fab_convert.com__airport.glb","papel":"aeroporto","motivo":"64 MB"},
+    {"ficheiro":"stone_atelier__two-storey_shop_with_terrace.glb","papel":"estabelecimento","motivo":"58 MB"},
+    {"ficheiro":"asphalt_8_-_nevada.glb","papel":"estrada","motivo":"78 MB"},
+    {"ficheiro":"asphalt_8_barcelona.glb","papel":"estrada","motivo":"59 MB"},
+    {"ficheiro":"big_banyan_tree_3d_model_free.glb","papel":"vegetacao","motivo":"80 MB"},
+    {"ficheiro":"construction_site_building_site_architecture.glb","papel":"construcao","motivo":"48 MB"},
+    {"ficheiro":"eurasian_robin__free_download.glb","papel":"passaro","motivo":"34 MB"},
+    {"ficheiro":"1997_veilside_fortune_mazda_rx-7_fd_tokyo_drift.glb","papel":"automovel","motivo":"31 MB"},
+    {"ficheiro":"1985_ferrari_288_gto.glb","papel":"automovel","motivo":"16 MB"},
+    {"ficheiro":"g17_gen_5_handgun__olight_-_nsw_police_force.glb","papel":"equipamento","motivo":"uso condicionado"},
+    {"ficheiro":"modern_tactical_vest__plate_carrier.glb","papel":"equipamento","motivo":"uso condicionado"},
+    {"ficheiro":"citizen_npc_pack_1_character_lowpoly_mobile.glb","papel":"npc","motivo":"converter animacoes"},
+    {"ficheiro":"Weyni.glb","papel":"personagem","motivo":"converter animacoes"},
+    {"ficheiro":"X Bot.fbx","papel":"personagem","motivo":"converter para glb"},
+    {"ficheiro":"akmn.glb","papel":"personagem ou prop","motivo":"inspecionar escala"},
+    {"ficheiro":"mazda_rx-8.glb","papel":"automovel","motivo":"converter LOD"},
+    {"ficheiro":"hino_selega.glb","papel":"autocarro","motivo":"converter LOD"},
+    {"ficheiro":"free_pack__cozy_living_room.glb","papel":"interior","motivo":"usar em casas"}
+  ]
+}
