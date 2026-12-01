@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div data-gestos><button data-gesto="KeyG">Acenar</button><button data-gesto="KeyC">Agachar / levantar</button><button data-gesto="Space">Saltar</button></div><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="carros.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:6,peoes:5,radio:true,aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -23,11 +23,12 @@ async function abrir(){
  const derivados=gl.getExtension('OES_standard_derivatives');
  const prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas,v1Proximo,v1AnteriorA,v1AnteriorB;uniform vec2 v1Transicao;attribute vec2 v1UV;varying vec2 roupaUV;uniform float v1Ativo,v1Mistura;
+ uniform vec2 abertura; uniform float rolagem,vapor,escalaVapor; varying vec3 localCarro;
  uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
  uniform float sombra,altura,alturaModelo; varying vec3 color,world; varying float haze;
  void main(){
-   roupaUV=v1UV;world=pos;
+   roupaUV=v1UV;world=pos;localCarro=vec3(0.);
    if(v1Ativo>.5){
     vec3 atual=mix(pos,v1Proximo,v1Mistura);
     vec3 local=mix(mix(v1AnteriorA,v1AnteriorB,v1Transicao.x),atual,v1Transicao.y)*.001;
@@ -36,6 +37,8 @@ async function abrir(){
    if(articulado>.5){
     vec4 v=vec4(pos,1.);
     vec3 local=mix((ossos[int(juntas.y)]*v).xyz,(ossos[int(juntas.x)]*v).xyz,juntas.z/255.);
+    localCarro=local;
+    local.xy=mat2(cos(rolagem),sin(rolagem),-sin(rolagem),cos(rolagem))*local.xy;
     world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32+alturaModelo,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
    }
    vec3 projected=sombra>.5?vec3(pos.x+.58*pos.y,.43,pos.z+.32*pos.y):world;vec3 delta=projected-vec3(center.x,altura,center.y);
@@ -44,11 +47,19 @@ async function abrir(){
    float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
    float up=delta.y*orbit.w-along*orbit.z;
    gl_Position=vec4(right*1.55/aspect,up*1.55,depth*1.00013-2.,depth);
+   gl_PointSize=clamp(escalaVapor*col.x/max(.1,depth),1.,96.);
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
+ uniform vec2 abertura;uniform float vapor;varying vec3 localCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform float v1Ativo;varying vec2 roupaUV;
  void main(){
+  if(vapor>.5){
+   float r=length(gl_PointCoord-.5)*2.;
+   gl_FragColor=vec4(vec3(.64,.65,.66),color.y*(1.-smoothstep(.15,1.,r)));return;
+  }
+  if(abertura.x>.001 && abs(localCarro.x)<.72 && localCarro.z< -1.40 && localCarro.z> -2.12 && localCarro.y>.63)discard;
+  if(abertura.y>.001 && localCarro.x<-.55 && localCarro.z>-.56 && localCarro.z<.60 && localCarro.y>.46 && localCarro.y<1.46)discard;
   if(sombra>.5){gl_FragColor=vec4(.075,.11,.14,.30*(1.-haze));return;}
   vec3 srgb=max(vec3(0.),1.055*pow(color,vec3(1./2.4))-.055);
   vec3 n=${derivados?'normalize(cross(dFdx(world),dFdy(world)))':'vec3(0.,1.,0.)'};
@@ -441,7 +452,7 @@ function drawPeople(){
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  });
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
- rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()});
+ rua=criarRua(gl,pos,col,rota,passagemLivre,gps,radio,modelosBlender,alturaMobilia,()=>{document.querySelector('aside').hidden=false;h=240;pitch=.47;canvas.focus()},()=>servicos?.veiculo);
  const bases=await (await fetch('bases-servicos.json')).json();
  servicos=criarServicos({bases,locais,gps,modelos:streetModels(gl,pos,col),posicao:()=>({x,z}),
   identidade:()=>mode==='local'?'local':session?.user?.id||'local',

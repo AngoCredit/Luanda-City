@@ -3,7 +3,10 @@ function streetModels(gl,pos,col){
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
-  for(const [x,y,z] of [a,b,c])vertices.push(p.x+x*co+z*si,y+.32+(p.y||0),p.z-x*si+z*co,...color.map(v=>v*shade))
+  for(let [x,y,z] of [a,b,c]){
+   if(p.rolagem){const cr=Math.cos(p.rolagem),sr=Math.sin(p.rolagem);[x,y]=[x*cr-y*sr,x*sr+y*cr+(p.elevacao||0)]}
+   vertices.push(p.x+x*co+z*si,y+.32+(p.y||0),p.z-x*si+z*co,...color.map(v=>v*shade))
+  }
  }
  function quad(p,a,b,c,d,k,l=1){face(p,a,b,c,k,l);face(p,a,c,d,k,l)}
  function shell(p,rows,color){
@@ -12,8 +15,16 @@ function streetModels(gl,pos,col){
   for(const r of [rings[0],rings.at(-1)])for(let i=1;i<5;i++)face(p,r[0],r[i],r[i+1],color,.82)
  }
  function block(p,x,y,z,w,h,d,c){
-  const co=Math.cos(p.angle),si=Math.sin(p.angle),part={y:p.y,x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
-  shell(part,[[-d/2,w/2,y,y+h,w*.47],[d/2,w/2,y,y+h,w*.47]],c)
+  if(!p.rolagem){
+   const co=Math.cos(p.angle),si=Math.sin(p.angle),part={y:p.y,x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
+   shell(part,[[-d/2,w/2,y,y+h,w*.47],[d/2,w/2,y,y+h,w*.47]],c);return
+  }
+  const f=d/2,l=w/2;
+  const base=[[-l,y,-f],[l,y,-f],[l,y,f],[-l,y,f]].map(([u,v,k])=>[u+x,v,k+z]);
+  const top=base.map(([u,v,k])=>[u,v+h,k]);
+  quad(p,...top,c);quad(p,...base,c,.67);
+  for(let i=0;i<4;i++){const j=(i+1)%4;quad(p,base[i],base[j],top[j],top[i],c,.83)}
+
  }
  function wheel(p,x,z){
   const direction=Math.sign(x),outer=x+.12*direction,inner=x-.12*direction;
@@ -25,6 +36,7 @@ function streetModels(gl,pos,col){
   }
  }
  function shadow(p,rx,rz){
+  if(p.rolagem)p={...p,rolagem:0,elevacao:0};
   for(let i=0;i<24;i++){let a=i*Math.PI/12,b=(i+1)*Math.PI/12;face(p,[0,-.045,0],[Math.cos(a)*rx,-.045,Math.sin(a)*rz],[Math.cos(b)*rx,-.045,Math.sin(b)*rz],[.045,.049,.048])}
  }
  function car(p,paint=[.50,.095,.037]){
@@ -81,7 +93,7 @@ function streetModels(gl,pos,col){
  }
  function limb(p,a,b,r1,r2,c){
   const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d)||1;
-  const u=[d[1],-d[0],0],l=Math.hypot(...u)||1;for(let i=0;i<3;i++)u[i]/=l;
+  const u=Math.hypot(d[0],d[1])<.00001?[1,0,0]:[d[1],-d[0],0],l=Math.hypot(...u)||1;for(let i=0;i<3;i++)u[i]/=l;
   const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]].map(n=>n/len);
   const ring=(o,r,t)=>o.map((n,i)=>n+r*(u[i]*Math.cos(t)+v[i]*Math.sin(t)));
   for(let i=0;i<8;i++){const t=i*Math.PI/4,n=t+Math.PI/4;quad(p,ring(a,r1,t),ring(a,r1,n),ring(b,r2,n),ring(b,r2,t),c,.78+.20*(1+Math.cos(t))/2);face(p,b,ring(b,r2,t),ring(b,r2,n),c)}
@@ -108,7 +120,47 @@ function streetModels(gl,pos,col){
   const a=i*Math.PI/16,b=a+Math.PI/16,pt=(a,r)=>[r*Math.cos(a),.04,r*Math.sin(a)];
   quad(p,pt(a,r),pt(b,r),pt(b,r+.11),pt(a,r+.11),[1,.53,.07])
  }}
+ function painels(p){
+  const tinta=[.58,.11,.025],forro=[.045,.04,.036],metal=[.25,.25,.23];
+  if(p.tampa>.001){
+   block(p,0,.60,-1.76,1.44,.032,.73,forro);
+   for(const lado of [-1,1])block(p,lado*.716,.60,-1.76,.026,.29,.73,forro);
+   const a=p.tampa*1.83;
+   const tampa=(x,z)=>[x,.932-z*Math.sin(a),-1.40+z*Math.cos(a)];
+   const chapa=[tampa(-.72,0),tampa(.72,0),tampa(.72,-.72),tampa(-.72,-.72)];
+   quad(p,...chapa,tinta);quad(p,...chapa.map(([x,y,z])=>[x,y-.025,z]),forro);
+   for(const lado of [-1,1])limb(p,[lado*.63,.68,-1.45],tampa(lado*.63,-.29),.014,.011,metal)
+  }
+  if(p.porta>.001){
+   block(p,-.42,.46,0,.56,.14,.83,forro);
+   const a=p.porta*1.17;
+   const porta=(z,h,x)=>[x+z*Math.sin(a),h,.60+z*Math.cos(a)];
+   for(const [baixo,alto,xb,xa,cor] of [[.46,.94,-.96,-.95,tinta],[.94,1.41,-.92,-.72,[.06,.105,.13]],[1.41,1.46,-.72,-.69,tinta]]){
+    quad(p,porta(0,baixo,xb),porta(-1.16,baixo,xb),porta(-1.16,alto,xa),porta(0,alto,xa),cor)
+   }
+  }
+ }
+ function escape(p){
+  const z=-dimensoesCarro(p)[1]-.02;
+  limb(p,[.62,.35,z+.20],[.62,.35,z-.08],.064,.064,[.29,.29,.27]);
+  limb(p,[.62,.35,z-.08],[.62,.35,z-.085],.048,.048,[.016,.016,.018])
+ }
+ function desenharVapor(particulas){
+  if(!particulas.length)return;
+  const shader=gl.getParameter(gl.CURRENT_PROGRAM),vapor=gl.getUniformLocation(shader,'vapor');
+  const dados=[];
+  for(const p of particulas){
+   const f=p.t/p.vida;
+   dados.push(p.x,p.y,p.z,.12+f*.42,.36*(1-f),0)
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dados),gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
+  gl.uniform1f(vapor,1);gl.uniform1f(gl.getUniformLocation(shader,'escalaVapor'),gl.drawingBufferHeight*.78);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,particulas.length);
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(vapor,0)
+ }
+
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush}
+ return {painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush}
 }

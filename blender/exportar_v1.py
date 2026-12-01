@@ -24,25 +24,25 @@ for side in ('Left','Right'):
     target=bpy.data.objects.new('Pega '+side,None);bpy.context.scene.collection.objects.link(target)
     bone=rig.pose.bones[side+'_Hand'];ik=bone.constraints.new('IK');ik.target=target;ik.chain_count=3;ik.use_stretch=False;ik.influence=0
     targets.append((target,ik,bone))
-for clip in ['Idle','Caminhada com apoio plantar','Run','Wave','CrouchIdle','CrouchWalk','Jump','Reach','Hold','Carry']:
-    source={'Reach':'CrouchIdle','Hold':'Idle','Carry':'Caminhada com apoio plantar'}.get(clip,clip)
+for clip in ['Idle','Caminhada com apoio plantar','Run','Wave','CrouchIdle','CrouchWalk','Jump','Reach','Hold','Carry','Lift','OverBoot','Stow']:
+    source={'Reach':'CrouchIdle','Hold':'Idle','Lift':'Idle','OverBoot':'Idle','Stow':'Idle','Carry':'Caminhada com apoio plantar'}.get(clip,clip)
     action=bpy.data.actions[source];rig.animation_data.action=action;rig.animation_data.action_slot=action.slots[0]
     start,end=action.frame_range
     for i in range(12):
         t=start+(end-start)*i/12
         bpy.context.scene.frame_set(math.floor(t),subframe=t%1)
-        holding=clip in ('Reach','Hold','Carry')
-        if clip=='Reach':
+        holding=clip in ('Reach','Hold','Carry','Lift','OverBoot','Stow')
+        if clip in ('Reach','OverBoot','Stow'):
             spine=rig.pose.bones['Spine']
             world=rig.matrix_world@spine.matrix
-            bent=Matrix.Rotation(math.radians(80),4,'X')@world
+            bent=Matrix.Rotation(math.radians(80 if clip=="Reach" else 53),4,'X')@world
             bent.translation=world.translation
             spine.matrix=rig.matrix_world.inverted()@bent
         for sign,(target,ik,bone) in zip((1,-1),targets):
             ik.influence=float(holding)
             if holding:
-                target.location=(sign*.30/scale,-(.45 if clip=='Reach' else .34)/scale,
-                                 floor+(.29 if clip=='Reach' else .99)/scale)
+                depth,height={'Reach':(.45,.29),'Lift':(.38,1.39),'OverBoot':(.84,1.38),'Stow':(.84,1.04)}.get(clip,(.34,.99))
+                target.location=(sign*.30/scale,-depth/scale,floor+height/scale)
         bpy.context.view_layer.update()
         obj_eval=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
         coords=np.empty(len(mesh.vertices)*3,dtype=np.float32);obj_eval.data.vertices.foreach_get('co',coords)

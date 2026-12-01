@@ -87,7 +87,7 @@
   const p=pedido;
   if(viagem(p.tipo))modelos.taxi(p.pos);
   else modelos.servico(p.pos,p.tipo);
-  modelos.flush()
+  modelos.escape({...p.pos,tipo:p.tipo});modelos.flush()
  }
- atualizar();return {passo,desenhar,get passageiro(){return pedido?.fase==='viagem'}}
+ atualizar();return {passo,desenhar,get veiculo(){return pedido?{...pedido.pos,tipo:pedido.tipo}:null},get passageiro(){return pedido?.fase==='viagem'}}
 }
