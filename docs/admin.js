@@ -1,6 +1,6 @@
 const campos=[
  {key:'aviso',label:'Aviso aos jogadores',type:'text',maxLength:160},
- {key:'veiculos',label:'Veículos no trânsito da Marginal',type:'number',min:0,max:6},
+ {key:'veiculos',label:'Veículos no trânsito da Marginal',type:'number',min:0,max:12},
  {key:'peoes',label:'Peões a circular na Marginal',type:'number',min:0,max:5},
  {key:'radio',label:'Rádio disponível nos veículos',type:'checkbox'}
 ];

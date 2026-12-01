@@ -337,8 +337,11 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  const percurso=compr.at(-1),paragem=30;
  const frota=[
   {d:28,sentido:1,tipo:'autocarro'}, {d:78,sentido:-1,tipo:'taxi'},
-  {d:215,sentido:1,tipo:'taxi'}, {d:350,sentido:-1,tipo:'autocarro'},
-  {d:435,sentido:1,tipo:'car'}, {d:600,sentido:-1,tipo:'car'}
+  {d:145,sentido:1,tipo:'taxi'}, {d:215,sentido:1,tipo:'taxi'},
+  {d:285,sentido:-1,tipo:'taxi'}, {d:350,sentido:-1,tipo:'autocarro'},
+  {d:435,sentido:1,tipo:'car'}, {d:505,sentido:-1,tipo:'taxi'},
+  {d:600,sentido:-1,tipo:'car'}, {d:680,sentido:1,tipo:'taxi'},
+  {d:760,sentido:-1,tipo:'taxi'}, {d:835,sentido:1,tipo:'car'}
  ].slice(0,configuracaoCidade.veiculos).map(v=>({...v,inicio:v.d,vel:4,espera:0,atendeu:false}));
  function posicao(v){
   const p=ponto(v.d,v.sentido*1.72);
