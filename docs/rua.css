@@ -30,3 +30,4 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
 #telefone section{border-top:1px solid #587069;padding-top:8px}#telefone li{padding:4px}#telefone a{color:inherit}
 @media(max-width:600px){#abrir-telefone{bottom:auto;top:95px;right:8px}}
 #telefone [data-lista] label,#telefone [data-lista] output,#telefone [data-bolsa]{display:block;margin:10px 0}#telefone [data-lista] label[hidden]{display:none}#telefone select{width:100%;padding:6px}#pedido-ativo{position:fixed;bottom:140px;right:12px;max-width:45vw;z-index:2;background:#16352f;color:white;border:1px solid #78b49e;border-radius:6px;padding:5px 9px}
+#ambiente-luanda{position:fixed;top:3px;left:8px;max-width:48vw;padding:2px 6px;border-radius:4px;background:#102026cc;color:#edf2f2;font:11px system-ui;z-index:2}#ambiente-luanda a{color:inherit}@media(max-width:600px){#ambiente-luanda{top:auto;bottom:2px;font-size:9px}}

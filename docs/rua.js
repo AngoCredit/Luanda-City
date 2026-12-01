@@ -1,4 +1,4 @@
-function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null){
+function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity){
  const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
@@ -337,6 +337,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     espaco=Math.min(espaco,Math.max(0,frente-(outro.tipo==='autocarro'?3.45:2.3)-(v.tipo==='autocarro'?3.45:2.3)-1.4))
    }
    const pos=posicao(v),dirX=Math.sin(pos.angle),dirZ=Math.cos(pos.angle);
+   espaco=Math.min(espaco,Math.max(0,distanciaAoVermelho(pos)-(v.tipo==='autocarro'?3.45:2.3)-.8));
    for(const obst of (conduz?[carro]:[pessoa,carro])){
     const dx=obst.x-pos.x,dz=obst.z-pos.z,frente=dx*dirX+dz*dirZ;
     if(!(obst===pessoa&&plataforma===v)&&frente>0&&Math.abs(dx*dirZ-dz*dirX)<(obst===carro?1.95:1.45))
