@@ -11,6 +11,13 @@ bpy.ops.import_scene.gltf(filepath=str(novo))
 target = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
 mesh = next(o for o in bpy.context.scene.objects if o.type == 'MESH' and o.find_armature() == target)
 
+# A malha nova tinha os antebraços e as mãos demasiado encostados às calças
+# na pose de repouso. Afastamos apenas a zona distal dos braços, preservando
+# ombros, pesos e animações; isto cria uma folga visível nos dois lados.
+for vertex in mesh.data.vertices:
+    if vertex.co.z > 0.42 and abs(vertex.co.x) > 0.12:
+        vertex.co.x += 0.055 if vertex.co.x > 0 else -0.055
+
 # Importa os clips já validados e copia-os para a nova armature.
 bpy.ops.import_scene.gltf(filepath=str(animado))
 source = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE' and o != target)
