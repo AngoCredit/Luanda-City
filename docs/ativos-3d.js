@@ -1,16 +1,17 @@
 function criarAtivos3D(gl,programa,pos,col,rota){
  gl.getExtension('OES_element_index_uint');
+ const ponto=(indice,dx=0,dz=0)=>{const p=rota?.[indice]||rota?.[rota.length-1]||[0,0];return [p[0]+dx,p[1]+dz]};
  const ativos=[
-  ['tree_low_poly_lowpoly.glb','arvore',6.2,rota[7][0]+7,rota[7][1]+8,1.0,0],
-  ['bridge_road_lowpoly_2.glb','ponte',12,rota[15][0],rota[15][1]-8,.72,0],
-  ['slum_area_village_lowpoly.glb','bairro',24,rota[19][0]+14,rota[19][1]+10,.55,0],
-  ['free_pack_-_boxes.glb','caixas',3,rota[2][0]+3,rota[2][1]+3,.8,0],
-  ['land_rover_defender_milicija.glb','policia',4.8,rota[24][0]-5,rota[24][1]+5,.9,0],
-  ['2013_ford_shelby_gt500_-_patrol.glb','patrulha',4.6,rota[24][0]-10,rota[24][1]+8,.9,0],
-  ['2005_toyota_hiace.glb','hiace',4.5,rota[31][0]+7,rota[31][1]-6,.9,0],
-  ['2006_chevrolet_impala.glb','impala',4.7,rota[42][0]-6,rota[42][1]+6,.9,0],
-  ['md_500.glb','helicoptero',5.5,rota[29][0],rota[29][1],.8,12],
-  ['dc-9-15_template.glb','aviao',18,rota[34][0],rota[34][1],.6,20],
+  ['tree_low_poly_lowpoly.glb','arvore',6.2,...ponto(7,7,8),1.0,0],
+  ['bridge_road_lowpoly_2.glb','ponte',12,...ponto(15,0,-8),.72,0],
+  ['slum_area_village_lowpoly.glb','bairro',24,...ponto(19,14,10),.55,0],
+  ['free_pack_-_boxes.glb','caixas',3,...ponto(2,3,3),.8,0],
+  ['land_rover_defender_milicija.glb','policia',4.8,...ponto(24,-5,5),.9,0],
+  ['2013_ford_shelby_gt500_-_patrol.glb','patrulha',4.6,...ponto(24,-10,8),.9,0],
+  ['2005_toyota_hiace.glb','hiace',4.5,...ponto(31,7,-6),.9,0],
+  ['2006_chevrolet_impala.glb','impala',4.7,...ponto(42,-6,6),.9,0],
+  ['md_500.glb','helicoptero',5.5,...ponto(29),.8,12],
+  ['dc-9-15_template.glb','aviao',18,...ponto(34),.6,20],
  ];
  const carregados=[];
  const atributoCor=gl.getAttribLocation(programa,'col'),buffer=gl.createBuffer();
