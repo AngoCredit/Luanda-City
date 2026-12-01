@@ -471,7 +471,8 @@ function drawPeople(){
   cube(px,y+1.69,pz,.30,.27,.09,cloth.hair)
  }
  for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock(),outfits[p.outfit]);
- if(modelosBlender){
+ if(ativos3D?.desenharJogador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo})){
+ }else if(modelosBlender){
   modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),acoesVida);
  }else avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);

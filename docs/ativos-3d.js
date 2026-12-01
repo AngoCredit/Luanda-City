@@ -12,8 +12,10 @@ function criarAtivos3D(gl,programa,pos,col,rota){
   ['2006_chevrolet_impala.glb','impala',4.7,...ponto(42,-6,6),.9,0],
   ['md_500.glb','helicoptero',5.5,...ponto(29),.8,12],
   ['dc-9-15_template.glb','aviao',18,...ponto(34),.6,20],
+  ['Weyni.glb','jogador',1.9,0,0,1.0,0],
  ];
  const carregados=[];
+ let personagem=null;
  const atributoCor=gl.getAttribLocation(programa,'col'),buffer=gl.createBuffer();
  const jsonChunk=(bytes)=>{const view=new DataView(bytes),n=view.getUint32(12,true),binHeader=20+n,binLength=view.getUint32(binHeader,true);return [JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n))),new Uint8Array(bytes,binHeader+8,binLength)]};
  const tipoTamanho={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
@@ -41,6 +43,7 @@ function criarAtivos3D(gl,programa,pos,col,rota){
  }
  async function carregar(a){try{const r=await fetch('modelos/ativos/'+a[0]);if(!r.ok)throw Error(r.status);const bytes=await r.arrayBuffer(),[g,b]=jsonChunk(bytes);a.push(importar(g,b));}catch(e){console.warn('Ativo 3D indisponível',a[0],e.message)}}
  const pronto=Promise.all(ativos.map(carregar));
- function desenhar(x,z,yaw){if(!carregados.length)return;for(const a of carregados){const d=Math.hypot(a[3]-x,a[4]-z);if(d>145)continue;const k=a[5]*a[2],y0=(a[6]||0)+.32,c=Math.cos(yaw),s=Math.sin(yaw),data=a[7],vs=data.vertices,ids=data.indices,rot=[];for(let i=0;i<vs.length;i+=6){const lx=vs[i]*k,ly=vs[i+1]*k,lz=vs[i+2]*k;rot.push(a[3]+lx*c+lz*s,ly+y0,a[4]-lx*s+lz*c,vs[i+3],vs[i+4],vs[i+5])}const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(rot),gl.STREAM_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawElements(gl.TRIANGLES,ids.length,gl.UNSIGNED_INT,0);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}
-  pronto.then(()=>{for(const a of ativos)if(a[7])carregados.push(a)});return {desenhar,pronto}
+ function desenharDados(data,x,z,yaw,y0,escala){const k=escala, c=Math.cos(yaw),s=Math.sin(yaw),vs=data.vertices,ids=data.indices,rot=[];for(let i=0;i<vs.length;i+=6){const lx=vs[i]*k,ly=vs[i+1]*k,lz=vs[i+2]*k;rot.push(x+lx*c+lz*s,ly+y0,z-lx*s+lz*c,vs[i+3],vs[i+4],vs[i+5])}const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(rot),gl.STREAM_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawElements(gl.TRIANGLES,ids.length,gl.UNSIGNED_INT,0);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}
+ function desenhar(x,z,yaw){if(!carregados.length)return;for(const a of carregados){const d=Math.hypot(a[3]-x,a[4]-z);if(d>145)continue;desenharDados(a[7],a[3],a[4],yaw,(a[6]||0)+.32,a[5]*a[2])}}
+  pronto.then(()=>{for(const a of ativos)if(a[7]){if(a[1]==='jogador')personagem=a;else carregados.push(a)}});return {desenhar,desenharJogador:(p)=>{if(!personagem?.[7])return false;desenharDados(personagem[7],p.x,p.z,p.angle||0,p.y??.32,1.9);return true},pronto}
 }
