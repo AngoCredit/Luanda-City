@@ -24,7 +24,7 @@ function criarAmbienteLuanda(canvas){
   const mesmoDia=d&&d.nascer>=inicio&&d.nascer<inicio+86400;
   const nascer=mesmoDia?d.nascer:inicio+6*3600,por=mesmoDia?d.por:inicio+18*3600;
   const dia=limitar((Math.min(seg-nascer,por-seg)+1650)/2700),nuvens=limitar((d?.nuvens||0)/100),chuva=d?.chuva>0;
-  luz=.22+dia*(.78-.20*nuvens-(chuva?.09:0));
+  luz=.43+dia*(.57-.20*nuvens-(chuva?.09:0));
   const misturar=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
   const css=c=>'rgb('+c.map(Math.round).join(',')+')';
   const topo=misturar(misturar([8,17,40],[29,34,45],nuvens),misturar([74,139,189],[119,132,147],nuvens),dia);
