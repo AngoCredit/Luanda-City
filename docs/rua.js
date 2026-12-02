@@ -1,4 +1,4 @@
-function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity,aguaEm=()=>false,taxiModelo=null){
+function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,servicoAtual=()=>null,distanciaAoVermelho=()=>Infinity,aguaEm=()=>false,taxiModelo=null,viaturasRegionais=()=>[]){
  const modelos=streetModels(gl,pos,col),ui=document.querySelector('#rua'),texto=ui.querySelector('[data-tarefa]'),leitura=ui.querySelector('[data-leitura]'),acao=ui.querySelector('[data-usar]'),carroBtn=ui.querySelector('[data-carro]');
  const compr=[0];for(let i=1;i<ruta.length;i++)compr.push(compr[i-1]+Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]));
  function ponto(d,side=0){let i=1;while(i<ruta.length-1&&compr[i]<d)i++;const [a,b]=[ruta[i-1],ruta[i]],len=compr[i]-compr[i-1],f=(d-compr[i-1])/len,sx=(b[0]-a[0])/len,sz=(b[1]-a[1])/len;
@@ -10,6 +10,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  const alvos=()=>fase===0?origem:destino;
  let vertical=0,apoiado=true,plataforma=null,recolha=null,entregue=null;
  let cena=null,artigoNaMao=null,artigoGuardado=null,pesoBagagem=0;
+ let intro=null, moradia=null, acelerando=false;
  const encomenda={desenhar:p=>modelos.parcel(p)};
 
  function arrumar(retirar=false){
@@ -125,7 +126,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function superficie(x,z){
   let y=alturaMobilia(x,z),veiculo=null;
-  for(const v of [carro,...frota,servicoAtual()].filter(Boolean)){
+  for(const v of [carro,...frota,servicoAtual(),...viaturasRegionais()].filter(Boolean)){
    const p=v.d===undefined?v:posicao(v),[lado,frente]=local(p,x,z);
    const [largura,comprimento,altura]=dimensoesCarro(p),bus=altura>2;
    if(Math.abs(lado)>largura||Math.abs(frente)>comprimento)continue;
@@ -146,7 +147,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   return true
  }
  function separarPe(){
-  for(const p of [...frota.map(posicao),servicoAtual()].filter(Boolean)){
+  for(const p of [...frota.map(posicao),servicoAtual(),...viaturasRegionais()].filter(Boolean)){
    const [u,v]=local(p,pessoa.x,pessoa.z),[w,l]=dimensoesCarro(p);
    if(Math.abs(u)>=w+.22||Math.abs(v)>=l+.22||(pessoa.y||0)>=superficie(pessoa.x,pessoa.z).y-.19)continue;
    const lados=[[Math.sign(u||1)*(w+.25),v],[u,Math.sign(v||1)*(l+.25)]];
@@ -183,10 +184,25 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    pessoa.y=base.y;vertical=0;apoiado=true;plataforma=base.veiculo;acoes.salto=-1
   }
  }
+ function definirCasa(){
+  if(moradia)return moradia;
+  for(const d of [33,52,68,92,115,142])for(const lado of [9,-9,12,-12]){
+   const base=ponto(d,lado);base.angle+=Math.sign(lado)*Math.PI/2;
+   const porta=relativo(base,0,2.1),saida=relativo(base,0,4.0);
+   if([porta,saida,...[-3.1,3.1].flatMap(x=>[-2.2,2.2].map(z=>relativo(base,x,z)))].every(p=>livre(p.x,p.z))){
+    moradia={base,porta,saida};return moradia;
+   }
+  }
+  return null;
+ }
  function inicio(){
   reiniciarPe();entregue=null;cena=null;artigoNaMao=artigoGuardado=null;pesoBagagem=0;particulas.length=0;
-  for(const v of frota)Object.assign(v,{d:v.inicio,vel:4,espera:0,atendeu:false,virado:false,giro:null,rolagem:0,elevacao:0});
-  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);pessoa=ponto(2,3.8);heading=pessoa.angle;andamento.parar(heading);camera=heading+Math.PI;ui.hidden=false;hud()
+  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);
+  const casa=definirCasa();
+  pessoa=casa?{...casa.porta,y:.185}:ponto(2,3.8);
+  intro=casa?{destino:casa.saida,tempo:0}:null;
+  if(casa)dizer('Casa da Marginal · Sai para a rua.');
+  heading=pessoa.angle;andamento.parar(heading);camera=heading+(casa?Math.PI*.42:Math.PI);ui.hidden=false;hud()
  }
  function dizer(s){mensagem=s;ate=performance.now()+2400}
  function usar(){
@@ -273,9 +289,9 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  let roda=0,giroPneus=0,amplitudePasso=0;
  function step(dt){
   const k=(a,b)=>keys.has(a)||keys.has(b),forward=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown')),side=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
+  acelerando=conduz&&forward>0&&dt>0;
   if(gps.aberto){keys.clear()}else if(!pausa){
    const transporte=plataforma?.d!==undefined?posicao(plataforma):null;
-   moverTrafego(dt);
    if(transporte){
     const novo=posicao(plataforma);
     if(distancia(novo,transporte)<5){
@@ -305,7 +321,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
       const p=relativo(teste,lado,frente);return livre(p.x,p.z)
      }));
      colidido=frota.find(v=>tocaCarros(teste,posicao(v)));
-     impactoServico=serv&&tocaCarros(teste,serv);
+     impactoServico=(serv&&tocaCarros(teste,serv))||viaturasRegionais().some(v=>tocaCarros(teste,v));
      if(!passavel||colidido||impactoServico)break
     }
     if(passavel&&!colidido&&!impactoServico){
@@ -321,6 +337,17 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
      if(!seguro&&impacto>4){seguro=1.3;dano++;iniciarCapotamento(carro,impacto,lado);if(carro.giro){carro.giro.recuo=-old*.16;vel=0}dizer(carro.giro?'O carro capotou.':'Colisão · recua para recuperar.')}
     }
     const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
+   }else if(intro){
+    const {destino}=intro,dx=destino.x-pessoa.x,dz=destino.z-pessoa.z,d=Math.hypot(dx,dz);
+    if(d<.07||side||forward||intro.tempo>2.5){intro=null;amplitudePasso=0;andamento.parar(pessoa.angle)}
+    else{
+     intro.tempo+=dt;
+     const mover=Math.min(d,dt*1.35);
+     pessoa.x+=mover*dx/d;pessoa.z+=mover*dz/d;
+     const piso=alturaMobilia(pessoa.x,pessoa.z);
+     if(Number.isFinite(piso))pessoa.y+=(piso-pessoa.y)*Math.min(1,dt*11);
+     passo+=mover*4.4;amplitudePasso=1;
+    }
    }else if(recolha){manusear(dt)}else if(!conduz){
     separarPe();
     acoes.avancar(dt,!!(side||forward));
@@ -344,25 +371,42 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   {d:760,sentido:-1,tipo:'taxi'}, {d:835,sentido:1,tipo:'car'}
  ].slice(0,configuracaoCidade.veiculos).map(v=>({...v,inicio:v.d,vel:4,espera:0,atendeu:false}));
  function posicao(v){
+  if(v.viragem!==undefined){
+   const p=ponto(v.d),a=v.viragem*Math.PI,c=Math.cos(p.angle),s=Math.sin(p.angle);
+   const l=v.sentido*1.72*Math.cos(a),f=v.sentido*1.72*Math.sin(a);
+   return {...p,x:p.x-l*c+f*s,z:p.z+l*s+f*c,
+    angle:Math.atan2(v.sentido*(Math.cos(a)*s+Math.sin(a)*c),v.sentido*(Math.cos(a)*c-Math.sin(a)*s)),tipo:v.tipo};
+  }
   const p=ponto(v.d,v.sentido*1.72);
   if(v.sentido<0)p.angle+=Math.PI;
   return {...p,tipo:v.tipo,rolagem:v.rolagem,elevacao:v.elevacao,giro:v.giro,virado:v.virado}
  }
- function moverTrafego(dt){
+ function moverTrafego(dt,observador){
   const anterior=frota.map(v=>v.d);
   for(const [i,v] of frota.entries()){
    if(v.giro){avancarCapotamento(v,dt);continue}
    if(v.virado)continue;
    if(v.espera>0){v.espera=Math.max(0,v.espera-dt);continue}
+   if(v.viragem!==undefined){
+    const anterior=v.viragem;
+    v.viragem=Math.min(1,anterior+dt*.52);
+    const p=posicao(v);
+    if((carro&&ativo&&tocaCarros(p,carro))||frota.some(o=>o!==v&&tocaCarros(p,posicao(o)))){
+     v.viragem=anterior;continue;
+    }
+    if(v.viragem===1){delete v.viragem;v.sentido*=-1;v.atendeu=false;v.vel=2;}
+    continue;
+   }
    let espaco=Infinity;
    for(const [j,outro] of frota.entries()){
     if(i===j||outro.sentido!==v.sentido)continue;
-    const frente=((anterior[j]-v.d)*v.sentido+percurso)%percurso;
+    const frente=(anterior[j]-v.d)*v.sentido;
+    if(frente<=0)continue;
     espaco=Math.min(espaco,Math.max(0,frente-(outro.tipo==='autocarro'?3.45:2.3)-(v.tipo==='autocarro'?3.45:2.3)-1.4))
    }
    const pos=posicao(v),dirX=Math.sin(pos.angle),dirZ=Math.cos(pos.angle);
    espaco=Math.min(espaco,Math.max(0,distanciaAoVermelho(pos)-(v.tipo==='autocarro'?3.45:2.3)-.8));
-   for(const obst of (conduz?[carro]:[pessoa,carro])){
+   for(const obst of (ativo?(conduz?[carro]:[pessoa,carro]):[observador])){
     const dx=obst.x-pos.x,dz=obst.z-pos.z,frente=dx*dirX+dz*dirZ;
     if(!(obst===pessoa&&plataforma===v)&&frente>0&&Math.abs(dx*dirZ-dz*dirX)<(obst===carro?1.95:1.45))
      espaco=Math.min(espaco,Math.max(0,frente-(v.tipo==='autocarro'?3.45:2.3)-(obst===carro?2.45:.65)))
@@ -372,13 +416,13 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    const alvo=Math.min(v.tipo==='autocarro'?7:9,Math.sqrt(6*limite));
    v.vel+=Math.max(-5*dt,Math.min(2*dt,alvo-v.vel));
    const anteriorD=v.d;
-   v.d+=v.sentido*Math.min(limite,v.vel*dt);
+   v.d=Math.max(0,Math.min(percurso,v.d+v.sentido*Math.min(limite,v.vel*dt)));
    const proximo=posicao(v),serv=servicoAtual();
-   if(tocaCarros(proximo,carro)||frota.some(o=>o!==v&&tocaCarros(proximo,posicao(o)))||(serv&&tocaCarros(proximo,serv))){
+   if((carro&&ativo&&tocaCarros(proximo,carro))||frota.some(o=>o!==v&&tocaCarros(proximo,posicao(o)))||(serv&&tocaCarros(proximo,serv))){
     v.d=anteriorD;v.vel=0;continue
    }
    if(parar&&paragem-v.d<.08){v.d=paragem;v.vel=0;v.espera=5;v.atendeu=true}
-   if(v.d<0||v.d>=percurso){v.d=(v.d+percurso)%percurso;v.atendeu=false}
+   if((v.sentido<0&&v.d===0)||(v.sentido>0&&v.d===percurso))v.viragem=0;
   }
  }
  const alturaPega=.399;
@@ -400,16 +444,48 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(fase===0&&!caixaPresa())modelos.parcel(recolha?.perto?{...origem,angle:recolha.angle}:origem);
   if(entregue||(fase===1&&recolha?.t>=.5))modelos.parcel(entregue||{...destino,angle:recolha.angle});if(fase!==2)modelos.beacon(alvos(),roda);
   modelos.person({...destino,x:destino.x+1.15},0,[.48,.21,.10]);
-  for(const v of frota){const p=posicao(v);if(Math.hypot(p.x-(conduz?carro:pessoa).x,p.z-(conduz?carro:pessoa).z)>650)continue;
-   modelos.escape(p);if(v.tipo==='autocarro')modelos.autocarro(p);else if(v.tipo==='taxi'&&taxiModelo)taxiModelo(p,roda,1);else if(v.tipo==='taxi')modelos.taxi(p);else modelos.car(p,[.13,.19,.23])
-  }
-  for(let i=0;i<configuracaoCidade.peoes;i++){const t=ponto(19+i*67+11*Math.sin(roda*.11+i),5.2);if(Math.cos(roda*.11+i)<0)t.angle+=Math.PI;modelos.person(t,roda*3+i,[.16+i*.04,.17,.23])}
   modelos.flush();modelos.desenharVapor(particulas)
  }
+ let tempoMundo=0;
+ function vida(dt,c){tempoMundo+=dt;moverTrafego(dt,c)}
+ function desenharVida(c,opacidade){
+  const alpha=p=>Math.max(0,Math.min(1,(740-distancia(p,c))/180));
+  if(moradia&&alpha(moradia.base)>.01){
+   opacidade(alpha(moradia.base));modelos.casa(moradia.base);modelos.flush();
+  }
+  for(const v of frota){
+   const p=posicao(v),visivel=alpha(p);
+   if(visivel<.01)continue;
+   opacidade(visivel);modelos.escape(p);
+   if(v.tipo==='autocarro')modelos.autocarro(p);
+   else if(v.tipo==='taxi'&&taxiModelo)taxiModelo(p,tempoMundo,1);
+   else if(v.tipo==='taxi')modelos.taxi(p);
+   else modelos.car(p,[.13,.19,.23]);
+   modelos.flush();
+  }
+  for(let i=0;i<configuracaoCidade.peoes;i++){
+   const f=tempoMundo*.093+i,t=ponto(19+i*67+15*Math.sin(f),5.2),visivel=alpha(t);
+   if(visivel<.01)continue;
+   if(Math.cos(f)<0)t.angle+=Math.PI;
+   opacidade(visivel);modelos.person(t,tempoMundo*4+i,[.16+i*.04,.17,.23]);modelos.flush();
+  }
+  opacidade(1);
+ }
  acao.onclick=usar;carroBtn.onclick=entrar;ui.querySelector('[data-pausar]').onclick=pausar;
- ui.querySelector('[data-mapa]').onclick=()=>{radio.ocultar();ativo=false;ui.hidden=true;keys.clear();aoSair()};
+ function suspender(){if(!ativo)return false;radio.ocultar();ativo=false;ui.hidden=true;keys.clear();return true}
+ function retomar(){if(!pessoa)return;ativo=true;ui.hidden=false;keys.clear();if(conduz)radio.mostrar(ui.querySelector('.rua-job'))}
+ ui.querySelector('[data-mapa]').onclick=()=>{if(suspender())aoSair()};
  for(const b of ui.querySelectorAll('[data-gesto]'))b.onclick=()=>{if(!pausa&&!conduz)gesto(b.dataset.gesto)};
  for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
  window.addEventListener('blur',()=>keys.clear());
- return{inicio,step,draw,input,olhar,get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return conduz},transportar(p){cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},get ativo(){return ativo}}
+ return {inicio,step,draw,input,olhar,vida,desenharVida,definirCasa,suspender,retomar,soltar(){keys.clear()},
+  get casa(){return moradia?.base},
+  viaturas(c){return frota.map(posicao).filter(p=>distancia(p,c)<55)},
+  perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
+  pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},
+  get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando}},
+  get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return ativo&&conduz},
+  transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},
+  get ativo(){return ativo}
+ };
 }

@@ -1,9 +1,9 @@
-function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true) {
+function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMundo=()=>[]) {
  const hud=document.getElementById('entrega-hud'), objetivo=hud.querySelector('[data-objetivo]'), dados=hud.querySelector('.dados'), barra=hud.querySelector('progress'), interagir=hud.querySelector('[data-interagir]'), teclas=new Set();
  const comprimentos=[0];
  for(let i=1;i<pontos.length;i++)comprimentos.push(comprimentos[i-1]+Math.hypot(pontos[i][0]-pontos[i-1][0],pontos[i][1]-pontos[i-1][1]));
  const fim=comprimentos.at(-1), recolha=245, limite=130;
- let ativo=false, fase='', distancia=0, faixa=1.6, velocidade=0, tempo=0, danos=0, protecao=0, angulo=0, pausado=false, trafego=[],aviso='',avisoAte=0;
+ let ativo=false, fase='', distancia=0, faixa=1.6, velocidade=0, tempo=0, danos=0, protecao=0, angulo=0, pausado=false,aviso='',avisoAte=0;
  let solto=null;const titulo=hud.querySelector('h2'),alternativa=hud.querySelector('[data-livre]');
  const geometria=gl.createBuffer();
  function trecho(d,l=0){
@@ -14,7 +14,6 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true) {
  }
  function inicio(){
   solto=null;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;teclas.clear();angulo=trecho(0).angle;
-  trafego=[{d:86,l:1.55,v:6,t:0},{d:340,l:-1.55,v:8,t:1},{d:520,l:1.55,v:6.5,t:2},{d:755,l:-1.55,v:7,t:1}];
   hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
  }
  function alternar(){if(!ativo||terminou())return;pausado=!pausado;teclas.clear();hud.querySelector('[data-pausa]').textContent=pausado?'Continuar':'Pausa';atualizar()}
@@ -62,8 +61,10 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true) {
    distancia=Math.max(0,Math.min(fim,distancia+velocidade*dt));
    if((distancia===0&&velocidade<0)||(distancia===fim&&velocidade>0))velocidade=0;
    }
-   for(const carro of trafego){carro.d+=carro.v*dt;if(carro.d>fim+5)carro.d=-30;
-    const outro=trecho(carro.d,carro.l);if(!protecao&&(solto?Math.hypot(outro.x-solto.x,outro.z-solto.z)<2.8:Math.abs(carro.d-distancia)<4&&Math.abs(carro.l-faixa)<1.55)){danos++;velocidade=0;protecao=3;aviso='Colisão · muda de faixa para ultrapassar.';avisoAte=tempo+2}}
+   const posicao=solto||trecho(distancia,faixa);
+   if(dt>0&&!protecao&&viaturasMundo(posicao).some(outro=>tocaCarros(posicao,outro))){
+    danos++;velocidade=0;protecao=3;aviso='Colisão · muda de faixa para ultrapassar.';avisoAte=tempo+2;
+   }
    if(!solto&&(tempo>=limite||danos>=3))terminar(false)
   }
   atualizar();if(solto)return {...solto,yaw:solto.angle+Math.PI};const p=trecho(distancia,faixa),f=trecho(distancia+5,faixa);
@@ -89,7 +90,6 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true) {
   if(!solto&&!terminou()){for(const u of [-2,2])caixa(destino,u,.01,0,.16,.09,12,[1,.57,.03]);
     for(const v of [-6,6])caixa(destino,0,.01,v,4,.09,.16,[1,.57,.03]);
     caixa(destino,3,0,0,.18,4,.18,[.9,.55,.08]);caixa(destino,3.5,3.3,0,1,.6,.1,[1,.6,.04])}
-  for(const c of trafego)if(c.d>=0&&c.d<=fim&&(solto||Math.abs(c.d-distancia)<240))carro(trecho(c.d,c.l),[[.08,.32,.36],[.66,.47,.21],[.35,.17,.22]][c.t],false);
   carro(solto||trecho(distancia,faixa),[.9,.24,.055],fase==='entregar');
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,verts.length/6)
@@ -115,5 +115,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true) {
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
- return {inicio,passo,desenhar,tecla,get ativo(){return ativo}}
+ return {inicio,passo,desenhar,tecla,soltar(){teclas.clear()},get ativo(){return ativo},get som(){
+  return {velocidade,motorLigado:ativo&&!pausado,acelerar:teclas.has('KeyW')||teclas.has('ArrowUp')};
+ }}
 }

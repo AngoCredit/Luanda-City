@@ -10,7 +10,7 @@
  painel.setAttribute('aria-label','Rádio do carro');
  painel.innerHTML='<strong></strong><div><button data-ligar>Ligar rádio</button><button data-trocar>Trocar (R)</button></div><small role="status"></small>';
  const nome=painel.querySelector('strong'),estado=painel.querySelector('small'),ligar=painel.querySelector('[data-ligar]');
- let indice=0,audio=null,timer;
+ let indice=0,audio=null,timer,volume=.42;
  nome.textContent=estacoes[0][0];
  function desligar(){
   clearTimeout(timer);
@@ -18,7 +18,7 @@
   ligar.textContent='Ligar rádio';estado.textContent=''
  }
  function tocar(){
-  desligar();const atual=new Audio();audio=atual;atual.volume=.42;
+  desligar();const atual=new Audio();audio=atual;atual.volume=volume;
   nome.textContent=estacoes[indice][0];ligar.textContent='Desligar';estado.textContent='A sintonizar…';
   function falha(){if(audio!==atual)return;desligar();estado.textContent='Sem emissão. Tenta novamente ou troca de estação.'}
   atual.onplaying=()=>{if(audio===atual){clearTimeout(timer);estado.textContent='Em direto'}};
@@ -33,5 +33,6 @@
   e.preventDefault();if(!e.repeat)trocar()
  });
  window.addEventListener('pagehide',desligar);
- return {mostrar(contentor){if(!configuracaoCidade.radio)return;contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true}}
+ return {mostrar(contentor){if(!configuracaoCidade.radio)return;contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true},
+  ajustarVolume(valor){volume=valor;if(audio)audio.volume=valor}}
 }

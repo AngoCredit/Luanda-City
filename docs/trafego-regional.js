@@ -1,0 +1,122 @@
+function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
+ const memoria=new Map();
+ let ativos=[], setAtual='', proximidade=0, consulta=0;
+ const {size,coord,nos,vizinhos}=rede;
+ const ruido=n=>{const x=Math.sin(n*78.233+4.712)*43758.5453;return x-Math.floor(x)};
+ const distancia=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const compr=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const paleta=[[.32,.1,.07],[.13,.22,.28],[.35,.32,.24],[.24,.15,.25]];
+ function posicao(e,orientacao=e.angulo){
+  const [x,z]=coord(e.a),[u,v]=coord(e.b);
+  const d=e.t/e.comprimento, c=Math.cos(orientacao),s=Math.sin(orientacao);
+  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo};
+ }
+ function criar(i,j,peao,n){
+  const lista=nos(i,j), candidatos=[];
+  if(!lista.length)return null;
+  for(let k=0;k<Math.min(36,lista.length);k++){
+   const a=lista[(Math.floor(ruido(n)*lista.length)+k*17)%lista.length];
+   const [x,z]=coord(a);
+   if(pertoDaMarginal(x,z))continue;
+   const viz=vizinhos(a,peao).filter(b=>compr(coord(a),coord(b))>7);
+   if(viz.length)candidatos.push([a,viz[Math.floor(ruido(n+k+1)*viz.length)]]);
+  }
+  if(!candidatos.length)return null;
+  const [a,b]=candidatos[Math.floor(ruido(n+2)*candidatos.length)];
+  const [x,z]=coord(a),[u,v]=coord(b), comprimento=compr([x,z],[u,v]);
+  const entidade={id:n,a,b,comprimento,t:comprimento*(.16+.68*ruido(n+3)),angulo:Math.atan2(u-x,v-z),
+   lado:peao?(ruido(n+4)>.5?4.1:-4.1):1.55,
+   tipo:peao?'peao':ruido(n+5)>.74?'taxi':'car',vel:0,passo:ruido(n+6)*6,opacidade:0,voltas:0,
+   objetivo:peao?.9+ruido(n+7)*.55:5+ruido(n+7)*4,cor:paleta[Math.floor(ruido(n+8)*paleta.length)]};
+  entidade.pos=posicao(entidade);return entidade;
+ }
+ function zona(i,j){
+  const id=i+','+j;
+  if(memoria.has(id))return memoria.get(id);
+  const base=(i+200)*641+(j+200)*17;
+  const carros=Math.min(3,Math.ceil(configuracaoCidade.veiculos/5)),peoes=Math.min(3,Math.ceil(configuracaoCidade.peoes/3));
+  const entities=[];
+  for(let k=0;k<carros+peoes;k++){
+   const p=criar(i,j,k>=carros,base*10+k);
+   if(p)entities.push(p);
+  }
+  memoria.set(id,entities);return entities;
+ }
+ function atualizarAtivos(c){
+  const i=Math.floor(c.x/size),j=Math.floor(c.z/size),id=i+','+j;
+  if(id===setAtual)return;
+  setAtual=id;
+  ativos=[];
+  for(let x=i-2;x<=i+2;x++)for(let z=j-2;z<=j+2;z++)ativos.push(...zona(x,z));
+ }
+ function avancar(e,dt,bloqueios){
+  const anterior=e.pos,peao=e.tipo==='peao';
+  const sinal=peao?Infinity:distanciaAoVermelho(anterior)-3;
+  const frente=bloqueios.some(p=>{
+   const x=p.x-anterior.x,z=p.z-anterior.z;
+   const lateral=x*Math.cos(anterior.angle)-z*Math.sin(anterior.angle);
+   const longitudinal=x*Math.sin(anterior.angle)+z*Math.cos(anterior.angle);
+   return Math.abs(lateral)<(peao?.7:2)&&longitudinal>0&&longitudinal<(peao?1.2:7);
+  });
+  const alvo=frente?0:Math.min(e.objetivo,Math.sqrt(Math.max(0,sinal)*5));
+  e.vel+=Math.max(-5*dt,Math.min(2.4*dt,alvo-e.vel));
+  const trajeto=Math.max(0,e.vel)*dt;
+  const estado= {a:e.a,b:e.b,t:e.t,comprimento:e.comprimento,angulo:e.angulo};
+  e.t=Math.min(e.comprimento,e.t+trajeto);
+  if(e.t>=e.comprimento){
+   const [x,z]=coord(e.b);
+   const rotas=vizinhos(e.b,peao).filter(id=>id!==e.a&&compr([x,z],coord(id))>1);
+   const retorno=vizinhos(e.b,peao).includes(e.a)&&!pertoDaMarginal(x,z);
+   const proximo=rotas.length?rotas[Math.floor(ruido(e.id+ ++e.voltas)*rotas.length)]:retorno?e.a:null;
+   if(proximo!==null){
+    e.a=e.b;e.b=proximo;e.t=0;
+    e.comprimento=compr([x,z],coord(proximo));
+    const [u,v]=coord(proximo);e.angulo=Math.atan2(u-x,v-z);
+   }
+  }
+  const delta=e.angulo-anterior.angle;
+  const orientacao=anterior.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*5);
+  const novo=posicao(e,orientacao);
+  if(!peao||livre(novo.x,novo.z)){
+   e.pos=novo;
+   e.passo+=distancia(anterior,novo)*5.2;
+  }else{
+   // Um passeio encostado a um edifício usa o outro lado da mesma rua.
+   const lado=e.lado;e.lado=-lado;
+   const alternativo=posicao(e,orientacao);
+   if(distancia(alternativo,anterior)<1&&livre(alternativo.x,alternativo.z))e.pos=alternativo;
+   else{e.lado=lado;Object.assign(e,estado);e.vel=0;}
+  }
+ }
+ function passo(dt,c,obstaculos=[]){
+  atualizarAtivos(c);
+  proximidade=0;
+  consulta-=dt;
+  const mover=consulta<=0, parte=mover?Math.max(.06,.06-consulta):0;
+  if(mover)consulta=.06;
+  const perto=ativos.filter(e=>distancia(e.pos,c)<920);
+  const carros=perto.filter(e=>e.tipo!=='peao');
+  for(const e of perto){
+   const d=distancia(e.pos,c);
+   if(mover)avancar(e,parte,e.tipo==='peao'?obstaculos:[...obstaculos,...carros.filter(v=>v!==e).map(v=>v.pos)]);
+   const alvo=pertoDaMarginal(e.pos.x,e.pos.z)?0:Math.max(0,Math.min(1,(720-d)/180));
+   e.opacidade+=(alvo-e.opacidade)*Math.min(1,dt*2);
+   if(e.tipo!=='peao'&&e.opacidade>.3)proximidade+=Math.max(0,1-d/75);
+  }
+ }
+ function desenhar(c,modelos,taxi,opacidade){
+  for(const e of ativos){
+   if(e.opacidade<.02||distancia(c,e.pos)>925)continue;
+   opacidade(e.opacidade);
+   if(e.tipo==='peao')modelos.person(e.pos,e.passo,e.cor);
+   else if(e.tipo==='taxi'&&taxi)taxi(e.pos,0,1);
+   else if(e.tipo==='taxi')modelos.taxi(e.pos);
+   else modelos.car(e.pos,e.cor);
+   modelos.flush();
+  }
+  opacidade(1);
+ }
+ return {passo,desenhar,get proximidade(){return Math.min(1,proximidade)},viaturas(c){
+  return ativos.filter(e=>e.tipo!=='peao'&&e.opacidade>.55&&distancia(e.pos,c)<55).map(e=>e.pos)
+ }};
+}

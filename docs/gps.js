@@ -1,6 +1,6 @@
-function criarGPS(bytes,locais,ui){
+function criarGPS(bytes,locais,ui,regioes={}){
  const view=new DataView(bytes),n=view.getUint32(0,true),xy=new Int16Array(bytes,4,n*2);
- const adj=new Array(n),cells=new Map(),vertices=new Map(),size=500;
+ const adj=new Array(n),passeios=new Array(n),cells=new Map(),vertices=new Map(),size=500;
  const key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
  const coord=i=>[xy[i*2],xy[i*2+1]];
  const link=(a,b)=>(adj[a]??=[]).push(b);
@@ -10,6 +10,7 @@ function criarGPS(bytes,locais,ui){
   for(let i=1;i<len;i++,off+=4){
    const b=view.getUint32(off,true),[x,z]=coord(a),[u,v]=coord(b);
    if(dir&1)link(a,b);if(dir&2)link(b,a);
+   if(dir){(passeios[a]??=[]).push(b);(passeios[b]??=[]).push(a)}
    if(dir){for(const id of [a,b])if(!vertices.has(id))vertices.set(id,true)}
    // Clip drawing by tile bounds, including segments which cross tile boundaries.
    for(let ix=Math.floor(Math.min(x,u)/size);ix<=Math.floor(Math.max(x,u)/size);ix++)
@@ -33,6 +34,12 @@ function criarGPS(bytes,locais,ui){
    if(dist<r*size)break;
   }return best
  }
+ function pontoRodoviario(x,z){
+  const id=nearest(x,z);
+  if(id<0)return null;
+  const [px,pz]=coord(id);
+  return {x:px,z:pz};
+ }
  function route(a,b){
   if(a<0||b<0)return [];
   const heap=[],prev=new Map(),cost=new Map([[a,0]]),end=coord(b);
@@ -45,7 +52,7 @@ function criarGPS(bytes,locais,ui){
   }return []
  }
  const dlg=document.createElement('dialog');dlg.id='gps';
- dlg.innerHTML='<header><strong>Mapa de Luanda</strong><button data-close>Voltar ao jogo</button></header><canvas aria-label="Mapa de ruas de Luanda"></canvas><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
+ dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa</small></div><button data-close>Voltar ao jogo</button></header><canvas aria-label="Mapa de ruas de Luanda"></canvas><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
  document.body.append(dlg);
  const canvas=dlg.querySelector('canvas'),select=dlg.querySelector('select'),status=dlg.querySelector('output');
  locais.forEach((v,i)=>select.add(new Option(v.name,i)));
@@ -74,17 +81,27 @@ function criarGPS(bytes,locais,ui){
   const reach=full?Math.hypot(w,h)/2/s:Math.hypot(w,h)/s;
   for(let k=0;k<3;k++){
    if(full&&s<.04&&k===1)continue;
-   c.strokeStyle=['#7ab3c1','#647075','#c8c8bc'][k];c.lineWidth=(k===2?2:1.15)/s;
+   c.strokeStyle=['#66c7c0','#6c8886','#e3d8b8'][k];c.lineWidth=(k===2?2.45:k===0?1.9:1.05)/s;
    for(let ix=Math.max(-28,Math.floor((cx-reach)/size));ix<=Math.min(60,Math.floor((cx+reach)/size));ix++)
     for(let iz=Math.max(-20,Math.floor((cz-reach)/size));iz<=Math.min(60,Math.floor((cz+reach)/size));iz++){const tile=cells.get(ix+','+iz);if(tile)c.stroke(tile[k])}
   }
   function line(points){if(!points.length)return;c.beginPath();points.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.strokeStyle='#c681ff';c.lineWidth=4/s;c.stroke()}
   line(path);
   function dot(p,color,r){if(!p)return;c.fillStyle=color;c.beginPath();c.arc(p.x,p.z,r/s,0,Math.PI*2);c.fill()}
-  if(full)for(const l of locais)dot(l,'#80caca',3);
+  if(full&&s>=.075)for(const l of locais)if(Math.hypot(l.x-cx,l.z-cz)<reach)dot(l,'#80caca',3);
   dot(encontro,'#9bffe5',4);dot(viatura,'#27d3ac',6);
   dot(mission,'#ffd267',4);dot(car,'#ff8154',3);dot(target,'#d58bff',5);
-  c.translate(player.x,player.z);c.rotate(-rot);c.fillStyle='white';c.strokeStyle='#172327';c.lineWidth=1.5/s;c.beginPath();c.moveTo(0,-8/s);c.lineTo(5/s,5/s);c.lineTo(0,3/s);c.lineTo(-5/s,5/s);c.closePath();c.fill();c.stroke();c.restore()
+  c.translate(player.x,player.z);c.rotate(-rot);c.fillStyle='white';c.strokeStyle='#172327';c.lineWidth=1.5/s;c.beginPath();c.moveTo(0,-8/s);c.lineTo(5/s,5/s);c.lineTo(0,3/s);c.lineTo(-5/s,5/s);c.closePath();c.fill();c.stroke();c.restore();
+  if(full){
+   c.font='600 12px system-ui';c.fillStyle='#ddf2eb';c.strokeStyle='#192327';c.lineWidth=3;c.textAlign='center';
+   const usados=[];
+   for(const [nome,[x,z]] of Object.entries(regioes)){
+    const a=w/2+(x-cx)*s,b=h/2+(z-cz)*s;
+    if(a<42||a>w-42||b<25||b>h-15||usados.some(([u,v])=>Math.abs(a-u)<84&&Math.abs(b-v)<18))continue;
+    c.strokeText(nome,a,b);c.fillText(nome,a,b);usados.push([a,b]);
+   }
+   c.fillText('▲ N',w-28,20);
+  }
  }
  function paint(){if(!dlg.open)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   draw(canvas.getContext('2d'),w,h,...center,scale,0,true)}
@@ -101,7 +118,8 @@ function criarGPS(bytes,locais,ui){
  canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const r=canvas.getBoundingClientRect();select.value='';choose({x:center[0]+(e.clientX-r.left-r.width/2)/scale,z:center[1]+(e.clientY-r.top-r.height/2)/scale,name:'Ponto marcado'})}drag=null};canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{ui.querySelector('.rua-nav>button').blur()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,marcarServico(v,e=null){viatura=v;encontro=e;paint()},percurso(a,b){return route(nearest(a.x,a.z),nearest(b.x,b.z))},abrirEm(x,z,heading,naRua){
+ return {toggle,pontoRodoviario,rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
+ marcarServico(v,e=null){viatura=v;encontro=e;paint()},percurso(a,b){return route(nearest(a.x,a.z),nearest(b.x,b.z))},abrirEm(x,z,heading,naRua){
   player={x,z};rot=heading;
   if(!naRua){mission=null;car=null;last=null}
   updatePath();toggle()

@@ -24,29 +24,41 @@
  }
 }
 function criarFauna(gl,pos,col,costa){
- const buffer=gl.createBuffer();
- return function desenhar(x,z,t){
-  const m=costa(x,z);if(!m||m.dist>120)return;
-  const dados=[];
-  function tri(a,b,c,cor){for(const p of [a,b,c])dados.push(...p,...cor)}
-  const base=costa(Math.round(x/40)*40,Math.round(z/40)*40)||m;
-  for(let i=0;i<13;i++){
-   const a=t*.22+i*1.7,u=Math.cos(a)*7+(i%4)*2;
-   const px=base.x+base.nx*(12+Math.sin(a)*3)+base.nz*u,pz=base.z+base.nz*(12+Math.sin(a)*3)-base.nx*u;
-   if(configuracaoCidade.mundo.peixes){
-    const y=-1.05-.19*(i%3),cx=Math.cos(a),sz=Math.sin(a);
-    const pt=(f,l,h)=>[px+cx*f-sz*l,y+h,pz+sz*f+cx*l];
-    const cor=i%2?[.13,.37,.40]:[.30,.48,.41];
-    tri(pt(.52,0,0),pt(-.23,-.15,0),pt(-.23,.15,.07),cor);
-    tri(pt(-.18,0,0),pt(-.48,-.17,.08),pt(-.48,.13,.06*Math.sin(t*7+i)),cor)
+ const buffer=gl.createBuffer(),grupos=new Map(),ladoCelula=120;
+ return function desenhar(x,z,t,opacidade=()=>{}){
+  if(!configuracaoCidade.mundo.peixes&&!configuracaoCidade.mundo.aves)return;
+  const ix=Math.floor(x/ladoCelula),iz=Math.floor(z/ladoCelula);
+  for(let u=ix-2;u<=ix+2;u++)for(let v=iz-2;v<=iz+2;v++){
+   const chave=u+'_'+v;
+   if(!grupos.has(chave)){
+    const m=costa((u+.5)*ladoCelula,(v+.5)*ladoCelula);
+    grupos.set(chave,m?.dist<75&&Math.floor(m.x/ladoCelula)===u&&Math.floor(m.z/ladoCelula)===v?m:null);
    }
-   if(i<5&&configuracaoCidade.mundo.aves){
-    const h=7+i*.8+.6*Math.sin(a),b=px+8*Math.cos(a),c=pz+8*Math.sin(a),asa=.40*Math.sin(t*4+i);
-    for(const lado of [-1,1])tri([b,h,c+.35],[b+lado*.95,h+asa,c-.25],[b,h,c-.28],[.83,.81,.72])
+   const base=grupos.get(chave);
+   if(!base)continue;
+   const alpha=Math.min(1,(200-Math.hypot(base.x-x,base.z-z))/65);
+   if(alpha<=.02)continue;
+   const dados=[];
+   function tri(a,b,c,cor){for(const p of [a,b,c])dados.push(...p,...cor)}
+   for(let i=0;i<9;i++){
+    const a=t*.22+i*1.7+(u*7+v*13)*.11,l=Math.cos(a)*9+(i%4)*2;
+    const px=base.x+base.nx*(12+Math.sin(a)*3)+base.nz*l,pz=base.z+base.nz*(12+Math.sin(a)*3)-base.nx*l;
+    if(configuracaoCidade.mundo.peixes){
+     const y=-1.05-.19*(i%3),cx=Math.cos(a),sz=Math.sin(a);
+     const pt=(f,l,h)=>[px+cx*f-sz*l,y+h,pz+sz*f+cx*l];
+     const cor=i%2?[.13,.37,.40]:[.30,.48,.41];
+     tri(pt(.52,0,0),pt(-.23,-.15,0),pt(-.23,.15,.07),cor);
+     tri(pt(-.18,0,0),pt(-.48,-.17,.08),pt(-.48,.13,.06*Math.sin(t*7+i)),cor)
+    }
+    if(i<3&&configuracaoCidade.mundo.aves){
+     const h=7+i*.8+.6*Math.sin(a),b=px+8*Math.cos(a),c=pz+8*Math.sin(a),asa=.40*Math.sin(t*4+i);
+     for(const lado of [-1,1])tri([b,h,c+.35],[b+lado*.95,h+asa,c-.25],[b,h,c-.28],[.83,.81,.72])
+    }
    }
+   opacidade(alpha);
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dados),gl.STREAM_DRAW);
+   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,dados.length/6);
   }
-  if(!dados.length)return;
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dados),gl.STREAM_DRAW);
-  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,dados.length/6)
+  opacidade(1);
  }
 }

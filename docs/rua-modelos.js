@@ -70,6 +70,18 @@ function streetModels(gl,pos,col){
   block(p,0,1.63,-3.40,1.81,.70,.035,vidro);
   block(p,0,.79,3.40,1.2,.23,.04,azul);
  }
+ function casa(p){
+  block(p,0,.01,0,6.6,.18,4.7,[.53,.47,.35]);
+  block(p,0,.19,-.25,5.8,2.77,3.8,[.69,.55,.37]);
+  block(p,0,2.96,-.24,6.1,.22,4.1,[.15,.22,.22]);
+  block(p,0,.19,1.66,1.04,2.17,.06,[.075,.19,.19]);
+  block(p,.35,1.25,1.702,.07,.07,.03,[.9,.63,.24]);
+  for(const x of [-1.76,1.76]){
+   block(p,x,1.12,1.67,1.13,.91,.08,[.87,.76,.53]);
+   block(p,x,1.18,1.72,1.0,.79,.07,[.15,.27,.29]);
+  }
+  block(p,0,.015,2.44,1.67,.17,1.48,[.55,.47,.31]);
+ }
  function taxi(p){
   // Fallback visual caso o asset Hiace ainda não esteja disponível.
   car(p,[.035,.18,.72]);
@@ -167,5 +179,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush}
+ return {painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }
