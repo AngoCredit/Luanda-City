@@ -1,7 +1,53 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luanda City · Grande Luanda</title>
-<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}#acesso-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(120deg,#09131fe8,#1b0d1ee8),radial-gradient(circle at 20% 30%,#e6a51a55,transparent 35%),radial-gradient(circle at 80% 20%,#2c79a088,transparent 34%);overflow:hidden}#acesso-overlay:before,#acesso-overlay:after{content:"";position:absolute;width:55vw;height:55vw;border:1px solid #ffc40055;border-radius:50%;animation:luandaOrbit 18s linear infinite;opacity:.5}.acesso-pontos{position:absolute;inset:0;background-image:radial-gradient(#ffc400aa 1px,transparent 1px);background-size:45px 45px;animation:luandaDrift 24s linear infinite;opacity:.3}.acesso-card{position:relative;width:min(410px,92vw);padding:30px;border:1px solid #ffffff3b;border-radius:24px;background:#120d0deb;box-shadow:0 20px 70px #000b;color:#fff}.acesso-card h1{margin:0 0 4px;font-size:clamp(28px,6vw,46px);letter-spacing:-.05em}.acesso-card h1 span{color:#ffc400}.acesso-card p{color:#d8d1c8;margin:0 0 24px}.acesso-card label{display:block;color:#b9b1a9;font-size:13px;margin:12px 0 5px}.acesso-card input:not([type=checkbox]){width:100%;padding:13px 14px;border:1px solid #ffffff42;border-radius:10px;background:#ffffff10;color:#fff;outline:none}.acesso-card input:focus{border-color:#ffc400}.acesso-submit{width:100%;margin:18px 0 8px;padding:13px;border:0;border-radius:10px;background:#ffc400;color:#1b1307;font-weight:800;cursor:pointer}.acesso-visitante{width:100%;padding:10px;border:1px solid #ffc40099;border-radius:10px;background:transparent;color:#ffc400;cursor:pointer}.acesso-status{min-height:20px;color:#ffb6a8;font-size:13px}.acesso-audio{display:flex!important;align-items:center;gap:8px;margin-top:16px;color:#b9b1a9;font-size:12px}@keyframes luandaOrbit{to{transform:rotate(360deg)}}@keyframes luandaDrift{to{background-position:180px 90px}}</style>
-<section id="acesso-overlay" aria-label="Acesso ao jogo"><div class="acesso-pontos"></div><div class="acesso-card"><span class="acesso-selo">MUNDO ABERTO · LUANDA</span><h1>Luanda <span>City</span></h1><p>Entra na cidade. Joga, conquista e evolui.</p><form id="acesso-form"><label for="acesso-email">Email ou nome de utilizador</label><input id="acesso-email" name="email" type="email" autocomplete="username" required><label for="acesso-password">Palavra-passe</label><input id="acesso-password" name="password" type="password" autocomplete="current-password" required><button class="acesso-submit">Iniciar sessão</button></form><button class="acesso-visitante" id="acesso-visitante">Jogar como visitante</button><div class="acesso-status" id="acesso-status" role="status"></div><label class="acesso-audio"><input id="acesso-musica" type="checkbox" checked> Interlude Luanda City · Lucia De Carvalho</label></div></section><audio id="acesso-audio" loop preload="metadata" src="assets/interlude-luanda-city.mp3"></audio><canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div data-gestos><button data-gesto="KeyG">Acenar</button><button data-gesto="KeyC">Agachar / levantar</button><button data-gesto="Space">Saltar</button></div><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script>(function(){const overlay=document.getElementById('acesso-overlay'),form=document.getElementById('acesso-form'),status=document.getElementById('acesso-status'),audio=document.getElementById('acesso-audio'),music=document.getElementById('acesso-musica');function sair(){overlay.remove();document.body.classList.add('jogo-desbloqueado');if(music.checked){audio.volume=.42;audio.play().catch(()=>{})}}document.getElementById('acesso-visitante').onclick=sair;form.onsubmit=async e=>{e.preventDefault();status.textContent='A validar acesso…';const email=form.email.value.trim(),password=form.password.value;try{const r=await fetch(luandaCloud.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:luandaCloud.key,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw Error('Email ou palavra-passe inválidos.');const session=await r.json();localStorage.setItem('luanda.auth',JSON.stringify(session));sair()}catch(err){status.textContent=err.message}};window.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.isConnected)sair()})})();</script><script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
+<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
+<link rel="stylesheet" href="acesso.css">
+<dialog id="acesso-overlay" aria-label="Acesso ao jogo">
+ <div class="acesso-palco">
+  <img class="acesso-arte" src="assets/inicio-luanda-city.png" alt="" fetchpriority="high">
+  <div class="acesso-reflexo" aria-hidden="true"></div>
+  <div class="acesso-cartao">
+   <h1 class="acesso-marca">Luanda <em>City</em></h1>
+   <h2 id="acesso-titulo" tabindex="-1" autofocus>Acesso ao jogo</h2>
+   <form id="acesso-form">
+    <label class="acesso-campo" data-acesso-email>
+     <span>Email</span>
+     <input name="email" type="email" autocomplete="username" placeholder="Email" required>
+    </label>
+    <label class="acesso-campo" data-acesso-nome hidden>
+     <span>Nome da personagem</span>
+     <input name="nome" maxlength="24" autocomplete="nickname" placeholder="Nome da personagem" disabled>
+    </label>
+    <label class="acesso-campo" data-acesso-idade hidden>
+     <span>Data de nascimento</span>
+     <input name="nascimento" type="date" disabled>
+    </label>
+    <div class="acesso-campo acesso-segredo">
+     <label><span>Palavra-passe</span><input name="password" type="password" autocomplete="current-password" placeholder="Palavra-passe" required></label>
+     <button type="button" class="acesso-olho" aria-label="Mostrar palavra-passe" aria-pressed="false">◉</button>
+    </div>
+    <button class="acesso-enviar" type="submit">Iniciar sessão</button>
+    <div class="acesso-opcoes">
+     <label><input name="lembrar" type="checkbox"> Lembrar-me</label>
+     <button type="button" data-acesso-modo="recuperar">Esqueceu a palavra-passe?</button>
+    </div>
+    <div class="acesso-ou">ou</div>
+    <button type="button" class="acesso-google"><span aria-hidden="true">G</span> Entrar com Google</button>
+    <div class="acesso-registo">Ainda não tens conta? <button type="button" data-acesso-modo="registar">Registar Agora</button></div>
+    <button type="button" class="acesso-voltar" data-acesso-modo="entrar" hidden>Voltar ao início de sessão</button>
+    <p id="acesso-status" role="status" aria-live="polite"></p>
+   </form>
+  </div>
+  <div class="acesso-acoes">
+   <button type="button" id="acesso-musica" aria-pressed="false">Ativar som · 50%</button>
+   <button type="button" id="acesso-continuar" hidden>Retomar sessão</button>
+   <button type="button" id="acesso-visitante">Jogar como visitante</button>
+  </div>
+ </div>
+ <audio id="acesso-audio" src="assets/interlude-luanda-city.mp3" preload="auto" loop></audio>
+</dialog>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div><section id="rua" hidden><div class="rua-job"><h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p><button data-usar></button><button data-carro></button></div><div class="rua-nav"><canvas width="180" height="120" aria-label="Rota, carro e destino"></canvas><div><button data-pausar>Pausa</button><button data-mapa>Mapa e modos</button></div></div><div class="rua-help"><span data-comandos></span><div data-gestos><button data-gesto="KeyG">Acenar</button><button data-gesto="KeyC">Agachar / levantar</button><button data-gesto="Space">Saltar</button></div><div class="rua-touch"><button data-mover="KeyA">←</button><button data-mover="KeyW">↑</button><button data-mover="KeyS">↓</button><button data-mover="KeyD">→</button></div></div></section><div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p>W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque"><button data-key="KeyA">←</button><button data-key="KeyD">→</button><button data-key="KeyS">Recuar</button><button data-key="Space">Travar</button><button data-key="KeyW">Acelerar</button></div></section><aside><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<script src="acesso.js"></script>
+<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -137,7 +183,7 @@ async function abrir(){
  let entrega=null,rua=null,servicos=null;
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
-  if(document.querySelector("#telefone[open]")||servicos?.passageiro)return;
+  if(acessoInicial.aberto||document.querySelector("#telefone[open]")||servicos?.passageiro)return;
   if(rua?.input(e,true)||entrega?.tecla(e,true))return;
   if(e.code==='Escape'){e.preventDefault();toggle();return}
   if(panel||['SELECT','INPUT','BUTTON'].includes(document.activeElement?.tagName))return;
@@ -281,7 +327,7 @@ const wages = {'Jardinagem':65,'Manutenção urbana':80,'Entregas':70};
 const prices = {Cadeira:35,Mesa:55,Planta:20};
 
 let me=null, peers=[], links=[], chat=[], mode='', panel='', walking=false, polling=false, busy=false, stateVersion=0;
-let vidaEcra='entrar', registo={nascimento:'',adult:false,email:'',outfit:'vermelho'};
+let vidaEcra='entrar', perfilPendente=false, registo={nascimento:'',email:'',outfit:'vermelho'};
 const outfits={vermelho:[.84,.21,.11],azul:[.16,.32,.58],verde:[.16,.45,.27],amarelo:[.78,.62,.14],roxo:[.45,.19,.55]};
 function outfitRadios(){return Object.keys(outfits).map(k=>'<label><input type="radio" name="outfit" value="'+k+'"'+(k===registo.outfit?' checked':'')+'> '+k[0].toUpperCase()+k.slice(1)+'</label>').join('')}
 function idadeAnos(iso){
@@ -295,22 +341,34 @@ function note(text){statusLine.textContent=text}
 function save(){if(mode==='local'&&me)localStorage.setItem('luanda.vida.local',JSON.stringify(me))}
 function go(p){acoesVida.limpar();passadaVida.parar();[x,z]=p;h=32;lastCell='';keys.clear()}
 function toggle(page=''){
- if(page==='vida'&&panel!=='vida'&&!walking)vidaEcra='entrar';
+ if(page==='vida'&&panel!=='vida'&&!walking){vidaEcra='entrar';perfilPendente=false}
  panel=page;keys.clear();controls.hidden=!page;
  if(page) renderPanel();else canvas.focus()
 }
 const cloud=window.luandaCloud;
 const sessionKey='luanda.cloud.session';
-let session=JSON.parse(localStorage.getItem(sessionKey)||'null'),refreshing;
-async function cloudCall(path,payload,jwt){
+let session=null,refreshing,lembrarSessao=false;
+try{
+ const persistida=localStorage.getItem(sessionKey);
+ session=JSON.parse(persistida||sessionStorage.getItem(sessionKey)||'null');
+ lembrarSessao=!!persistida;
+}catch{}
+async function cloudCall(path,payload,jwt,method='POST'){
  const headers={apikey:cloud.key,'Content-Type':'application/json'};
  if(jwt)headers.Authorization='Bearer '+jwt;
- const res=await fetch(cloud.url+path,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+ const res=await fetch(cloud.url+path,{method,headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
  const body=await res.json();
- if(!res.ok)throw Error(body.msg||body.message||body.error_description||'Serviço indisponível.');
+ if(!res.ok)throw Object.assign(Error(body.msg||body.message||body.error_description||'Serviço indisponível.'),{code:body.error_code||body.code});
  return body
 }
-function keepSession(v){session=v;localStorage.setItem(sessionKey,JSON.stringify(v))}
+function keepSession(v){
+ session=v;
+ try{
+  localStorage.removeItem(sessionKey);
+  sessionStorage.removeItem(sessionKey);
+  if(v)(lembrarSessao?localStorage:sessionStorage).setItem(sessionKey,JSON.stringify(v));
+ }catch{}
+}
 async function tokenJogador(){
  if(!session)throw Error('Entra na tua conta.');
  if(session.expires_at<Date.now()/1000+60){
@@ -328,6 +386,32 @@ function sync(data){
 function startLife(){
  walking=true;go(me.pos);note(me.name+' · '+(mode==='online'?'Sessão partilhada':'Vida local'));toggle();
 }
+async function entrarNaVida(){
+ try {
+  const data=await request('estado');
+  if(!data?.self?.pos)throw Error('O perfil da personagem não está disponível.');
+  sync(data);
+ }catch(erro){
+  if(erro.message==='Cria a personagem')return false;
+  throw erro;
+ }
+ mode='online';
+ startLife();
+ return true;
+}
+async function iniciarSessao(email,password,lembrar){
+ const result=await cloudCall('/auth/v1/token?grant_type=password',{email,password});
+ lembrarSessao=lembrar;
+ keepSession(result);
+ return entrarNaVida();
+}
+async function criarPersonagemOnline(name,nascimento,outfit){
+ const idade=idadeAnos(nascimento);
+ if(idade===null||idade<18)throw Error('É necessário ter 18 anos ou mais para criar a personagem.');
+ sync(await request('entrar',{name,adult:true,outfit}));
+ mode='online';
+ startLife();
+}
 function button(action,label,value=''){return '<button type="button" data-do="'+action+'" data-val="'+esc(value)+'">'+esc(label)+'</button>'}
 function renderPanel(){
  const close=button('fechar','Fechar ×');let html='';
@@ -340,7 +424,9 @@ function renderPanel(){
   }else if(vidaEcra==='idade'){
    html+='<p>Para criares uma conta é preciso confirmar a tua idade.</p><form id="idadeForm"><label>Data de nascimento <input type="date" name="nascimento" required max="'+new Date().toISOString().slice(0,10)+'" value="'+esc(registo.nascimento)+'"></label><button>Continuar</button></form>'+button('registoVoltar','Voltar');
   }else if(vidaEcra==='personagem'){
-   html+='<form id="novo"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><fieldset><legend>Aparência</legend>'+outfitRadios()+'</fieldset><fieldset><legend>Conta</legend><label>Email <input type="email" name="email" autocomplete="username" required value="'+esc(registo.email)+'"></label><label>Senha <input type="password" name="password" autocomplete="new-password" required minlength="6"></label></fieldset><button>Criar conta</button></form>'+button('registoVoltar','Voltar');
+   html+='<form id="novo"><label>Nome da personagem <input name="name" maxlength="24" required value="Morador"></label><fieldset><legend>Aparência</legend>'+outfitRadios()+'</fieldset>';
+   if(!perfilPendente)html+='<fieldset><legend>Conta</legend><label>Email <input type="email" name="email" autocomplete="username" required value="'+esc(registo.email)+'"></label><label>Senha <input type="password" name="password" autocomplete="new-password" required minlength="6"></label></fieldset>';
+   html+='<button>'+(perfilPendente?'Criar personagem':'Criar conta')+'</button></form>'+button('registoVoltar','Voltar');
   }else if(vidaEcra==='confirmar'){
    html+='<p>Enviámos um email de confirmação para <strong>'+esc(registo.email)+'</strong>. Abre a mensagem e segue a hiperligação para ativares a conta.</p>'+button('reenviarConfirmacao','Reenviar email')+' '+button('registoVoltar','Voltar ao login');
   }else{
@@ -371,7 +457,7 @@ async function act(action,value=''){
  if(busy)return;
  if(action==='fechar'){toggle();return}
  if(action==='localIniciar'){vidaEcra='local';renderPanel();return}
- if(action==='registoIniciar'){vidaEcra='idade';renderPanel();return}
+ if(action==='registoIniciar'){perfilPendente=false;vidaEcra='idade';renderPanel();return}
  if(action==='registoVoltar'){vidaEcra=vidaEcra==='personagem'?'idade':'entrar';renderPanel();return}
  if(action==='reenviarConfirmacao'){
   busy=true;
@@ -381,7 +467,7 @@ async function act(action,value=''){
   return
  }
  if(['trabalho','lar','social'].includes(action)){toggle(action);return}
- if(action==='sair'){localStorage.removeItem(sessionKey);session=null;action='explorar'}
+ if(action==='sair'){keepSession(null);action='explorar'}
  if(action==='explorar'){if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];h=650;toggle();note('Exploração da cidade');return}
  if(action==='visitar'){const p=peers.find(p=>p.id===value);if(p)go(p.pos);toggle();return}
  busy=true;stateVersion++;
@@ -407,9 +493,10 @@ controls.onsubmit=async e=>{
   if(form.id==='loginForm'){
    const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
    if(!email||!password)throw Error('Indica o email e a senha.');
-   keepSession(await cloudCall('/auth/v1/token?grant_type=password',{email,password}));
-   sync(await request('estado',{pos:[x,z]}));
-   mode='online';save();startLife()
+   if(!await iniciarSessao(email,password,lembrarSessao)){
+    perfilPendente=true;vidaEcra='idade';renderPanel();
+    note('Cria a tua personagem para entrares no mundo aberto.');
+   }
   }else if(form.id==='localForm'){
    const name=String(data.get('name')||'').trim();if(!name)throw Error('Indica um nome.');
    const outfit=String(data.get('outfit')||'vermelho');
@@ -423,18 +510,22 @@ controls.onsubmit=async e=>{
    const nascimento=String(data.get('nascimento')||'');const idade=idadeAnos(nascimento);
    if(idade===null)throw Error('Indica uma data de nascimento válida.');
    if(idade<18){note('É necessário ter 18 anos ou mais para criar conta.');return}
-   registo.nascimento=nascimento;registo.adult=true;vidaEcra='personagem';renderPanel()
+   registo.nascimento=nascimento;vidaEcra='personagem';renderPanel()
   }else if(form.id==='novo'){
    const name=String(data.get('name')||'').trim();if(!name)throw Error('Indica um nome.');
    const outfit=String(data.get('outfit')||'vermelho');
+   if(perfilPendente){
+    await criarPersonagemOnline(name,registo.nascimento,outfit);
+    perfilPendente=false;
+    return;
+   }
    const email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
    if(!email||password.length<6)throw Error('Indica o email e uma senha de pelo menos seis caracteres.');
    registo.outfit=outfit;registo.email=email;
    const result=await cloudCall('/auth/v1/signup',{email,password});
    if(!result.access_token){vidaEcra='confirmar';renderPanel();return}
    keepSession(result);
-   sync(await request('entrar',{name,adult:registo.adult,outfit}));
-   mode='online';save();startLife()
+   await criarPersonagemOnline(name,registo.nascimento,outfit);
   }
  }catch(err){note(err.message)}finally{busy=false}
 };
@@ -566,7 +657,6 @@ function drawPeople(){
   }});
  function entrarRua(){if(entrega?.ativo||walking||panel)return;setTop(false);keys.clear();rua.inicio();document.querySelector('aside').hidden=true;canvas.focus()}
  document.querySelector('#jogar-rua').onclick=entrarRua;
- entrarRua();
  function sombras(){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.uniform1f(sombra,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
@@ -594,7 +684,45 @@ function drawPeople(){
  luzes.atualizar(x,z);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001);drawSea(t);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent='Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
- toggle('vida');
+ acessoInicial.pronto({
+  visitante: entrarRua,
+  entrar: iniciarSessao,
+  sessaoGuardada: !!session,
+  retomar: entrarNaVida,
+  async retornar(sessao){
+   lembrarSessao=false;
+   keepSession(sessao);
+   return entrarNaVida();
+  },
+  async registar({email,senha,nome,nascimento,callback}){
+   if(!nome||nome.length>24)throw Error('Indica um nome de personagem até 24 caracteres.');
+   const idade=idadeAnos(nascimento);
+   if(idade===null||idade<18)throw Error('É necessário ter 18 anos ou mais para criares uma conta.');
+   if(email){
+    const result=await cloudCall('/auth/v1/signup?redirect_to='+encodeURIComponent(callback),{email,password:senha});
+    if(!result.access_token)return 'confirmar';
+    lembrarSessao=false;
+    keepSession(result);
+   }
+   await criarPersonagemOnline(nome,nascimento,registo.outfit);
+  },
+  async google(callback){
+   const settings=await cloudCall('/auth/v1/settings',undefined,undefined,'GET');
+   if(!settings.external?.google)return false;
+   const parametros=new URLSearchParams({provider:'google',redirect_to:callback});
+   location.assign(cloud.url+'/auth/v1/authorize?'+parametros);
+   return true;
+  },
+  recuperar(email,callback){
+   return cloudCall('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{email});
+  },
+  novaSenha(password,sessao){
+   return cloudCall('/auth/v1/user',{password},sessao.access_token,'PUT');
+  }
+ });
 }
-abrir().catch(e=>document.querySelector('#estado').textContent=e.message);
+abrir().catch(e=>{
+ document.querySelector('#estado').textContent=e.message;
+ acessoInicial.falhou(e);
+});
 </script></html>
