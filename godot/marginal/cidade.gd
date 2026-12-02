@@ -20,8 +20,20 @@ func pos3(p:Vector2, altura:float) -> Vector3:
 
 func mover_camara() -> void:
 	$Camara.near = clampf(distancia / 120.0,0.12,6.0)
+	if $Vida.em_jogo:
+		var olhar := pos3(centro, $Jogador.position.y + 1.05)
+		$Camara.position = olhar + Vector3(0, distancia * 0.52, distancia * 0.9)
+		$Camara.look_at(olhar)
+		return
 	$Camara.position = pos3(centro,distancia) + Vector3(0,0,distancia*0.66)
 	$Camara.look_at(pos3(centro,0))
+
+func posicionar_jogador(ponto: Vector2) -> void:
+	centro = ponto
+	if $Vida.em_jogo:
+		$Jogador.position = pos3(ponto, 0.33)
+		$Jogador.velocity = Vector3.ZERO
+		distancia = 8.0
 
 func _process(delta:float) -> void:
 	if $Vida.pagina == "":
@@ -62,6 +74,6 @@ func receber_mapa(resultado:int, codigo:int, _headers:PackedStringArray, corpo:P
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			distancia = maxf(12.0, distancia / 1.25)
+			distancia = maxf(5.0 if $Vida.em_jogo else 12.0, distancia / 1.25)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distancia = minf(1400.0, distancia * 1.25)

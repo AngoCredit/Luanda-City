@@ -126,8 +126,7 @@ func enviar(texto: String) -> void:
 	if not texto.strip_edges().is_empty(): acao("falar",texto.strip_edges())
 
 func visitar(pos: Array) -> void:
-	get_parent().centro = Vector2(pos[0],pos[1])
-	get_parent().distancia = 32
+	get_parent().posicionar_jogador(Vector2(pos[0],pos[1]))
 	mostrar("")
 
 func sair(logout: bool) -> void:
@@ -248,7 +247,7 @@ func acao(action:String,value:String) -> void:
 	else: mostrar(pagina)
 	ocupado=false
 
-func avatar(id:String, pos:Vector2, proprio:bool, gesto:bool) -> void:
+func avatar(id:String, pos:Vector2, gesto:bool) -> void:
 	if not modelos.has(id):
 		var corpo:=MeshInstance3D.new()
 		var forma:=CapsuleMesh.new()
@@ -257,7 +256,7 @@ func avatar(id:String, pos:Vector2, proprio:bool, gesto:bool) -> void:
 		corpo.mesh=forma
 		var mat:=StandardMaterial3D.new()
 		mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color=Color("#ec795a") if proprio else Color("#5ac3c2")
+		mat.albedo_color=Color("#5ac3c2")
 		corpo.material_override=mat
 		add_child(corpo)
 		modelos[id]=corpo
@@ -268,10 +267,9 @@ func _process(delta:float) -> void:
 	if not em_jogo: return
 	var pos:Vector2=get_parent().centro
 	var t=Time.get_unix_time_from_system()
-	avatar(me.id,pos,true,me.get("gestureUntil",0)>t)
-	var presentes=[me.id]
+	var presentes=[]
 	for p in peers:
-		avatar(p.id,Vector2(p.pos[0],p.pos[1]),false,p.gestureUntil>t)
+		avatar(p.id,Vector2(p.pos[0],p.pos[1]),p.gestureUntil>t)
 		presentes.append(p.id)
 	for id in modelos.keys():
 		if not id in presentes:

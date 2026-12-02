@@ -1,6 +1,14 @@
-# Protagonista Weyni no Godot
+# Protagonista no Godot
 
-## Auditoria do `Weyni.glb`
+`jogador.tscn` usa `Protagonista_Luanda.glb`, gerado a partir do FBX de 65
+ossos Mixamo. A raiz é `mixamorig:Hips`. As rotações dos clips anteriores
+foram adaptadas à pose de repouso do novo esqueleto no Blender. O fluxo
+`blender/preparar_protagonista.py` gera o GLB e um Blend editável com
+texturas empacotadas. O script `blender/exportar_protagonista_web.py`
+gera o pacote WebGL a partir desse Blend.
+
+
+## Auditoria histórica do `Weyni.glb`
 
 - 78 ossos;
 - osso raiz: `BoneRoot`;
@@ -10,7 +18,7 @@
 
 O Blender retargeta as ações do protagonista atual para este esqueleto e gera `Weyni_animado.glb`, com 30 clips, incluindo `Idle`, `Walk`, `Run`, `Jump`, `CrouchWalk`, `Wave` e `SwimIdle`. A tabela de nomes real está em `weyni-bones.json`.
 
-`jogador.tscn` usa `CharacterBody3D`, colisão cápsula e `AnimationTree` com blend 1D Idle/Walk/Run. A aceleração, desaceleração, gravidade e rotação são controladas por `jogador.gd`.
+`jogador.tscn` usa `CharacterBody3D`, colisão cápsula e `AnimationTree` para repouso, caminhada, corrida e salto. A aceleração, desaceleração, gravidade e rotação são controladas por `jogador.gd`.
 
 Referências oficiais:
 
@@ -20,7 +28,7 @@ Referências oficiais:
 
 ## Movimentos FBX do Weyni
 
-`Weyni_fbx_animado.glb` é o modelo usado por `jogador.tscn`. Os clips foram
+`Weyni_fbx_animado.glb` era o modelo usado por `jogador.tscn`. Os clips foram
 retargetados no Blender para o esqueleto real do Weyni. `RunFBX` substitui a
 corrida anterior; `JumpDown`, `FallRoll` e `KneelingDown` ficam disponíveis no
 `AnimationPlayer` para os estados de salto, queda/rolamento e ajoelhar.

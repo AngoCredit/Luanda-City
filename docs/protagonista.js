@@ -1,11 +1,14 @@
 async function carregarProtagonistaV1(gl,programa,pos){
  const [res,foto,pegas]=await Promise.all([
-  fetch('modelos/protagonista-weyni.bin?poses=14'),
-  (async()=>{const img=new Image();img.src='modelos/protagonista-weyni.jpg';await img.decode();return img})(),fetch("modelos/pegas-weyni.json?poses=14").then(r=>r.json())
+  fetch('modelos/protagonista-luanda.bin'),
+  (async()=>{const img=new Image();img.src='modelos/protagonista-luanda.jpg';await img.decode();return img})(),fetch("modelos/pegas-luanda.json").then(r=>r.json())
  ]);
- if(!res.ok)throw Error('Personagem Weyni indisponível');
+ if(!res.ok)throw Error('Protagonista de Luanda indisponível');
  const bytes=await res.arrayBuffer(),[vertices,indices,amostras]=new Uint32Array(bytes,0,3);
  const uvOffset=12,frameOffset=uvOffset+vertices*8,frameSize=vertices*6;
+ const total=14*amostras;
+ if(!vertices||!amostras||pegas.length!==total||frameOffset+total*frameSize+indices*2!==bytes.byteLength)
+  throw Error('Pacote de animações do protagonista inválido');
  function buffer(tipo,dados){
   const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,dados,gl.STATIC_DRAW);return b
  }

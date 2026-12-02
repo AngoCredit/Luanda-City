@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://kelb2mgxmkki"]
+[gd_scene load_steps=8 format=3 uid="uid://kelb2mgxmkki"]
 
 [ext_resource type="Script" path="res://marginal/cidade.gd" id="1"]
 
@@ -8,6 +8,14 @@
 
 [ext_resource type="Script" path="res://marginal/vida.gd" id="4"]
 [ext_resource type="PackedScene" path="res://marginal/jogador.tscn" id="5_jogador"]
+
+[sub_resource type="BoxShape3D" id="Box_piso"]
+size = Vector3(44000, 0.6, 40000)
+
+[sub_resource type="Environment" id="Ambiente_cidade"]
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.87, 1, 1)
+ambient_light_energy = 0.65
 
 [node name="Marginal" type="Node3D"]
 script = ExtResource("1")
@@ -20,8 +28,21 @@ script = ExtResource("3")
 
 [node name="MarginalModelada" parent="." instance=ExtResource("2")]
 
+[node name="PisoJogador" type="StaticBody3D" parent="."]
+position = Vector3(8000, 0.02, 10000)
+
+[node name="Colisao" type="CollisionShape3D" parent="PisoJogador"]
+shape = SubResource("Box_piso")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Ambiente_cidade")
+
+[node name="LuzJogador" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -38, 0)
+light_energy = 0.8
+
 [node name="Jogador" parent="." instance=ExtResource("5_jogador")]
-position = Vector3(0, 0, 0)
+position = Vector3(0, 0.32, 0)
 
 [node name="Fortaleza" type="Label3D" parent="."]
 position = Vector3(-824.3, 25, -219.51)

@@ -29,8 +29,9 @@ func _ready() -> void:
 
 func _escolher(indice: int) -> void:
 	var ponto: Array = dados.places[seletor.get_item_text(indice)]
-	get_parent().centro = Vector2(ponto[0],ponto[1])
-	get_parent().distancia = dados.get("detail_views", {}).get(seletor.get_item_text(indice),650.0)
+	get_parent().posicionar_jogador(Vector2(ponto[0],ponto[1]))
+	if not get_parent().get_node("Vida").em_jogo:
+		get_parent().distancia = dados.get("detail_views", {}).get(seletor.get_item_text(indice),650.0)
 	seletor.release_focus()
 
 func _material(cor: Color) -> StandardMaterial3D:
