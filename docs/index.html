@@ -65,6 +65,7 @@
  </div>
  <div class="rua-touch toque-jogo">
   <div class="joystick" data-joystick role="group" aria-label="Movimento ou direção"><span aria-hidden="true"></span></div>
+  <button type="button" class="toque-correr" data-correr aria-pressed="false">Correr</button>
   <div class="toque-direita" data-acoes-pe>
    <button type="button" data-gesto="KeyC" aria-pressed="false">Agachar</button><button type="button" data-gesto="Space">Saltar</button>
   </div>
@@ -75,6 +76,7 @@
 </section>
 <div id="cidade-toque" class="toque-jogo" hidden>
  <div class="joystick" data-joystick role="group" aria-label="Movimento"><span aria-hidden="true"></span></div>
+ <button type="button" class="toque-correr" data-correr aria-pressed="false" hidden>Correr</button>
  <div class="toque-direita" data-acoes-pe hidden>
   <button type="button" data-gesto="KeyC" aria-pressed="false">Agachar</button><button type="button" data-gesto="Space">Saltar</button>
  </div>
@@ -201,6 +203,8 @@ async function abrir(){
  const cidadeToque=document.querySelector('#cidade-toque');
  const cidadeAcoes=cidadeToque.querySelector('[data-acoes-pe]');
  const joystickCidade=criarJoystick(cidadeToque.querySelector('[data-joystick]'));
+ const botaoCorridaCidade=cidadeToque.querySelector('[data-correr]');
+ const corridaCidade=criarCorrida(botaoCorridaCidade),lerComando=criarComando();
  const agacharCidade=cidadeAcoes.querySelector('[data-gesto="KeyC"]');
  cidadeAcoes.onclick=({target})=>{
   if(!walking||panel||!target.dataset.gesto)return;
@@ -212,17 +216,23 @@ async function abrir(){
  let yaw=2.78,pitch=.43,topView=false,pointer=null;
  const modeButton=document.querySelector('#camera-mode');
  function setTop(value){topView=value;modeButton.textContent=value?'Voltar à vista 3D':'Vista de cima'}
+ function olharCenario(dx,dy){
+  if(!(dx||dy))return;
+  const sensibilidade=definicoes.valores.camera/100;
+  dx*=sensibilidade;dy*=sensibilidade;
+  if(rua?.ativo)rua.olhar(dx,dy);
+  else if(entrega?.ativo)entrega.olhar(dx,dy);
+  else {setTop(false);yaw-=dx*.006;pitch=Math.max(.15,Math.min(1.40,pitch+dy*.005))}
+ }
  modeButton.onclick=()=>{document.querySelector('#telefone')?.close();setTop(!topView);canvas.focus()};
  canvas.style.touchAction='none';
  canvas.onpointerdown=e=>{
-  if(entrega?.ativo||pointer||e.button!==0)return;
+  if(pointer||e.button!==0)return;
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus();
  };
  canvas.onpointermove=e=>{
   if(pointer?.id!==e.pointerId)return;
-  const sensibilidade=definicoes.valores.camera/100;
-  const dx=(e.clientX-pointer.x)*sensibilidade,dy=(e.clientY-pointer.y)*sensibilidade;
-  if(rua?.ativo){rua.olhar(dx)}else if(dx||dy){setTop(false);yaw-=dx*.006;pitch=Math.max(.22,Math.min(1.40,pitch+dy*.005))}
+  olharCenario(e.clientX-pointer.x,e.clientY-pointer.y);
   pointer.x=e.clientX;pointer.y=e.clientY;
  };
  canvas.onlostpointercapture=()=>{pointer=null};
@@ -755,6 +765,8 @@ function drawPeople(){
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  },definicoes);
  if(modoToque.matches)telefone.querySelector('[data-tempo]').append(document.querySelector('#ambiente-luanda'));
+ const estadoComando=telefone.querySelector('[data-comando-estado]'),abrirTelefone=document.querySelector('#abrir-telefone');
+ let comandoLigado=false;
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
  // O Hiace foi exportado com o eixo longitudinal invertido em relação ao
  // renderer; esta rotação alinha a frente com o sentido da estrada.
@@ -792,29 +804,54 @@ function drawPeople(){
  }
  function frame(t){
   const tempo=Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;
+  const comando=lerComando(),premiu=n=>Boolean(comando.novos&(1<<n));
+  if(comandoLigado!==comando.ligado){
+   comandoLigado=comando.ligado;
+   estadoComando.textContent=comandoLigado?' · Ligado':'';
+  }
+  if(!acessoInicial.aberto){
+   if(premiu(5)&&!gps.aberto){if(telefone.open)telefone.close();else abrirTelefone.click()}
+   if(premiu(4)&&!telefone.open){if(gps.aberto)gps.toggle();else gps.abrirEm(x,z,yaw,rua.ativo)}
+  }
   const menu=acessoInicial.aberto||telefone.open||gps.aberto;
-  const dt=menu||servicos.passageiro?0:tempo;
+  const dt=menu||servicos.passageiro||panel?0:tempo;
   if(menu){keys.clear();rua.soltar();entrega?.soltar()}
+  if(dt){
+   const partida=rua.ativo?rua:entrega?.ativo?entrega:null;
+   if(premiu(9)){if(partida)partida.pausar();else abrirTelefone.click()}
+   else{
+    olharCenario(comando.camX*360*dt,comando.camY*290*dt);
+    if(premiu(11)){if(partida)partida.recentrar();else {setTop(false);pitch=.43}}
+    if(premiu(10)){if(rua.ativo)rua.alternarCorrida();else if(!entrega?.ativo&&walking)corridaCidade.alternar()}
+    if(premiu(2))partida?.interagir();
+    if(premiu(3)&&rua.ativo)rua.alternarCarro();
+    const gesto=premiu(0)?'Space':premiu(1)?'KeyC':null;
+    if(gesto){if(rua.ativo)rua.gesto(gesto);else if(!entrega?.ativo&&walking)acoesVida.tecla(gesto)}
+   }
+  }
   const ocultarToque=menu||!!panel||rua.ativo||!!entrega?.ativo||servicos.passageiro;
   cidadeToque.hidden=ocultarToque;
   cidadeAcoes.hidden=!walking;
+  botaoCorridaCidade.hidden=!walking;
+  if(!walking&&corridaCidade.ativa())corridaCidade.parar();
   if(ocultarToque)joystickCidade.parar();
   if(walking&&!ocultarToque&&agacharCidade.getAttribute('aria-pressed')!==String(acoesVida.agachado)){
    agacharCidade.setAttribute('aria-pressed',String(acoesVida.agachado));
    agacharCidade.textContent=acoesVida.agachado?'Levantar':'Agachar';
   }
- if(rua?.ativo){const p=rua.step(dt);x=p.x;z=p.z;yaw=p.yaw;pitch=p.pitch;h=p.h}else if(entrega?.ativo){const car=entrega.passo(dt);x=car.x;z=car.z;yaw=car.yaw;pitch=.32;h=11.5}else{
+ if(rua?.ativo){const p=rua.step(dt,comando);x=p.x;z=p.z;yaw=p.yaw;pitch=p.pitch;h=p.h}else if(entrega?.ativo){const car=entrega.passo(dt,comando);x=car.x;z=car.z;yaw=car.yaw;pitch=car.pitch;h=11.5}else{
  const held=new Set([...keys].map(code=>movement[code]));
  const tecladoX=Number(held.has('right'))-Number(held.has('left')), tecladoZ=Number(held.has('down'))-Number(held.has('up'));
- const dx=tecladoX||joystickCidade.x,dz=tecladoZ||joystickCidade.y;
- const intensidade=tecladoX||tecladoZ?1:Math.hypot(joystickCidade.x,joystickCidade.y);
+ const dx=tecladoX||joystickCidade.x||comando.x,dz=tecladoZ||joystickCidade.y||comando.y;
+ const analogico=!tecladoX&&!tecladoZ;
+ const intensidade=analogico?Math.min(1,Math.hypot(dx,dz)):1;
  const mx=dx*Math.cos(yaw)+dz*Math.sin(yaw),mz=dz*Math.cos(yaw)-dx*Math.sin(yaw);
  if(walking){
   acoesVida.avancar(dt,!!(dx||dz));
   const posicao={x,z};
-  passadaVida.avancar(posicao,mx,mz,keys.has('ShiftLeft')||keys.has('ShiftRight')||!(tecladoX||tecladoZ)&&intensidade>.86,dt,(px,pz)=>
+  passadaVida.avancar(posicao,mx,mz,keys.has('ShiftLeft')||keys.has('ShiftRight')||corridaCidade.ativa(),dt,(px,pz)=>
    px>=region.bounds[0]&&px<region.bounds[2]&&pz>=region.bounds[1]&&pz<region.bounds[3]&&
-   passagemLivre(px,pz)&&!viaturasRegionais().some(v=>Math.hypot(v.x-px,v.z-pz)<1.9),acoesVida.agachado,intensidade);
+   passagemLivre(px,pz)&&!viaturasRegionais().some(v=>Math.hypot(v.x-px,v.z-pz)<1.9),acoesVida.agachado,intensidade,analogico);
   x=posicao.x;z=posicao.z
  }else{
   const step=dt*Math.min(220,h*.65)/Math.max(1,Math.hypot(dx,dz));
@@ -839,7 +876,7 @@ function drawPeople(){
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();
  rua.desenharVida(posMundo,opacidade);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade);
  servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);requestAnimationFrame(frame)}
- document.querySelector('#estado').textContent=modoToque.matches?'Usa o joystick para andar e arrasta o cenário para rodar a câmara. Inclina o joystick até ao limite para correr.':'Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
+ document.querySelector('#estado').textContent=modoToque.matches?'Arrasta na zona esquerda do comando para andar. Toca em Correr para alternar a corrida. Com o polegar direito, arrasta o cenário para controlar a câmara.':'Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);
  acessoInicial.pronto({
   visitante: entrarRua,
   entrar: iniciarSessao,

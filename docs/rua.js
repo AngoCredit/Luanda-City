@@ -11,6 +11,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  let vertical=0,apoiado=true,plataforma=null,recolha=null,entregue=null;
  let cena=null,artigoNaMao=null,artigoGuardado=null,pesoBagagem=0;
  let intro=null, moradia=null, acelerando=false;
+ let inclinacao=0, cameraManual=0;
  const encomenda={desenhar:p=>modelos.parcel(p)};
 
  function arrumar(retirar=false){
@@ -197,7 +198,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function inicio(){
   reiniciarPe();entregue=null;cena=null;artigoNaMao=artigoGuardado=null;pesoBagagem=0;particulas.length=0;
-  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;soltar();carro=ponto(14,1.3);
+  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;soltar();corrida.parar();inclinacao=cameraManual=0;carro=ponto(14,1.3);
   const casa=definirCasa();
   pessoa=casa?{...casa.porta,y:.185}:ponto(2,3.8);
   intro=casa?{destino:casa.saida,tempo:0}:null;
@@ -260,6 +261,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  const joystick=criarJoystick(ui.querySelector('[data-joystick]'),()=>conduz);
  const pedais=ligarPedais(ui.querySelectorAll('[data-pedal]'));
  const toquePe=ui.querySelector('[data-acoes-pe]'),toqueCarro=ui.querySelector('[data-pedais]');
+ const botaoCorrida=ui.querySelector('[data-correr]'),corrida=criarCorrida(botaoCorrida);
  const agachar=toquePe.querySelector('[data-gesto="KeyC"]'),saltar=toquePe.querySelector('[data-gesto="Space"]');
  function soltar(){
   keys.clear();joystick.parar();pedais.clear()
@@ -267,6 +269,8 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  function hud(){
   ui.querySelector("[data-gestos]").hidden=conduz;
   toquePe.hidden=conduz;toqueCarro.hidden=!conduz;
+  botaoCorrida.hidden=conduz||nadando;
+  if(botaoCorrida.hidden&&corrida.ativa())corrida.parar();
   const p=conduz?carro:pessoa,d=Math.round(distancia(p,alvos()));
   texto.textContent=fase===2?'Entrega concluída':fase===0?'Recolhe a encomenda junto à berma':'Entrega a encomenda no ponto amarelo';
   leitura.textContent=performance.now()<ate?mensagem:fase===2?'Tempo '+seg.toFixed(1)+' s · Recorde '+Number(localStorage.getItem('lc.rua.melhor')).toFixed(1)+' s':(conduz?Math.round(Math.abs(vel)*3.6)+' km/h · ':'A pé · ')+d+' m até ao destino';
@@ -300,16 +304,26 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   }return true
  }
  function pausar(){pausa=!pausa;soltar();hud()}
- function olhar(dx){if(!conduz&&!pausa&&!cena)camera-=dx*.006}
+ function olhar(dx,dy=0){
+  if(pausa||cena||(!dx&&!dy))return;
+  camera-=dx*.006;
+  inclinacao=Math.max(-.09,Math.min(.57,inclinacao+dy*.004));
+  if(conduz)cameraManual=1.6;
+ }
+ function recentrar(){camera=(conduz?carro.angle:pessoa.angle)+Math.PI;inclinacao=cameraManual=0}
  let roda=0,giroPneus=0,amplitudePasso=0;
- function step(dt){
+ function step(dt,comando){
   const k=(a,b)=>keys.has(a)||keys.has(b)||pedais.has(a);
-  const frenteTecla=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown'));
+  const acelerar=Math.max(Number(k('KeyW','ArrowUp')),conduz?comando.acelerar:0);
+  const travar=Math.max(Number(k('KeyS','ArrowDown')),conduz?comando.travar:0);
+  const frenteTecla=acelerar-travar;
   const ladoTecla=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
-  const forward=frenteTecla||-joystick.y,side=ladoTecla||joystick.x;
-  const intensidade=frenteTecla||ladoTecla?1:Math.hypot(joystick.x,joystick.y);
+  const dx=joystick.x||comando.x,dy=joystick.y||comando.y;
+  const forward=conduz?frenteTecla:frenteTecla||-dy,side=ladoTecla||dx;
+  const analogico=!frenteTecla&&!ladoTecla;
+  const intensidade=analogico?Math.min(1,Math.hypot(dx,dy)):1;
   acelerando=conduz&&forward>0&&dt>0;
-  if(gps.aberto){soltar()}else if(!pausa){
+  if(gps.aberto){soltar()}else if(!pausa&&dt>0){
    const transporte=plataforma?.d!==undefined?posicao(plataforma):null;
    if(transporte){
     const novo=posicao(plataforma);
@@ -330,7 +344,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    }
    if(cena){filmar(dt)}else if(conduz&&!carro.giro&&!carro.virado){const old=vel;
     vel+=forward*(forward<0&&vel>0?14:7)*dt;
-    vel=Math.sign(vel)*Math.max(0,Math.abs(vel)-(keys.has('Space')?23:forward?.7:2.5)*dt);vel=Math.max(-4,Math.min(25,vel));
+    vel=Math.sign(vel)*Math.max(0,Math.abs(vel)-(keys.has('Space')||comando.mao?23:forward?.7:2.5)*dt);vel=Math.max(-4,Math.min(25,vel));
     const a=carro.angle-side*Math.sign(vel)*Math.min(1.6,Math.abs(vel)*.28)*dt,s=Math.sin(a),c=Math.cos(a),nx=carro.x+s*vel*dt,nz=carro.z+c*vel*dt;
     const serv=servicoAtual(),amostras=Math.max(1,Math.ceil(Math.abs(vel)*dt/.23));
     let passavel=true,colidido=null,impactoServico=false;
@@ -355,7 +369,11 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
      vel=impacto>3?-old*.16:0;
      if(!seguro&&impacto>4){seguro=1.3;dano++;iniciarCapotamento(carro,impacto,lado);if(carro.giro){carro.giro.recuo=-old*.16;vel=0}dizer(carro.giro?'O carro capotou.':'Colisão · recua para recuperar.')}
     }
-    const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
+    cameraManual=Math.max(0,cameraManual-dt);
+    if(!cameraManual){
+     const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
+     inclinacao*=Math.max(0,1-dt*4);
+    }
    }else if(intro){
     const {destino}=intro,dx=destino.x-pessoa.x,dz=destino.z-pessoa.z,d=Math.hypot(dx,dz);
     if(d<.07||side||forward||intro.tempo>2.5){intro=null;amplitudePasso=0;andamento.parar(pessoa.angle)}
@@ -371,14 +389,14 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     separarPe();
     acoes.avancar(dt,!!(side||forward));
     const c=Math.cos(camera),s=Math.sin(camera);
-    andamento.avancar(pessoa,side*c-forward*s,-side*s-forward*c,k('ShiftLeft','ShiftRight')||intensidade>.86&&!(frenteTecla||ladoTecla),dt,
-     (x,z)=>caminhavel(x,z,pessoa.y||0),acoes.agachado,intensidade);
+    andamento.avancar(pessoa,side*c-forward*s,-side*s-forward*c,k('ShiftLeft','ShiftRight')||corrida.ativa(),dt,
+     (x,z)=>caminhavel(x,z,pessoa.y||0),acoes.agachado,intensidade,analogico);
     moverVertical(dt);pessoa.angle=andamento.rumo;passo=andamento.fase;amplitudePasso=Math.min(1,andamento.velocidade);
 
    }
   }
   tempoRadar-=dt;if(tempoRadar<=0){hud();radar();tempoRadar=.1}
-  const p=cena?{x:(carro.x+pessoa.x)/2,z:(carro.z+pessoa.z)/2}:conduz?carro:pessoa;return{x:p.x,z:p.z,yaw:camera,pitch:cena?.30:conduz?.20:.155,h:cena?6.6:conduz?8.5:5.8}
+  const p=cena?{x:(carro.x+pessoa.x)/2,z:(carro.z+pessoa.z)/2}:conduz?carro:pessoa;return{x:p.x,z:p.z,yaw:camera,pitch:cena?.30:(conduz?.20:.155)+inclinacao,h:cena?6.6:conduz?8.5:5.8}
  }
  const percurso=compr.at(-1),paragem=30;
  const frota=[
@@ -498,7 +516,9 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  mapa.onclick=()=>{if(suspender())aoSair()};
  for(const b of ui.querySelectorAll('[data-gesto]'))b.onclick=()=>{if(!pausa&&!conduz)gesto(b.dataset.gesto)};
  window.addEventListener('blur',soltar);
- return {inicio,step,draw,input,olhar,vida,desenharVida,definirCasa,suspender,retomar,soltar,
+ return {inicio,step,draw,input,olhar,recentrar,pausar,vida,desenharVida,definirCasa,suspender,retomar,soltar,
+  interagir(){acao.click()}, alternarCarro(){carroBtn.click()}, gesto(code){if(!conduz&&!pausa)gesto(code)},
+  alternarCorrida(){if(!conduz&&!pausa&&!nadando)corrida.alternar()},
   get casa(){return moradia?.base},
   viaturas(c){return frota.map(posicao).filter(p=>distancia(p,c)<55)},
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},

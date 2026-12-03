@@ -3,13 +3,13 @@ function criarAndamento(){
  function parar(rumo=movimento.rumo){
   movimento.velocidade=0;movimento.alvo=0;movimento.rumo=rumo;movimento.corrida=false
  }
- function avancar(p,dx,dz,correr,dt,livre,agachado=false,intensidade=1){
+ function avancar(p,dx,dz,correr,dt,livre,agachado=false,intensidade=1,analogico=false){
   if(dt<=0)return;
   let alvo=0;
   if(dx||dz){
    const delta=Math.atan2(dx,dz)-movimento.rumo;
    const viragem=Math.atan2(Math.sin(delta),Math.cos(delta));
-   const limite=(movimento.velocidade<.35?18:movimento.corrida?9.5:12)*dt;
+   const limite=(movimento.velocidade<.35?18:movimento.corrida?9.5:12)*(analogico?1.35:1)*dt;
    const rodado=Math.max(-limite,Math.min(limite,viragem));
    movimento.rumo+=rodado;
    const alinhamento=Math.max(0,Math.cos(viragem-rodado));

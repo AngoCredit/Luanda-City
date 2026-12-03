@@ -5,6 +5,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  const fim=comprimentos.at(-1), recolha=245, limite=130;
  let ativo=false, fase='', distancia=0, faixa=1.6, velocidade=0, tempo=0, danos=0, protecao=0, angulo=0, pausado=false,aviso='',avisoAte=0;
  let solto=null;const titulo=hud.querySelector('h2'),alternativa=hud.querySelector('[data-livre]');
+ let giroCamera=0,inclinacao=.32,acelerando=false;
  const joystick=criarJoystick(hud.querySelector('[data-joystick]'),()=>true);
  const pedais=ligarPedais(hud.querySelectorAll('[data-pedal]'));
  function soltar(){teclas.clear();joystick.parar();pedais.clear()}
@@ -17,7 +18,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  }
  function inicio(){
   solto=null;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;soltar();angulo=trecho(0).angle;
-  hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
+  recentrar();hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
  }
  function alternar(){if(!ativo||terminou())return;pausado=!pausado;soltar();hud.querySelector('[data-pausa]').textContent=pausado?'Continuar':'Pausa';atualizar()}
  function terminou(){return fase==='ganhou'||fase==='perdeu'}
@@ -46,13 +47,22 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   barra.value=distancia/fim;interagir.hidden=terminou()||!perto||pausado;
   interagir.textContent=(fase==='recolher'?'Recolher':'Entregar')+(modoToque.matches?'':' (E)')
  }
- function passo(dt){
-  if(!pausado&&!terminou()){
+ function olhar(dx,dy){
+  if(pausado)return;
+  giroCamera-=dx*.006;
+  inclinacao=Math.max(.12,Math.min(.76,inclinacao+dy*.004));
+ }
+ function recentrar(){giroCamera=0;inclinacao=.32}
+ function passo(dt,comando){
+  acelerando=false;
+  if(dt>0&&!pausado&&!terminou()){
    tempo+=dt;protecao=Math.max(0,protecao-dt);
    const premida=(a,b)=>teclas.has(a)||teclas.has(b)||pedais.has(a);
-   const acel=premida('KeyW','ArrowUp'),trav=premida('KeyS','ArrowDown'),mao=teclas.has('Space');
-   const direcao=(Number(premida('KeyD','ArrowRight'))-Number(premida('KeyA','ArrowLeft')))||joystick.x;
-   velocidade+=((acel?7:0)-(trav?(velocidade>0?14:3.2):0))*dt;
+   const acel=Math.max(Number(premida('KeyW','ArrowUp')),comando.acelerar),trav=Math.max(Number(premida('KeyS','ArrowDown')),comando.travar);
+   const mao=teclas.has('Space')||comando.mao;
+   const direcao=(Number(premida('KeyD','ArrowRight'))-Number(premida('KeyA','ArrowLeft')))||joystick.x||comando.x;
+   acelerando=acel>trav;
+   velocidade+=(acel*7-trav*(velocidade>0?14:3.2))*dt;
    const atrito=mao ? 24 : (acel || trav ? .45 : 2.4);
    velocidade=Math.sign(velocidade)*Math.max(0,Math.abs(velocidade)-atrito*dt);
    velocidade=Math.max(-4,Math.min(23,velocidade));
@@ -72,9 +82,9 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
    }
    if(!solto&&(tempo>=limite||danos>=3))terminar(false)
   }
-  atualizar();if(solto)return {...solto,yaw:solto.angle+Math.PI};const p=trecho(distancia,faixa),f=trecho(distancia+5,faixa);
+  atualizar();if(solto)return {...solto,yaw:solto.angle+Math.PI+giroCamera,pitch:inclinacao};const p=trecho(distancia,faixa),f=trecho(distancia+5,faixa);
   const a=distancia<fim-5?Math.atan2(f.x-p.x,f.z-p.z):p.angle;angulo+=Math.atan2(Math.sin(a-angulo),Math.cos(a-angulo))*Math.min(1,6*dt);
-  return {...p,yaw:angulo+Math.PI}
+  return {...p,yaw:angulo+Math.PI+giroCamera,pitch:inclinacao}
  }
  function desenhar(){
   const verts=[];
@@ -116,7 +126,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  hud.querySelector('[data-sair]').onclick=()=>{ativo=false;hud.hidden=true;soltar();aoSair()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
- return {inicio,passo,desenhar,tecla,soltar,get ativo(){return ativo},get som(){
-  return {velocidade,motorLigado:ativo&&!pausado,acelerar:teclas.has('KeyW')||teclas.has('ArrowUp')||pedais.has('KeyW')};
+ return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get som(){
+  return {velocidade,motorLigado:ativo&&!pausado,acelerar:acelerando};
  }}
 }

@@ -20,6 +20,13 @@ function criarTelemovel(abrirMapa,contactos,config){
   <label>Sensibilidade da câmara <output for="telefone-camera"></output><input id="telefone-camera" name="camera" type="range" min="50" max="200"></label>
   <label>Resolução 3D <output for="telefone-qualidade"></output><input id="telefone-qualidade" name="qualidade" type="range" min="50" max="100" step="10"></label>
   <button data-restaurar>Restaurar predefinições</button>
+  <details class="telefone-comando">
+   <summary>Comando Bluetooth <span data-comando-estado></span></summary>
+   <p>Emparelha o comando com o dispositivo e prime um botão para o navegador o reconhecer.</p>
+   <p>Analógico esquerdo: movimento ou direção. Direito: câmara. L3: alternar corrida. R3: recentrar.</p>
+   <p>✕ saltar · ○ agachar ou travão de mão · □ interagir · △ entrar ou sair do carro.</p>
+   <p>L2 travar ou recuar · R2 acelerar · L1 mapa · R1 telemóvel · Options pausa.</p>
+  </details>
  </section>
  <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>
  <section data-lista hidden><h3>Serviços da cidade</h3><p>Pedidos simulados no jogo. A viatura dirige-se à rua mais próxima.</p>

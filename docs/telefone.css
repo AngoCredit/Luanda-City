@@ -48,6 +48,9 @@
 #telefone [data-config] input { display: block; width: 100%; margin: 5px 0 0; accent-color: #73e5c4 }
 #telefone [data-config] .telefone-check { display: flex; align-items: center; gap: 8px }
 #telefone [data-config] .telefone-check input { width: auto; margin: 0 }
+#telefone .telefone-comando { margin-top: 16px; color: #cfe5df; font-size: 13px }
+#telefone .telefone-comando summary { cursor: pointer; min-height: 44px; padding: 10px 0 }
+#telefone [data-comando-estado] { color: #94dfc8 }
 #telefone #painel-jogo {
  position: static; display: grid; gap: 8px; background: transparent; padding: 0; border-radius: 0;
 }
