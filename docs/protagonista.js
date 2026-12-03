@@ -26,19 +26,21 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
  const transicao=gl.getUniformLocation(programa,'v1Transicao');
  const principal={geometria,frameOffset,pegas};
- let capoeira=null,pedidoCapoeira=null;
- function carregarCapoeira(){
-  pedidoCapoeira??=(async()=>{
-   const resposta=await fetch('modelos/capoeira-luanda.bin');
-   if(!resposta.ok)throw Error('Animação de capoeira indisponível');
+ let capoeira=null,soco=null,pedidoCapoeira=null;
+ async function carregarGesto(ficheiro){
+   const resposta=await fetch('modelos/'+ficheiro+'-luanda.bin');
+   if(!resposta.ok)throw Error('Animação indisponível');
    const dados=await resposta.arrayBuffer();
-   if(dados.byteLength<12)throw Error('Animação de capoeira inválida');
+   if(dados.byteLength<12)throw Error('Animação inválida');
    const cabecalho=new DataView(dados),quadros=cabecalho.getUint32(4,true),duracao=cabecalho.getFloat32(8,true);
    if(cabecalho.getUint32(0,true)!==vertices||quadros<2||!Number.isFinite(duracao)||duracao<=0||dados.byteLength!==12+quadros*frameSize)
     throw Error('A animação não corresponde ao protagonista');
-   capoeira={geometria:buffer(gl.ARRAY_BUFFER,new Uint8Array(dados)),frameOffset:12,quadros,duracao};
-   return duracao;
-  })().catch(erro=>{pedidoCapoeira=null;throw erro});
+   return {geometria:buffer(gl.ARRAY_BUFFER,new Uint8Array(dados)),frameOffset:12,quadros,duracao};
+ }
+ void carregarGesto('golpe').then(pacote=>{soco=pacote}).catch(e=>console.warn(e.message));
+ function carregarCapoeira(){
+  pedidoCapoeira??=carregarGesto('capoeira').then(pacote=>{capoeira=pacote;return pacote.duracao})
+   .catch(erro=>{pedidoCapoeira=null;throw erro});
   return pedidoCapoeira;
  }
  let ultimo=null,anterior=null,inicio=0;
@@ -52,14 +54,16 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const gesto=acoes?.pega;
   if(gesto){clip=gesto.de;periodo=0}
   const danca=capoeira&&acoes?.capoeira>=0&&!acoes.carga&&!acoes.nado&&!gesto;
-  const pacote=danca?capoeira:principal,quadros=danca?capoeira.quadros:amostras;
-  const progresso=danca?Math.min(1,acoes.capoeira/capoeira.duracao)*(quadros-1):((periodo%1+1)%1)*quadros;
-  const i=Math.floor(progresso),j=danca?Math.min(i+1,quadros-1):(i+1)%quadros;
-  const base=pacote.frameOffset+(danca?0:clip*amostras*frameSize);
-  const amostra={clip:danca?'Capoeira':clip,pacote,a:base+i*frameSize,b:base+j*frameSize,t:progresso-i},agora=performance.now();
-  if(ultimo&&ultimo.clip!==clip){anterior=ultimo;inicio=agora}
+  const golpe=soco&&acoes?.soco>=0;
+  const pacote=golpe?soco:danca?capoeira:principal,especial=pacote!==principal;
+  const quadros=especial?pacote.quadros:amostras;
+  const progresso=especial?Math.min(1,(golpe?acoes.soco:acoes.capoeira)/pacote.duracao)*(quadros-1):((periodo%1+1)%1)*quadros;
+  const i=Math.floor(progresso),j=especial?Math.min(i+1,quadros-1):(i+1)%quadros;
+  const base=pacote.frameOffset+(especial?0:clip*amostras*frameSize);
+  const amostra={clip:golpe?'Golpe':danca?'Capoeira':clip,pacote,a:base+i*frameSize,b:base+j*frameSize,t:progresso-i},agora=performance.now();
+  if(ultimo&&ultimo.clip!==amostra.clip){anterior=ultimo;inicio=agora}
   ultimo=amostra;
-  const peso=Math.min(1,(agora-inicio)/([4,5].includes(amostra.clip)||[4,5].includes(anterior?.clip)?230:160));
+  const peso=Math.min(1,(agora-inicio)/(golpe?70:[4,5].includes(amostra.clip)||[4,5].includes(anterior?.clip)?230:160));
   if(peso===1)anterior=null;
   let origem=anterior||amostra,alvo=amostra,blend=anterior?peso*peso*(3-2*peso):1;
   if(gesto){

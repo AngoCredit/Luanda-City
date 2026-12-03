@@ -1,9 +1,10 @@
-﻿/* Original street meshes, in metres. The forward axis is +Z. */
+/* Original street meshes, in metres. The forward axis is +Z. */
 function streetModels(gl,pos,col){
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
   for(let [x,y,z] of [a,b,c]){
+   if(p.caida){const c=Math.cos(p.caida),s=Math.sin(p.caida);[y,z]=[y*c-z*s,y*s+z*c]}
    if(p.rolagem){const cr=Math.cos(p.rolagem),sr=Math.sin(p.rolagem);[x,y]=[x*cr-y*sr,x*sr+y*cr+(p.elevacao||0)]}
    vertices.push(p.x+x*co+z*si,y+.32+(p.y||0),p.z-x*si+z*co,...color.map(v=>v*shade))
   }
@@ -15,7 +16,7 @@ function streetModels(gl,pos,col){
   for(const r of [rings[0],rings.at(-1)])for(let i=1;i<5;i++)face(p,r[0],r[i],r[i+1],color,.82)
  }
  function block(p,x,y,z,w,h,d,c){
-  if(!p.rolagem){
+  if(!p.rolagem&&!p.caida){
    const co=Math.cos(p.angle),si=Math.sin(p.angle),part={y:p.y,x:p.x+x*co+z*si,z:p.z-x*si+z*co,angle:p.angle};
    shell(part,[[-d/2,w/2,y,y+h,w*.47],[d/2,w/2,y,y+h,w*.47]],c);return
   }
@@ -74,6 +75,10 @@ function streetModels(gl,pos,col){
   block(p,0,1.56,3.40,1.87,.85,.035,vidro);
   block(p,0,1.63,-3.40,1.81,.70,.035,vidro);
   block(p,0,.79,3.40,1.2,.23,.04,azul);
+ }
+ function luzesPolicia(p,fase){
+  block(p,-.23,1.66,-.10,.36,.13,.29,fase?[.35,.03,.04]:[1,.12,.08]);
+  block(p,.23,1.66,-.10,.36,.13,.29,fase?[.15,.42,1]:[.04,.12,.38]);
  }
  function casa(p){
   block(p,0,.01,0,6.6,.18,4.7,[.53,.47,.35]);
@@ -166,7 +171,7 @@ function streetModels(gl,pos,col){
   elo(cauda,[balanco*2,.48+(raca===2?.24:.072),-.37-forma.cauda],.034,.012,raca===2?forma.peito:forma.dorso);
  }
 
- function person(p,step,shirt=[.12,.30,.25],carrying=false){
+ function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1){
   const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
   limb(p,[0,1.38,0],[0,1.48,0],.073,.08,skin);
@@ -177,9 +182,10 @@ function streetModels(gl,pos,col){
    limb(p,[s*.105,.83,0],[s*.105,.44,swing*.52],.10,.081,pants);
    limb(p,[s*.105,.44,swing*.52],[s*.105,.10,swing],.081,.060,pants);
    block(p,s*.105,.015,swing+.04,.14,.09,.24,[.063,.059,.055]);
-   const elbow=[s*.255,1.08,-swing*.52];
+   const golpe=s===-1&&soco>=0?Math.sin(soco/.58*Math.PI):0;
+   const elbow=[s*.255,1.08+golpe*.27,-swing*.52+golpe*.25];
    limb(p,[s*.20,1.33,0],elbow,.081,.072,shirt);
-   limb(p,elbow,[s*.23,carrying?1.04:.88,carrying?.22:-swing],.061,.049,skin)
+   limb(p,elbow,[s*.23,carrying?1.04:.88+golpe*.47,carrying?.22:-swing+golpe*.62],.061,.049,skin)
   }
   if(carrying)block(p,0,.91,.23,.43,.28,.34,[.68,.37,.14])
  }
@@ -230,5 +236,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

@@ -32,12 +32,13 @@ function criarAndamento(){
 }
 
 function criarAcoesPe(){
- const estado={agachado:false,salto:-1,aceno:-1,capoeira:-1,capoeiraCarregando:false};
+ const estado={agachado:false,salto:-1,aceno:-1,capoeira:-1,soco:-1,capoeiraCarregando:false};
  let duracaoCapoeira=0;
- function limpar(){estado.agachado=false;estado.salto=estado.aceno=estado.capoeira=-1}
+ function limpar(){estado.agachado=false;estado.salto=estado.aceno=estado.capoeira=estado.soco=-1}
  function tecla(code,duracao=0){
-  if(!['KeyG','KeyC','KeyH','Space'].includes(code))return false;
-  if(estado.salto>=0)return true;
+  if(!['KeyG','KeyC','KeyH','KeyB','Space'].includes(code))return false;
+  if(estado.salto>=0||estado.soco>=0)return true;
+  if(code==='KeyB'){limpar();estado.soco=0;return true}
   if(code==='KeyH'){
    if(duracao>0&&estado.capoeira<0){limpar();estado.capoeira=0;duracaoCapoeira=duracao}
    return true
@@ -49,6 +50,7 @@ function criarAcoesPe(){
   return true
  }
  function avancar(dt,mover){
+  if(estado.soco>=0){estado.soco+=dt;if(estado.soco>=.58)estado.soco=-1}
   if(estado.salto>=0){estado.salto+=dt;if(estado.salto>=1.65)estado.salto=-1}
   if(estado.aceno>=0){estado.aceno+=dt;if(mover||estado.aceno>=3.8)estado.aceno=-1}
   if(estado.capoeira>=0){estado.capoeira+=dt;if(mover||estado.capoeira>=duracaoCapoeira)estado.capoeira=-1}

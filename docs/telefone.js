@@ -36,7 +36,7 @@ function criarTelemovel(abrirMapa,config,reiniciarGuia){
    <p>✕ saltar · ○ agachar ou travão de mão · □ interagir · △ entrar ou sair do carro.</p>
    <p>L2 travar ou recuar · R2 acelerar · L1 mapa · R1 telemóvel · Options pausa.</p>
    <p>Share ou Select alterna o plano da câmara.</p>
-   <p>L2 + □ ativa a capoeira quando estás a pé e parado.</p>
+   <p>L2 + □ ativa a capoeira quando estás a pé e parado. R2 golpeia a pé.</p>
   </details>
  </section>
  <section data-lista hidden><h3>Serviços da cidade</h3><p>Pede assistência ou viaja de candongueiro entre paragens.</p>

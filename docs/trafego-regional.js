@@ -1,4 +1,4 @@
-function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
+function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,poseNpc,morto}){
  const memoria=new Map();
  let ativos=[], setAtual='', proximidade=0, consulta=0;
  const {size,coord,nos,vizinhos}=rede;
@@ -102,7 +102,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
   const carros=perto.filter(e=>e.tipo!=='peao');
   for(const e of perto){
    const d=distancia(e.pos,c);
-   if(mover)avancar(e,parte,e.tipo==='peao'?obstaculos:[...obstaculos,...carros.filter(v=>v!==e).map(v=>v.pos)]);
+   if(mover&&!(e.tipo==='peao'&&morto('regiao:'+e.id)))avancar(e,parte,e.tipo==='peao'?obstaculos:[...obstaculos,...carros.filter(v=>v!==e).map(v=>v.pos)]);
    const alvo=pertoDaMarginal(e.pos.x,e.pos.z)?0:Math.max(0,Math.min(1,(720-d)/180));
    e.opacidade+=(alvo-e.opacidade)*Math.min(1,dt*2);
    if(e.tipo!=='peao'&&e.opacidade>.3)proximidade+=Math.max(0,1-d/75);
@@ -113,8 +113,9 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
    if(e.retirado||e.opacidade<.02||distancia(c,e.pos)>925)continue;
    opacidade(e.opacidade);
    if(e.tipo==='peao'){
-    if(cidadao(e.pos,e.passo,e.id,e.vel>.12))modelos.shadow(e.pos,.30,.23);
-    else modelos.person(e.pos,e.passo,e.cor)
+    const p=poseNpc('regiao:'+e.id,e.pos);
+    if(cidadao(p,e.passo,e.id,e.vel>.12&&!p.caida))modelos.shadow(p,.30,.23);
+    else modelos.person(p,p.caida?0:e.passo,e.cor)
    }
    else if(e.tipo==='taxi'&&taxi)taxi(e.pos);
    else if(e.tipo==='taxi')modelos.taxi(e.pos);
@@ -123,7 +124,10 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
   }
   opacidade(1);
  }
- return {passo,desenhar,retirar(id){
+ return {passo,desenhar,peoes(c){
+  return ativos.filter(e=>e.tipo==='peao'&&e.opacidade>.5&&distancia(e.pos,c)<70)
+   .map(e=>({...e.pos,id:'regiao:'+e.id}))
+ },retirar(id){
   const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao');
   if(!e)return false;
   e.retirado=true;return true

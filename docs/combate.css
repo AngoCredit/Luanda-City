@@ -1,0 +1,42 @@
+#golpear {
+ position: fixed; right: 18px; bottom: 204px; z-index: 4; min-height: 44px; margin: 0; padding: 8px 13px;
+ border: 1px solid #d5ab73; border-radius: 12px; background: #352a23ef; color: #ffe8c9; font: 700 13px system-ui,sans-serif;
+}
+#sic-ocorrencia {
+ position: fixed; z-index: 4; left: 50%; top: max(42px,calc(env(safe-area-inset-top) + 32px)); transform: translateX(-50%);
+ padding: 6px 12px; background: #14262bf5; color: #f9d984; border: 1px solid #a87f57; border-radius: 8px;
+ font: 650 12px/1.3 system-ui,sans-serif; text-align: center; pointer-events: none;
+}
+.sic-estrela {
+ position: absolute; right: 5px; top: 5px; padding: 1px 5px 2px; border: 1px solid #f6d79d;
+ border-radius: 6px; background: #1d293b; color: #ffe19a; font: 700 16px system-ui; pointer-events: none;
+}
+body[data-sic-procurado] #minimapa, body[data-sic-procurado] #gps {
+ animation: cor-sic 1s steps(1,end) infinite;
+}
+@keyframes cor-sic {
+ 0%,100% { border-color: #ed6f71; box-shadow: 0 0 0 2px #ed6f71a0 }
+ 50% { border-color: #7ab7ff; box-shadow: 0 0 0 2px #7ab7ffa0 }
+}
+@media (prefers-reduced-motion: reduce){
+ body[data-sic-procurado] #minimapa, body[data-sic-procurado] #gps {
+  animation: none; border-color: #7ab7ff; box-shadow: 0 0 0 2px #ed6f71a0;
+ }
+}
+#sic-detencao {
+ width: min(390px,calc(100vw - 32px)); padding: 20px; border: 1px solid #91a4bf; border-radius: 14px;
+ background: #162431; color: #f0f3f5; font: 14px/1.4 system-ui;
+}
+#sic-detencao::backdrop { background: #0a111ccb }
+#sic-detencao h2 { margin: 0 0 9px; color: #f9dc9f }
+#sic-detencao p { margin: 5px 0 }
+.sic-acoes { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 9px }
+.sic-acoes button { min-height: 44px; margin: 0; border: 1px solid #7d969f; border-radius: 8px; background: #234052; color: white; font-weight: 650 }
+.sic-acoes button[data-pagar]:not(:disabled) { background: #f9dc9f; color: #241e19 }
+.sic-acoes button:disabled { opacity: .55 }
+#sic-detencao output:not(:empty) { display: block; margin-top: 9px; color: #ffd2ad }
+#telefone .app-sic { background: #bdcaff }
+@media (pointer: coarse){
+ #golpear { right: auto; left: calc(var(--toque-esquerda) + var(--tamanho-joystick) + 10px); bottom: var(--toque-rodape); padding-inline: 8px }
+ #sic-ocorrencia { top: auto; bottom: calc(var(--toque-rodape) + var(--tamanho-joystick) + 44px); width: max-content; max-width: 90vw }
+}

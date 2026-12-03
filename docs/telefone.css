@@ -58,6 +58,7 @@
 #gps .gps-legenda { display: flex; gap: .45em; align-items: center; margin: 3px 4px 0 0; color: #b6c4c6 }
 #gps .gps-legenda { flex-wrap: wrap }
 .gps-legenda em { color: #ffd267; font-style: normal }
+.gps-legenda [data-legenda-sic] { color: #f9d883 }
 .gps-legenda b { width: .9em; height: 2px; background: #e3d8b8 }
 .gps-legenda b:nth-of-type(2) { background: #6c8886 }
 .gps-legenda b:nth-of-type(3) { background: #66c7c0 }
@@ -108,7 +109,7 @@
 #telefone .social-enviar input { flex:1; min-width:0; border-radius:8px; border:1px solid #6b9789; background:#102422; color:#f2fffc; padding:8px }
 #nomes-online { position:fixed; inset:0; z-index:2; pointer-events:none }
 #nomes-online span { position:absolute; transform:translate(-50%,-100%); background:#142429dc; color:#fff1cf; border:1px solid #ffc47091; border-radius:6px; padding:2px 6px; font-size:11px; white-space:nowrap; max-width:160px; overflow:hidden; text-overflow:ellipsis }
-#gps .gps-legenda i { width:7px; height:7px; border-radius:50%; background:#ffbf63; flex:none }
+#gps .gps-legenda i { width:8px; height:8px; border:1px solid #b9e8ff; border-radius:50%; background:#192e43; flex:none }
 #gps .gps-legenda b:nth-of-type(1) { background:#b6c7cb }
 #gps .gps-legenda b:nth-of-type(2) { background:#6a7a83 }
 #gps .gps-legenda b:nth-of-type(3) { background:#426b7c }
