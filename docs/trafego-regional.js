@@ -104,11 +104,14 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
    if(e.tipo!=='peao'&&e.opacidade>.3)proximidade+=Math.max(0,1-d/75);
   }
  }
- function desenhar(c,modelos,taxi,opacidade){
+ function desenhar(c,modelos,taxi,opacidade,cidadao){
   for(const e of ativos){
    if(e.opacidade<.02||distancia(c,e.pos)>925)continue;
    opacidade(e.opacidade);
-   if(e.tipo==='peao')modelos.person(e.pos,e.passo,e.cor);
+   if(e.tipo==='peao'){
+    if(cidadao(e.pos,e.passo,e.id,e.vel>.12))modelos.shadow(e.pos,.30,.23);
+    else modelos.person(e.pos,e.passo,e.cor)
+   }
    else if(e.tipo==='taxi'&&taxi)taxi(e.pos,0,1);
    else if(e.tipo==='taxi')modelos.taxi(e.pos);
    else modelos.car(e.pos,e.cor);

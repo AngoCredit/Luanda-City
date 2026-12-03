@@ -10,7 +10,9 @@ function criarTelemovel(abrirMapa,contactos,config){
   <button data-definicoes><i class="app-def" aria-hidden="true">⚙</i>Definições</button>
   <a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer"><i class="app-suporte" aria-hidden="true">↗</i>Suporte</a>
  </nav></section>
- <section data-controlos hidden><h3>Jogo e cidade</h3><div data-tempo></div><div data-radio></div></section>
+ <section data-controlos hidden><h3>Jogo e cidade</h3><div data-tempo></div><div data-radio></div>
+  <small>NPC adaptados de <a href="https://sketchfab.com/3d-models/citizen-npc-pack-1-character-lowpoly-mobile-711ee48bcf80426bbf98ad01e1b9da1c" target="_blank" rel="noopener">Citizen NPC Pack 1, de 00amza</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+ </section>
  <section data-config hidden><h3>Definições</h3>
   <label class="telefone-check"><input type="checkbox" name="som"> Som do jogo</label>
   <label>Volume geral <output for="telefone-volume"></output><input id="telefone-volume" name="volume" type="range" min="0" max="100"></label>
@@ -27,6 +29,7 @@ function criarTelemovel(abrirMapa,contactos,config){
    <p>✕ saltar · ○ agachar ou travão de mão · □ interagir · △ entrar ou sair do carro.</p>
    <p>L2 travar ou recuar · R2 acelerar · L1 mapa · R1 telemóvel · Options pausa.</p>
    <p>Share ou Select alterna o plano da câmara.</p>
+   <p>L2 + □ ativa a capoeira quando estás a pé e parado.</p>
   </details>
  </section>
  <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>

@@ -10,8 +10,6 @@ from mathutils.kdtree import KDTree
 
 
 ROOT = Path(__file__).resolve().parent.parent
-FBX, OUT = (Path(arg).resolve() for arg in sys.argv[sys.argv.index('--') + 1:])
-OUT.mkdir(parents=True, exist_ok=True)
 
 DONOR_NAMES = {
     'Hips': 'Hips', 'Spine': 'Spine', 'Spine1': 'Chest', 'Spine2': 'UpperChest',
@@ -81,7 +79,7 @@ def normalizar_pesos(mesh, rig, altura):
     return len(aplicar)
 
 
-def retarget(cena, origem, novo, pares, clips, proporcao):
+def retarget(cena, origem, novo, pares, clips, proporcao, manter_deslocamento=False):
     dados = origem.animation_data
     dados.use_nla = False
     resultado = []
@@ -111,16 +109,23 @@ def retarget(cena, origem, novo, pares, clips, proporcao):
         # Primeiro recolhe as poses de origem, pois frame_set avalia as
         # animações das duas armatures.
         amostras = []
+        partida = None
         for i in range(duracao + 1):
             amostrar(cena, inicio + (fim - inicio) * i / duracao)
             poses = {destino: origem_mundo @ origem.pose.bones[fonte].matrix.to_quaternion() @ ajuste
                      for destino, (fonte, ajuste) in calibracao.items()}
-            dz = (origem.matrix_world.to_3x3() @ (
-                quadril_origem.head - quadril_origem.bone.head_local)).z
-            amostras.append((poses, dz * proporcao))
+            deslocamento = origem.matrix_world.to_3x3() @ (quadril_origem.head - quadril_origem.bone.head_local)
+            if partida is None:
+                partida = deslocamento.copy()
+            if manter_deslocamento:
+                deslocamento.x -= partida.x
+                deslocamento.y -= partida.y
+            else:
+                deslocamento.x = deslocamento.y = 0
+            amostras.append((poses, deslocamento * proporcao))
         novo.animation_data.action = None
         anterior = {}
-        for frame, (poses, dz) in enumerate(amostras):
+        for frame, (poses, deslocamento) in enumerate(amostras):
             globais = {}
             for bone in novo.pose.bones:
                 rest = bone.bone.matrix_local.to_quaternion()
@@ -147,7 +152,7 @@ def retarget(cena, origem, novo, pares, clips, proporcao):
                 else:
                     globais[bone.name] = base
             conversao = (novo.matrix_world @ pelvis.bone.matrix_local).to_3x3().inverted()
-            pelvis.location = conversao @ Vector((0, 0, dz))
+            pelvis.location = conversao @ deslocamento
             pelvis.keyframe_insert('location', frame=frame, group=pelvis.name)
         bake = novo.animation_data.action
         bake.name = nome + '__novo'
@@ -157,6 +162,8 @@ def retarget(cena, origem, novo, pares, clips, proporcao):
 
 
 def preparar():
+    FBX, OUT = (Path(arg).resolve() for arg in sys.argv[sys.argv.index('--') + 1:])
+    OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / 'blender/protagonista-v1.blend'))
     cena = bpy.context.scene
     origem = next(o for o in cena.objects if o.type == 'ARMATURE')

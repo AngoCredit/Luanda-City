@@ -4,3 +4,4 @@ const opcoesMundo=[
  ['postes','Iluminação dos postes',true],['avioes','Aviões',true],['helicoptero','Helicóptero policial',true],['fumo','Fumo de escape',true],['capotar','Capotamento por impacto',true]
 ];
 const padraoMundo=Object.fromEntries(opcoesMundo.map(([k,,v])=>[k,v]));
+const publicidadeTaxi={chave:'taxi-hiace',bucket:'luanda-taxi-publicidade',largura:1024,altura:384};

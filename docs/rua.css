@@ -142,6 +142,9 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
   gap: 4px;
   max-width: 52vw;
  }
+ #rua:has([data-acoes-pe]:not([hidden]) [data-gesto="KeyH"]:not([hidden])) .rua-acoes {
+  bottom: calc(var(--toque-rodape) + 158px);
+ }
  #rua .rua-acoes button { min-height: 44px; margin: 0; border-radius: 24px }
  #territorio { top: calc(var(--toque-topo) + 54px); right: var(--toque-direita); max-width: 45vw }
  #territorio strong { font-size: clamp(15px,4vw,20px) }

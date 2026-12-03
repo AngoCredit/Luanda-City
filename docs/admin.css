@@ -7,3 +7,6 @@ button{cursor:pointer;background:#235447;color:white;border:0;border-radius:6px;
 .titulo,.acoes{display:flex;justify-content:space-between;align-items:center;gap:10px}.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0 22px}.resumo b{display:block;font-size:30px}
 #estado{color:#5d4213}.historico{margin-top:20px}.historico li{margin:.5em 0;overflow-wrap:anywhere}
 fieldset{border:1px solid #879990;padding:1rem;margin:1rem 0}#mundo{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:.5rem}#amostra{padding:.75rem;color:white}#config-mundo select{max-width:100%;padding:.4rem}
+.config-taxi { margin-top: 24px; padding-top: 18px; border-top: 1px solid #cfd7cb }
+#taxi-amostra { display: block; width: min(100%, 512px); aspect-ratio: 8 / 3; object-fit: contain; border-radius: 8px; background: #253538 }
+#taxi-amostra[hidden] { display: none }

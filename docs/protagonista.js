@@ -25,8 +25,24 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
  const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
  const transicao=gl.getUniformLocation(programa,'v1Transicao');
+ const principal={geometria,frameOffset,pegas};
+ let capoeira=null,pedidoCapoeira=null;
+ function carregarCapoeira(){
+  pedidoCapoeira??=(async()=>{
+   const resposta=await fetch('modelos/capoeira-luanda.bin');
+   if(!resposta.ok)throw Error('Animação de capoeira indisponível');
+   const dados=await resposta.arrayBuffer();
+   if(dados.byteLength<12)throw Error('Animação de capoeira inválida');
+   const cabecalho=new DataView(dados),quadros=cabecalho.getUint32(4,true),duracao=cabecalho.getFloat32(8,true);
+   if(cabecalho.getUint32(0,true)!==vertices||quadros<2||!Number.isFinite(duracao)||duracao<=0||dados.byteLength!==12+quadros*frameSize)
+    throw Error('A animação não corresponde ao protagonista');
+   capoeira={geometria:buffer(gl.ARRAY_BUFFER,new Uint8Array(dados)),frameOffset:12,quadros,duracao};
+   return duracao;
+  })().catch(erro=>{pedidoCapoeira=null;throw erro});
+  return pedidoCapoeira;
+ }
  let ultimo=null,anterior=null,inicio=0;
- return function desenhar(p,fase,amplitude,corrida,tempo,acenar=false,acoes=null){
+ function desenhar(p,fase,amplitude,corrida,tempo,acenar=false,acoes=null){
   let clip=amplitude<.08?0:corrida?2:1,periodo=clip?fase/(2*Math.PI):tempo/3;
   if(acoes?.salto>=0){clip=6;periodo=Math.min(.999,acoes.salto/1.65)}
   else if(acoes?.agachado){clip=amplitude<.08?4:5;periodo=clip===4?tempo/3:fase/(2*Math.PI)}
@@ -35,19 +51,24 @@ async function carregarProtagonistaV1(gl,programa,pos){
   if(acoes?.nado){clip=13;periodo=tempo/1.8}
   const gesto=acoes?.pega;
   if(gesto){clip=gesto.de;periodo=0}
-  const progresso=((periodo%1+1)%1)*amostras,i=Math.floor(progresso),base=frameOffset+clip*amostras*frameSize;
-  const amostra={clip,a:base+i*frameSize,b:base+(i+1)%amostras*frameSize,t:progresso-i},agora=performance.now();
+  const danca=capoeira&&acoes?.capoeira>=0&&!acoes.carga&&!acoes.nado&&!gesto;
+  const pacote=danca?capoeira:principal,quadros=danca?capoeira.quadros:amostras;
+  const progresso=danca?Math.min(1,acoes.capoeira/capoeira.duracao)*(quadros-1):((periodo%1+1)%1)*quadros;
+  const i=Math.floor(progresso),j=danca?Math.min(i+1,quadros-1):(i+1)%quadros;
+  const base=pacote.frameOffset+(danca?0:clip*amostras*frameSize);
+  const amostra={clip:danca?'Capoeira':clip,pacote,a:base+i*frameSize,b:base+j*frameSize,t:progresso-i},agora=performance.now();
   if(ultimo&&ultimo.clip!==clip){anterior=ultimo;inicio=agora}
   ultimo=amostra;
-  const peso=Math.min(1,(agora-inicio)/160);
+  const peso=Math.min(1,(agora-inicio)/([4,5].includes(amostra.clip)||[4,5].includes(anterior?.clip)?230:160));
   if(peso===1)anterior=null;
   let origem=anterior||amostra,alvo=amostra,blend=anterior?peso*peso*(3-2*peso):1;
   if(gesto){
    const offset=frameOffset+gesto.para*amostras*frameSize;
-   alvo={a:offset,b:offset,t:0};origem=amostra;blend=gesto.peso;ultimo=alvo;ultimo.clip=gesto.para
+   alvo={pacote:principal,a:offset,b:offset,t:0};origem=amostra;blend=gesto.peso;ultimo=alvo;ultimo.clip=gesto.para
   }
   function pega(frame,k){
-   const a=pegas[(frame.a-frameOffset)/frameSize],b=pegas[(frame.b-frameOffset)/frameSize];
+   if(!frame.pacote.pegas)return 0;
+   const a=frame.pacote.pegas[(frame.a-frameOffset)/frameSize],b=frame.pacote.pegas[(frame.b-frameOffset)/frameSize];
    return a[k]+(b[k]-a[k])*frame.t
   }
   const mao=[0,1,2].map(k=>pega(origem,k)*(1-blend)+pega(alvo,k)*blend);
@@ -55,12 +76,16 @@ async function carregarProtagonistaV1(gl,programa,pos){
   gl.uniform2f(transicao,origem.t,blend);
   gl.uniform1f(ativo,1);gl.uniform1f(mistura,alvo.t);
   gl.uniform4f(pose,p.x,p.z,Math.cos(p.angle),Math.sin(p.angle));
-  gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.vertexAttribPointer(pos,3,gl.SHORT,false,6,alvo.a);
+  gl.bindBuffer(gl.ARRAY_BUFFER,alvo.pacote.geometria);gl.vertexAttribPointer(pos,3,gl.SHORT,false,6,alvo.a);
+  gl.bindBuffer(gl.ARRAY_BUFFER,origem.pacote.geometria);
   gl.enableVertexAttribArray(anteriorA);gl.vertexAttribPointer(anteriorA,3,gl.SHORT,false,6,origem.a);
   gl.enableVertexAttribArray(anteriorB);gl.vertexAttribPointer(anteriorB,3,gl.SHORT,false,6,origem.b);
+  gl.bindBuffer(gl.ARRAY_BUFFER,alvo.pacote.geometria);
   gl.disableVertexAttribArray(cor);gl.enableVertexAttribArray(destino);gl.vertexAttribPointer(destino,3,gl.SHORT,false,6,alvo.b);
+  gl.bindBuffer(gl.ARRAY_BUFFER,geometria);
   gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,8,uvOffset);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
   gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);return mao
  }
+ return Object.assign(desenhar,{carregarCapoeira})
 }

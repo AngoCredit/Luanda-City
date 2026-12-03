@@ -81,7 +81,8 @@ def exportar(out):
 
     poses, pegas, folgas = [], [], {}
     for clip in CLIPS:
-        fonte = BASE.get(clip, 'Idle' if clip in PEGAS else clip)
+        melhorado = {'CrouchIdle': 'CrouchStealthIdle', 'CrouchWalk': 'CrouchStealthWalk'}.get(clip)
+        fonte = melhorado if melhorado in bpy.data.actions.keys() else BASE.get(clip, 'Idle' if clip in PEGAS else clip)
         acao = bpy.data.actions[fonte]
         rig.animation_data.action = acao
         rig.animation_data.action_slot = acao.slots[0]

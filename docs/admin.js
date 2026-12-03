@@ -17,6 +17,88 @@ async function post(path,body){
  const r=await fetch(luandaCloud.url+path,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
  const v=await r.json();if(!r.ok)throw Error(v.message||v.msg||v.error_description||'Pedido recusado');return v
 }
+const editorTaxi=(()=>{
+ const entrada=el('taxi-foto'),amostra=el('taxi-amostra'),estado=el('taxi-imagem-estado'),ativo=el('taxi-ativo');
+ const {largura,altura,bucket}=publicidadeTaxi;
+ const padrao='Usa a dimensão recomendada para manter a imagem nítida.';
+ let imagem='',urlLocal='',ficheiro=null,preparacao=null,versaoImagem=0;
+ el('taxi-medida').textContent=largura+' × '+altura+' px';
+ function mostrarImagem(url){
+  if(urlLocal){URL.revokeObjectURL(urlLocal);urlLocal=''}
+  amostra.hidden=!url;
+  if(url)amostra.src=url;
+  else amostra.removeAttribute('src');
+ }
+ async function normalizar(original){
+  if(!['image/jpeg','image/png'].includes(original.type)||original.size>12*1024*1024)
+   throw Error('Escolhe um JPG ou PNG até 12 MB.');
+  const cabecalho=new Uint8Array(await original.slice(0,8).arrayBuffer());
+  const valido=original.type==='image/png'?[137,80,78,71,13,10,26,10].every((v,i)=>cabecalho[i]===v):cabecalho[0]===255&&cabecalho[1]===216&&cabecalho[2]===255;
+  if(!valido)throw Error('O conteúdo do ficheiro não é um JPG ou PNG válido.');
+  const bitmap=await createImageBitmap(original);
+  try{
+   const medida=bitmap.width+' × '+bitmap.height+' px';
+   if(bitmap.width===largura&&bitmap.height===altura&&original.size<=2097152)return {blob:original,medida};
+   const c=document.createElement('canvas');
+   c.width=largura;c.height=altura;
+   const g=c.getContext('2d');
+   g.imageSmoothingQuality='high';
+   if(original.type==='image/jpeg'){g.fillStyle='#19282d';g.fillRect(0,0,largura,altura)}
+   const escala=Math.min(largura/bitmap.width,altura/bitmap.height);
+   const w=bitmap.width*escala,h=bitmap.height*escala;
+   g.drawImage(bitmap,(largura-w)/2,(altura-h)/2,w,h);
+   const blob=await new Promise(resolve=>c.toBlob(resolve,original.type,.94));
+   if(!blob||blob.size>2097152)throw Error('Não foi possível preparar a imagem.');
+   return {blob,medida};
+  }finally{bitmap.close()}
+ }
+ entrada.onchange=()=>{
+  const original=entrada.files[0],atual=++versaoImagem;
+  ficheiro=null;entrada.setCustomValidity('');
+  if(!original){preparacao=null;estado.textContent=padrao;mostrarImagem(imagem);return}
+  estado.textContent='A preparar a imagem…';
+  preparacao=normalizar(original).then(({blob,medida})=>{
+   if(atual!==versaoImagem)return;
+   ficheiro=blob;ativo.checked=true;
+   estado.textContent='Original '+medida+' · Publicação '+largura+' × '+altura+' px';
+   const url=URL.createObjectURL(blob);
+   mostrarImagem(url);urlLocal=url;
+  }).catch(erro=>{
+   if(atual!==versaoImagem)return;
+   entrada.setCustomValidity(erro.message);estado.textContent=erro.message;
+   mostrarImagem(imagem);
+  });
+ };
+ function definir(ad){
+  versaoImagem++;preparacao=ficheiro=null;entrada.value='';entrada.setCustomValidity('');
+  imagem=ad?.imagem||'';ativo.checked=!!imagem&&ad?.ativo!==false;
+  mostrarImagem(imagem);estado.textContent=padrao;
+ }
+ el('taxi-retirar').onclick=()=>definir(null);
+ return {mostrar:definir,async ler(){
+  await preparacao;
+  if(!entrada.validity.valid)throw Error(entrada.validationMessage);
+  if(ficheiro){
+   const aEnviar=ficheiro,versao=versaoImagem;
+   await confirmarSessao();
+   const impres=await crypto.subtle.digest('SHA-256',await aEnviar.arrayBuffer());
+   const hash=Array.from(new Uint8Array(impres),x=>x.toString(16).padStart(2,'0')).join('');
+   const caminho=bucket+'/hiace/'+hash+(aEnviar.type==='image/png'?'.png':'.jpg');
+   const r=await fetch(luandaCloud.url+'/storage/v1/object/'+caminho,{
+    method:'POST',headers:{apikey:luandaCloud.key,Authorization:'Bearer '+token,'Content-Type':aEnviar.type,'Cache-Control':'max-age=31536000','x-upsert':'false'},
+    body:aEnviar,signal:AbortSignal.timeout(20000)
+   });
+   const url=luandaCloud.url+'/storage/v1/object/public/'+caminho;
+   if(!r.ok){
+    const falha=await r.json().catch(()=>({}));
+    if(r.status!==409&&Number(falha.statusCode)!==409)throw Error(falha.message||'Não foi possível carregar a imagem do táxi.');
+   }
+   if(versao!==versaoImagem)throw Error('A imagem mudou durante o envio. Guarda novamente.');
+   imagem=url;ficheiro=null;
+  }
+  return imagem?{ativo:ativo.checked,texto:'',cor:'#19282d',imagem}:null
+ }}
+})();
 const editorMundo=(()=>{
  const box=el('mundo'),inputs=new Map(),select=el('categoria'),local=el('estabelecimento');
  let banners={},cadastro=[],disponivel=false;
@@ -50,10 +132,14 @@ const editorMundo=(()=>{
  return {mostrar(cfg){
   disponivel=Object.hasOwn(cfg,'mundo');el('config-mundo').disabled=!disponivel;
   el('aviso-mundo').hidden=disponivel;banners=structuredClone(cfg.mundo?.banners||{});
+  editorTaxi.mostrar(banners[publicidadeTaxi.chave]);
   for(const [k,,v] of opcoesMundo){const i=inputs.get(k);i[typeof v==='boolean'?'checked':'value']=cfg.mundo?.[k]??v}ver()
- },ler(){
+ },async ler(){
   if(!disponivel)return {};
   const mundo={banners};
+  const campanha=await editorTaxi.ler();
+  if(campanha)banners[publicidadeTaxi.chave]=campanha;
+  else delete banners[publicidadeTaxi.chave];
   for(const [k,,v] of opcoesMundo){const i=inputs.get(k);mundo[k]=typeof v==='boolean'?i.checked:i.valueAsNumber}
   return {mundo}
  }}
@@ -82,11 +168,14 @@ async function executar(fn){
  try{el('estado').textContent=await fn()||''}catch(e){el('estado').textContent=e.message}
  finally{ocupado=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
-async function painel(body={}){
+async function confirmarSessao(){
  if(renovacao&&Date.now()+30000>=validade){
   try{sessao(await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:renovacao}))}
   catch(e){sessao(null);el('painel').hidden=true;el('sair').hidden=true;el('login').hidden=false;throw Error('Sess?o expirada. Entra novamente.')}
  }
+}
+async function painel(body={}){
+ await confirmarSessao();
  return post('/rest/v1/rpc/luanda_painel',body)
 }
 el('login').onsubmit=e=>{
@@ -100,6 +189,6 @@ el('login').onsubmit=e=>{
 el('atualizar').onclick=()=>executar(async()=>{mostrar(await painel())});
 el('definicoes').onsubmit=e=>{e.preventDefault();executar(async()=>{
  const valores={};for(const c of campos){const i=e.target.elements[c.key];valores[c.key]=c.type==='checkbox'?i.checked:c.type==='number'?i.valueAsNumber:i.value}
- mostrar(await painel({versao:revisao,mudancas:{...valores,...editorMundo.ler()}}));return 'Alterações guardadas.'
+ mostrar(await painel({versao:revisao,mudancas:{...valores,...await editorMundo.ler()}}));return 'Alterações guardadas.'
 })};
 el('sair').onclick=()=>executar(async()=>{try{await post('/auth/v1/logout?scope=local',{})}finally{sessao(null);el('painel').hidden=true;el('sair').hidden=true;el('login').hidden=false}});
