@@ -22,7 +22,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   const caminho=caminhoCarro(pessoa,tras,carro,relativo,pode);
   if(!caminho||(!retirar&&!caminhoCarro(tras,porta,carro,relativo,pode))){dizer('Deixa espaço atrás e junto à porta do condutor.');return}
   cena={etapa:'aproximar',caminho,porta,retirar,artigo,t:0,oculto:false};
-  pesoBagagem=retirar?1:0;keys.clear();acoes.limpar();hud()
+  pesoBagagem=retirar?1:0;soltar();acoes.limpar();hud()
  }
  function proxima(nome){cena.etapa=nome;cena.t=0}
  function seguir(dt){
@@ -40,7 +40,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   return !cena.caminho.length
  }
  function entrarCabine(){
-  conduz=true;pessoa.y=0;plataforma=null;heading=carro.angle;keys.clear();
+  conduz=true;pessoa.y=0;plataforma=null;heading=carro.angle;soltar();
   radio.mostrar(ui.querySelector('.rua-job'));hud()
  }
  function filmar(dt){
@@ -197,7 +197,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function inicio(){
   reiniciarPe();entregue=null;cena=null;artigoNaMao=artigoGuardado=null;pesoBagagem=0;particulas.length=0;
-  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;keys.clear();carro=ponto(14,1.3);
+  acoes.limpar();radio.ocultar();ativo=true;fase=0;conduz=false;vel=seg=passo=dano=0;pausa=false;seguro=0;ate=0;tempoRadar=0;soltar();carro=ponto(14,1.3);
   const casa=definirCasa();
   pessoa=casa?{...casa.porta,y:.185}:ponto(2,3.8);
   intro=casa?{destino:casa.saida,tempo:0}:null;
@@ -255,10 +255,18 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     const x=carro.x+lado*right.x,z=carro.z+lado*right.z;if(caminhavel(x,z,0)){pessoa={x,z,angle:carro.angle};livreSaida=true;break}}
    if(!livreSaida){dizer('Estaciona com espaço junto à porta.');return}
    andamento.parar(carro.angle);conduz=false;vel=0
-  }if(conduz)radio.mostrar(ui.querySelector(".rua-job"));else radio.ocultar();keys.clear();hud()
+  }if(conduz)radio.mostrar(ui.querySelector(".rua-job"));else radio.ocultar();soltar();hud()
+ }
+ const joystick=criarJoystick(ui.querySelector('[data-joystick]'),()=>conduz);
+ const pedais=ligarPedais(ui.querySelectorAll('[data-pedal]'));
+ const toquePe=ui.querySelector('[data-acoes-pe]'),toqueCarro=ui.querySelector('[data-pedais]');
+ const agachar=toquePe.querySelector('[data-gesto="KeyC"]'),saltar=toquePe.querySelector('[data-gesto="Space"]');
+ function soltar(){
+  keys.clear();joystick.parar();pedais.clear()
  }
  function hud(){
   ui.querySelector("[data-gestos]").hidden=conduz;
+  toquePe.hidden=conduz;toqueCarro.hidden=!conduz;
   const p=conduz?carro:pessoa,d=Math.round(distancia(p,alvos()));
   texto.textContent=fase===2?'Entrega concluída':fase===0?'Recolhe a encomenda junto à berma':'Entrega a encomenda no ponto amarelo';
   leitura.textContent=performance.now()<ate?mensagem:fase===2?'Tempo '+seg.toFixed(1)+' s · Recorde '+Number(localStorage.getItem('lc.rua.melhor')).toFixed(1)+' s':(conduz?Math.round(Math.abs(vel)*3.6)+' km/h · ':'A pé · ')+d+' m até ao destino';
@@ -271,12 +279,19 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    leitura.textContent=profundidade>.36?'Oxigénio · '+Math.ceil(configuracaoCidade.mundo.folego-ar)+' s':'A nadar à superfície';
    ui.querySelector('[data-comandos]').textContent='WASD nadar · C mergulhar · Espaço subir';acao.disabled=carroBtn.disabled=true
   }
+  if(modoToque.matches){
+   acao.textContent=acao.textContent.replace('E · ','');
+   carroBtn.textContent=carroBtn.textContent.replace('F · ','');
+   agachar.textContent=nadando?'Mergulhar':acoes.agachado?'Levantar':'Agachar';
+   agachar.setAttribute('aria-pressed',String(nadando?profundidade>.36:acoes.agachado));
+   saltar.textContent=nadando?'Subir':'Saltar';
+  }
   ui.querySelector('[data-pausar]').textContent=pausa?'Continuar':'Pausa'
  }
  function radar(){gps.radar(conduz?carro:pessoa,camera,fase===2?null:alvos(),conduz?null:carro)}
  function input(e,on){if(!ativo)return false;
-  if(gps.aberto){keys.clear();return true}
-  if(e.code==='KeyM'){e.preventDefault();if(on&&!e.repeat){keys.clear();gps.toggle()}return true}
+  if(gps.aberto){soltar();return true}
+  if(e.code==='KeyM'){e.preventDefault();if(on&&!e.repeat){soltar();gps.toggle()}return true}
   if(!conduz&&!pausa&&['KeyG','KeyC','Space'].includes(e.code)){
    e.preventDefault();if(on&&!e.repeat)gesto(e.code);return true
   }
@@ -284,13 +299,17 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    e.preventDefault();if(on){if(!e.repeat){if(e.code==='KeyF')entrar();if(e.code==='KeyE')usar();if(e.code==='Escape')pausar()}keys.add(e.code)}else keys.delete(e.code)
   }return true
  }
- function pausar(){pausa=!pausa;keys.clear();hud()}
+ function pausar(){pausa=!pausa;soltar();hud()}
  function olhar(dx){if(!conduz&&!pausa&&!cena)camera-=dx*.006}
  let roda=0,giroPneus=0,amplitudePasso=0;
  function step(dt){
-  const k=(a,b)=>keys.has(a)||keys.has(b),forward=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown')),side=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
+  const k=(a,b)=>keys.has(a)||keys.has(b)||pedais.has(a);
+  const frenteTecla=Number(k('KeyW','ArrowUp'))-Number(k('KeyS','ArrowDown'));
+  const ladoTecla=Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft'));
+  const forward=frenteTecla||-joystick.y,side=ladoTecla||joystick.x;
+  const intensidade=frenteTecla||ladoTecla?1:Math.hypot(joystick.x,joystick.y);
   acelerando=conduz&&forward>0&&dt>0;
-  if(gps.aberto){keys.clear()}else if(!pausa){
+  if(gps.aberto){soltar()}else if(!pausa){
    const transporte=plataforma?.d!==undefined?posicao(plataforma):null;
    if(transporte){
     const novo=posicao(plataforma);
@@ -352,8 +371,8 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     separarPe();
     acoes.avancar(dt,!!(side||forward));
     const c=Math.cos(camera),s=Math.sin(camera);
-    andamento.avancar(pessoa,side*c-forward*s,-side*s-forward*c,k('ShiftLeft','ShiftRight'),dt,
-     (x,z)=>caminhavel(x,z,pessoa.y||0),acoes.agachado);
+    andamento.avancar(pessoa,side*c-forward*s,-side*s-forward*c,k('ShiftLeft','ShiftRight')||intensidade>.86&&!(frenteTecla||ladoTecla),dt,
+     (x,z)=>caminhavel(x,z,pessoa.y||0),acoes.agachado,intensidade);
     moverVertical(dt);pessoa.angle=andamento.rumo;passo=andamento.fase;amplitudePasso=Math.min(1,andamento.velocidade);
 
    }
@@ -472,20 +491,21 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   opacidade(1);
  }
  acao.onclick=usar;carroBtn.onclick=entrar;ui.querySelector('[data-pausar]').onclick=pausar;
- function suspender(){if(!ativo)return false;radio.ocultar();ativo=false;ui.hidden=true;keys.clear();return true}
- function retomar(){if(!pessoa)return;ativo=true;ui.hidden=false;keys.clear();if(conduz)radio.mostrar(ui.querySelector('.rua-job'))}
- ui.querySelector('[data-mapa]').onclick=()=>{if(suspender())aoSair()};
+ function suspender(){if(!ativo)return false;radio.ocultar();ativo=false;ui.hidden=true;soltar();return true}
+ function retomar(){if(!pessoa)return;ativo=true;ui.hidden=false;soltar();if(conduz)radio.mostrar(ui.querySelector('.rua-job'))}
+ const mapa=ui.querySelector('[data-mapa]');
+ if(modoToque.matches){mapa.setAttribute('aria-label','Explorar cidade');mapa.textContent='Cidade'}
+ mapa.onclick=()=>{if(suspender())aoSair()};
  for(const b of ui.querySelectorAll('[data-gesto]'))b.onclick=()=>{if(!pausa&&!conduz)gesto(b.dataset.gesto)};
- for(const b of ui.querySelectorAll('[data-mover]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.mover)};b.onlostpointercapture=()=>keys.delete(b.dataset.mover)}
- window.addEventListener('blur',()=>keys.clear());
- return {inicio,step,draw,input,olhar,vida,desenharVida,definirCasa,suspender,retomar,soltar(){keys.clear()},
+ window.addEventListener('blur',soltar);
+ return {inicio,step,draw,input,olhar,vida,desenharVida,definirCasa,suspender,retomar,soltar,
   get casa(){return moradia?.base},
   viaturas(c){return frota.map(posicao).filter(p=>distancia(p,c)<55)},
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
   pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},
   get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando}},
   get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return ativo&&conduz},
-  transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;keys.clear()},
+  transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;soltar()},
   get ativo(){return ativo}
  };
 }

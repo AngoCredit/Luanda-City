@@ -1,5 +1,5 @@
 function criarTelemovel(abrirMapa,contactos,config){
- const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent='Telemóvel · T';
+ const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent=modoToque.matches?'Telemóvel':'Telemóvel · T';
  const dlg=document.createElement('dialog');dlg.id='telefone';dlg.setAttribute('aria-labelledby','telefone-titulo');
  dlg.innerHTML=`<header class="telefone-topo"><div><small data-hora></small><h2 id="telefone-titulo">Luanda Link</h2></div><button data-fechar aria-label="Fechar telemóvel">×</button></header>
  <div class="telefone-corpo"><section data-inicio><nav aria-label="Aplicações">
@@ -10,7 +10,7 @@ function criarTelemovel(abrirMapa,contactos,config){
   <button data-definicoes><i class="app-def" aria-hidden="true">⚙</i>Definições</button>
   <a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer"><i class="app-suporte" aria-hidden="true">↗</i>Suporte</a>
  </nav></section>
- <section data-controlos hidden><h3>Jogo e cidade</h3></section>
+ <section data-controlos hidden><h3>Jogo e cidade</h3><div data-tempo></div><div data-radio></div></section>
  <section data-config hidden><h3>Definições</h3>
   <label class="telefone-check"><input type="checkbox" name="som"> Som do jogo</label>
   <label>Volume geral <output for="telefone-volume"></output><input id="telefone-volume" name="volume" type="range" min="0" max="100"></label>

@@ -5,6 +5,9 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  const fim=comprimentos.at(-1), recolha=245, limite=130;
  let ativo=false, fase='', distancia=0, faixa=1.6, velocidade=0, tempo=0, danos=0, protecao=0, angulo=0, pausado=false,aviso='',avisoAte=0;
  let solto=null;const titulo=hud.querySelector('h2'),alternativa=hud.querySelector('[data-livre]');
+ const joystick=criarJoystick(hud.querySelector('[data-joystick]'),()=>true);
+ const pedais=ligarPedais(hud.querySelectorAll('[data-pedal]'));
+ function soltar(){teclas.clear();joystick.parar();pedais.clear()}
  const geometria=gl.createBuffer();
  function trecho(d,l=0){
   d=Math.max(0,Math.min(fim,d));let i=1;while(i<pontos.length-1&&comprimentos[i]<d)i++;
@@ -13,13 +16,13 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   return {x:a[0]+(b[0]-a[0])*t-dz*l,z:a[1]+(b[1]-a[1])*t+dx*l,angle:Math.atan2(dx,dz)};
  }
  function inicio(){
-  solto=null;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;teclas.clear();angulo=trecho(0).angle;
+  solto=null;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;soltar();angulo=trecho(0).angle;
   hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
  }
- function alternar(){if(!ativo||terminou())return;pausado=!pausado;teclas.clear();hud.querySelector('[data-pausa]').textContent=pausado?'Continuar':'Pausa';atualizar()}
+ function alternar(){if(!ativo||terminou())return;pausado=!pausado;soltar();hud.querySelector('[data-pausa]').textContent=pausado?'Continuar':'Pausa';atualizar()}
  function terminou(){return fase==='ganhou'||fase==='perdeu'}
  function terminar(ganhou){
-  fase=ganhou?'ganhou':'perdeu';velocidade=0;teclas.clear();
+  fase=ganhou?'ganhou':'perdeu';velocidade=0;soltar();
   if(ganhou){const antigo=Number(localStorage.getItem('luanda.entrega.recorde'));if(!antigo||tempo<antigo)localStorage.setItem('luanda.entrega.recorde',tempo.toFixed(2))}
   hud.querySelector('[data-pausa]').hidden=true;hud.querySelector('[data-reiniciar]').hidden=false;atualizar()
  }
@@ -32,32 +35,34 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  }
  function atualizar(){
   if(solto){
-   objetivo.textContent=pausado?'Condução em pausa':'Explora Luanda · A/D viram o volante.';
+   objetivo.textContent=pausado?'Condução em pausa':modoToque.matches?'Explora Luanda':'Explora Luanda · A/D viram o volante.';
    dados.textContent=Math.round(Math.abs(velocidade)*3.6)+' km/h';barra.hidden=true;interagir.hidden=true;return
   }
   barra.hidden=false;
   const falta=Math.round(Math.abs(alvo()-distancia)),perto=falta<=10;
-  objetivo.textContent=pausado?'Missão em pausa':fase==='ganhou'?'Entrega concluída · melhor tempo: '+Number(localStorage.getItem('luanda.entrega.recorde')).toFixed(1)+' s':fase==='perdeu'?(danos>=3?'O carro precisa de reparação.':'O prazo de entrega terminou.'):avisoAte>tempo?aviso:perto?'Trava e usa E para '+(fase==='recolher'?'recolher.':'entregar.'):(fase==='recolher'?'Recolhe a encomenda':'Entrega a encomenda')+' · '+falta+' m';
+  const instrucao=modoToque.matches?'Trava para ':'Trava e usa E para ';
+  objetivo.textContent=pausado?'Missão em pausa':fase==='ganhou'?'Entrega concluída · melhor tempo: '+Number(localStorage.getItem('luanda.entrega.recorde')).toFixed(1)+' s':fase==='perdeu'?(danos>=3?'O carro precisa de reparação.':'O prazo de entrega terminou.'):avisoAte>tempo?aviso:perto?instrucao+(fase==='recolher'?'recolher.':'entregar.'):(fase==='recolher'?'Recolhe a encomenda':'Entrega a encomenda')+' · '+falta+' m';
   dados.textContent=Math.round(Math.abs(velocidade)*3.6)+' km/h · '+Math.ceil(Math.max(0,limite-tempo))+' s · Danos '+danos+'/3';
-  barra.value=distancia/fim;interagir.hidden=terminou()||!perto||pausado;interagir.textContent=fase==='recolher'?'Recolher (E)':'Entregar (E)'
+  barra.value=distancia/fim;interagir.hidden=terminou()||!perto||pausado;
+  interagir.textContent=(fase==='recolher'?'Recolher':'Entregar')+(modoToque.matches?'':' (E)')
  }
  function passo(dt){
   if(!pausado&&!terminou()){
    tempo+=dt;protecao=Math.max(0,protecao-dt);
-   const premida=(a,b)=>teclas.has(a)||teclas.has(b);
+   const premida=(a,b)=>teclas.has(a)||teclas.has(b)||pedais.has(a);
    const acel=premida('KeyW','ArrowUp'),trav=premida('KeyS','ArrowDown'),mao=teclas.has('Space');
+   const direcao=(Number(premida('KeyD','ArrowRight'))-Number(premida('KeyA','ArrowLeft')))||joystick.x;
    velocidade+=((acel?7:0)-(trav?(velocidade>0?14:3.2):0))*dt;
    const atrito=mao ? 24 : (acel || trav ? .45 : 2.4);
    velocidade=Math.sign(velocidade)*Math.max(0,Math.abs(velocidade)-atrito*dt);
    velocidade=Math.max(-4,Math.min(23,velocidade));
    if(solto){
-    const steer=Number(premida('KeyA','ArrowLeft'))-Number(premida('KeyD','ArrowRight'));
-    solto.angle+=steer*Math.sign(velocidade)*Math.min(1.45,Math.abs(velocidade)*.18)*dt;
+    solto.angle-=direcao*Math.sign(velocidade)*Math.min(1.45,Math.abs(velocidade)*.18)*dt;
     const dx=Math.sin(solto.angle),dz=Math.cos(solto.angle),nx=solto.x+dx*velocidade*dt,nz=solto.z+dz*velocidade*dt;
     const frente=velocidade>=0?1.85:-1.85;
     if([-0.8,0.8].every(side=>livre(nx+dx*frente+dz*side,nz+dz*frente-dx*side))){solto.x=nx;solto.z=nz}else velocidade=0;
    }else{
-   faixa=Math.max(-2.2,Math.min(2.2,faixa+(Number(premida('KeyD','ArrowRight'))-Number(premida('KeyA','ArrowLeft')))*Math.min(4,Math.abs(velocidade)*.52)*dt));
+   faixa=Math.max(-2.2,Math.min(2.2,faixa+direcao*Math.min(4,Math.abs(velocidade)*.52)*dt));
    distancia=Math.max(0,Math.min(fim,distancia+velocidade*dt));
    if((distancia===0&&velocidade<0)||(distancia===fim&&velocidade>0))velocidade=0;
    }
@@ -103,19 +108,15 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  }
  alternativa.onclick=()=>{
   if(solto){inicio();return}
-  solto=trecho(distancia,faixa);fase='livre';velocidade=0;pausado=false;teclas.clear();
+  solto=trecho(distancia,faixa);fase='livre';velocidade=0;pausado=false;soltar();
   titulo.textContent='Condução livre';alternativa.textContent='Iniciar entrega';hud.querySelector('[data-reiniciar]').hidden=true;
   hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';atualizar()
  };
  interagir.onclick=acao;hud.querySelector('[data-pausa]').onclick=alternar;hud.querySelector('[data-reiniciar]').onclick=inicio;
- hud.querySelector('[data-sair]').onclick=()=>{ativo=false;hud.hidden=true;teclas.clear();aoSair()};
- for(const b of hud.querySelectorAll('[data-key]')){
-  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);teclas.add(b.dataset.key)};
-  b.onlostpointercapture=()=>teclas.delete(b.dataset.key)
- }
+ hud.querySelector('[data-sair]').onclick=()=>{ativo=false;hud.hidden=true;soltar();aoSair()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
- return {inicio,passo,desenhar,tecla,soltar(){teclas.clear()},get ativo(){return ativo},get som(){
-  return {velocidade,motorLigado:ativo&&!pausado,acelerar:teclas.has('KeyW')||teclas.has('ArrowUp')};
+ return {inicio,passo,desenhar,tecla,soltar,get ativo(){return ativo},get som(){
+  return {velocidade,motorLigado:ativo&&!pausado,acelerar:teclas.has('KeyW')||teclas.has('ArrowUp')||pedais.has('KeyW')};
  }}
 }

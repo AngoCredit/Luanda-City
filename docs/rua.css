@@ -7,8 +7,8 @@
 #rua button{border:0;border-radius:4px;padding:5px 9px;background:#ffe0a2;color:#25332e;font:600 13px system-ui}
 #rua button:disabled{opacity:.48}
 .rua-nav{bottom:18px;left:18px;padding:6px}.rua-nav canvas{display:block;width:180px;height:120px;border-radius:6px}.rua-nav>div{display:flex;justify-content:space-between}
-.rua-help{bottom:18px;right:18px;padding:8px 12px;color:#e3e7d9;font-size:13px}.rua-touch{display:none}
-@media(pointer:coarse){.rua-touch{display:flex}.rua-touch button{min-height:44px;min-width:36px;touch-action:none}}
+.rua-help{bottom:18px;right:18px;padding:8px 12px;color:#e3e7d9;font-size:13px}
+.toque-jogo { display: none }
 @media(max-width:600px){.rua-nav canvas{width:125px;height:82px}.rua-job{max-width:85vw}.rua-help{max-width:43vw;font-size:11px}}
 
 #territorio{position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));max-width:42vw;text-align:right;pointer-events:none;color:#fff9de;text-shadow:0 2px 3px #111,0 0 6px #151b1c}
@@ -23,3 +23,101 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
 #aviso-global{position:fixed;z-index:3;top:3px;left:50%;transform:translateX(-50%);max-width:45vw;background:#13382f;color:white;padding:5px 12px;border-radius:5px;overflow-wrap:anywhere;pointer-events:none}
 #telefone [data-lista] label,#telefone [data-lista] output,#telefone [data-bolsa]{display:block;margin:10px 0}#telefone [data-lista] label[hidden]{display:none}#telefone select{width:100%;padding:6px}#pedido-ativo{position:fixed;bottom:140px;right:12px;max-width:45vw;z-index:2;background:#16352f;color:white;border:1px solid #78b49e;border-radius:6px;padding:5px 9px}
 #ambiente-luanda{position:fixed;top:3px;left:8px;max-width:48vw;padding:2px 6px;border-radius:4px;background:#102026cc;color:#edf2f2;font:11px system-ui;z-index:2}#ambiente-luanda a{color:inherit}@media(max-width:600px){#ambiente-luanda{top:auto;bottom:2px;font-size:9px}}
+
+@media (pointer: coarse) {
+ body {
+  --toque-esquerda: max(12px,env(safe-area-inset-left));
+  --toque-direita: max(12px,env(safe-area-inset-right));
+  --toque-topo: max(10px,env(safe-area-inset-top));
+  --toque-rodape: max(14px,env(safe-area-inset-bottom));
+  overflow: hidden;
+ }
+ body > canvas { height: 100dvh }
+ .toque-jogo:not([hidden]) { display: block }
+ .toque-jogo [hidden] { display: none !important }
+ body:has(#telefone[open], #gps[open], #vida-panel:not([hidden])) .toque-jogo { visibility: hidden }
+ .joystick, .toque-direita { position: fixed; bottom: var(--toque-rodape); z-index: 3 }
+ .joystick {
+  left: var(--toque-esquerda);
+  display: grid;
+  place-items: center;
+  width: clamp(92px,27vmin,124px);
+  aspect-ratio: 1;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #10191c9c;
+  box-shadow: inset 0 0 0 7px #fff1;
+  touch-action: none;
+  user-select: none;
+ }
+ .joystick span {
+  width: 42%;
+  aspect-ratio: 1;
+  border: 1px solid #ffdfa2;
+  border-radius: 50%;
+  background: #ffda8399;
+  pointer-events: none;
+ }
+ .toque-direita { right: var(--toque-direita); display: grid; justify-items: end; gap: 6px }
+ :is(#rua,#entrega-hud,#cidade-toque) .toque-direita button {
+  min-width: 80px;
+  min-height: 46px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid #fff8;
+  border-radius: 24px;
+  background: #10191cdc;
+  color: #fff7e8;
+  font: 650 13px system-ui;
+  touch-action: none;
+  user-select: none;
+ }
+ :is(#rua,#entrega-hud,#cidade-toque) .toque-direita button:is(:last-child,:active,[aria-pressed=true]){
+  color: #191808;
+  background: #ffd681;
+ }
+ .rua-help, .rua-job h2, .rua-acoes button:disabled { display: none }
+ .rua-nav { top: var(--toque-topo); bottom: auto; left: var(--toque-esquerda); padding: 3px }
+ .rua-nav canvas { width: 104px; height: 69px }
+ #rua .rua-nav > button {
+  position: absolute;
+  inset: 3px 3px auto;
+  width: auto;
+  height: 69px;
+  margin: 0;
+  padding: 3px;
+  display: grid;
+  align-content: end;
+  justify-content: end;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000, 0 1px 5px #000;
+ }
+ #rua .rua-nav > div button { min-height: 44px; margin: 2px 1px 0; padding: 4px; background: transparent; color: #faf8ea; font-size: 12px }
+ .rua-job {
+  top: calc(var(--toque-topo) + 130px);
+  left: var(--toque-esquerda);
+  max-width: min(54vw,250px);
+  padding: 6px 9px;
+  border-top: 1px solid #ecd7aa55;
+ }
+ .rua-job strong { font-size: 12px }
+ .rua-job p { margin: 3px 0 0; font-size: 11px }
+ .rua-acoes {
+  position: fixed;
+  right: var(--toque-direita);
+  bottom: calc(var(--toque-rodape) + 106px);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  max-width: 52vw;
+ }
+ #rua .rua-acoes button { min-height: 44px; margin: 0; border-radius: 24px }
+ #territorio { top: calc(var(--toque-topo) + 54px); right: var(--toque-direita); max-width: 45vw }
+ #territorio strong { font-size: clamp(15px,4vw,20px) }
+ #territorio small { font-size: 10px }
+ #aviso-global { top: calc(var(--toque-topo) + 102px); left: auto; right: var(--toque-direita); transform: none; font-size: 11px }
+ #pedido-ativo { bottom: auto; top: calc(var(--toque-topo) + 160px); right: var(--toque-direita); font-size: 11px; max-width: 40vw }
+ #ambiente-luanda { position: static; display: block; max-width: none; margin: 0 0 8px; padding: 0; background: none; font-size: 12px }
+}

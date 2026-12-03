@@ -3,7 +3,7 @@ function criarAndamento(){
  function parar(rumo=movimento.rumo){
   movimento.velocidade=0;movimento.alvo=0;movimento.rumo=rumo;movimento.corrida=false
  }
- function avancar(p,dx,dz,correr,dt,livre,agachado=false){
+ function avancar(p,dx,dz,correr,dt,livre,agachado=false,intensidade=1){
   if(dt<=0)return;
   let alvo=0;
   if(dx||dz){
@@ -13,7 +13,7 @@ function criarAndamento(){
    const rodado=Math.max(-limite,Math.min(limite,viragem));
    movimento.rumo+=rodado;
    const alinhamento=Math.max(0,Math.cos(viragem-rodado));
-   alvo=(agachado?1.15:correr?6.2:2.15)*alinhamento*alinhamento;
+   alvo=(agachado?1.15:correr?6.2:2.15)*alinhamento*alinhamento*intensidade;
   }
   movimento.alvo=alvo;
   const aceleracao=alvo>movimento.velocidade?20:26;

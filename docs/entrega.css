@@ -2,4 +2,11 @@
 #entrega-hud[hidden]{display:none}#entrega-hud h2{margin:0;color:#ffcf77;font-size:20px}#entrega-hud p{margin:6px 0}
 #entrega-hud progress{width:100%;height:8px;accent-color:#ffc96a}#entrega-hud button,#iniciar-entrega{border:0;border-radius:5px;background:#f8cc79;color:#192725;font-weight:650}#entrega-hud button:focus-visible,#iniciar-entrega:focus-visible{outline:3px solid white}
 #entrega-hud .dados{font:600 16px/1.5 system-ui;font-variant-numeric:tabular-nums}#entrega-hud .toque{display:none}
-@media(pointer:coarse){#entrega-hud .toque{display:flex;position:fixed;bottom:16px;left:8px;right:8px;justify-content:space-between}#entrega-hud .toque button{min-width:52px;min-height:45px;touch-action:none}}
+@media (pointer: coarse) {
+ #entrega-hud { top: var(--toque-topo); left: var(--toque-esquerda); width: min(235px,58vw); padding: 8px; font-size: 11px; z-index: 2 }
+ #entrega-hud h2 { font-size: 14px }
+ #entrega-hud .dados { font-size: 12px }
+ #entrega-hud .entrega-teclado { display: none }
+ #entrega-hud .toque:not([hidden]) { display: block }
+ #entrega-hud > button { min-height: 36px; margin: 2px }
+}

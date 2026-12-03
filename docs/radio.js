@@ -8,8 +8,9 @@
  ];
  const painel=document.createElement('section');painel.id='autoradio';painel.hidden=true;
  painel.setAttribute('aria-label','Rádio do carro');
- painel.innerHTML='<strong></strong><div><button data-ligar>Ligar rádio</button><button data-trocar>Trocar (R)</button></div><small role="status"></small>';
+ painel.innerHTML='<strong></strong><div><button data-ligar>Ligar rádio</button><button data-trocar>Trocar estação</button></div><small role="status"></small>';
  const nome=painel.querySelector('strong'),estado=painel.querySelector('small'),ligar=painel.querySelector('[data-ligar]');
+ if(!modoToque.matches)painel.querySelector('[data-trocar]').textContent='Trocar (R)';
  let indice=0,audio=null,timer,volume=.42;
  nome.textContent=estacoes[0][0];
  function desligar(){
@@ -33,6 +34,10 @@
   e.preventDefault();if(!e.repeat)trocar()
  });
  window.addEventListener('pagehide',desligar);
- return {mostrar(contentor){if(!configuracaoCidade.radio)return;contentor.append(painel);painel.hidden=false},ocultar(){desligar();painel.hidden=true},
+ return {mostrar(contentor){
+  if(!configuracaoCidade.radio)return;
+  const destino=modoToque.matches?document.querySelector('#telefone [data-radio]'):contentor;
+  destino.append(painel);painel.hidden=false
+ },ocultar(){desligar();painel.hidden=true},
   ajustarVolume(valor){volume=valor;if(audio)audio.volume=valor}}
 }

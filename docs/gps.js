@@ -56,7 +56,7 @@ function criarGPS(bytes,locais,ui,regioes={}){
  document.body.append(dlg);
  const canvas=dlg.querySelector('canvas'),select=dlg.querySelector('select'),status=dlg.querySelector('output');
  locais.forEach((v,i)=>select.add(new Option(v.name,i)));
- const mini=ui.querySelector('.rua-nav canvas'),btn=document.createElement('button');btn.textContent='Mapa (M)';mini.after(btn);
+ const mini=ui.querySelector('.rua-nav canvas'),btn=document.createElement('button');btn.textContent=modoToque.matches?'Mapa':'Mapa (M)';mini.after(btn);
  let player={x:0,z:0},mission,car,rot=0,target=null,path=[],last=null,center=[0,0],scale=.12,drag=null;
  function choose(pt){path=[];pt={...pt};pt.x=Math.min(30000,Math.max(-14000,pt.x));pt.z=Math.min(30000,Math.max(-10000,pt.z));target=pt;last=null;updatePath();paint()}
  let arrivedAt=null;
