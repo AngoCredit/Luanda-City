@@ -35,8 +35,8 @@ function criarTelemovel(abrirMapa,contactos,config,abrirRotina){
   </details>
  </section>
  <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>
- <section data-lista hidden><h3>Serviços da cidade</h3><p>Pedidos simulados no jogo. A viatura dirige-se à rua mais próxima.</p>
- <label>Serviço <select data-tipo></select></label><label>Destino da viagem <select data-destino></select></label>
+ <section data-lista hidden><h3>Serviços da cidade</h3><p>Pede assistência ou viaja de candongueiro entre paragens.</p>
+ <label>Serviço <select data-tipo></select></label><label hidden>Paragem de origem <select data-origem></select></label><label>Destino da viagem <select data-destino></select></label>
  <button data-solicitar>Solicitar serviço</button><button data-atender hidden></button><button data-cancelar hidden>Cancelar pedido</button>
  <output aria-live="polite"></output><small data-bolsa></small></section></div>
  <footer><button data-voltar hidden>‹ Aplicações</button><span aria-hidden="true"></span></footer>`;
