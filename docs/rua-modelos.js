@@ -115,6 +115,52 @@ function streetModels(gl,pos,col){
   const ring=(o,r,t)=>o.map((n,i)=>n+r*(u[i]*Math.cos(t)+v[i]*Math.sin(t)));
   for(let i=0;i<8;i++){const t=i*Math.PI/4,n=t+Math.PI/4;quad(p,ring(a,r1,t),ring(a,r1,n),ring(b,r2,n),ring(b,r2,t),c,.78+.20*(1+Math.cos(t))/2);face(p,b,ring(b,r2,t),ring(b,r2,n),c)}
  }
+ const racasCaes=[
+  {tamanho:1.04,focinho:.24,orelha:1,cauda:.37,peito:[.51,.27,.12],dorso:[.105,.075,.047],patas:[.47,.24,.098]},
+  {tamanho:1.02,focinho:.18,orelha:-1,cauda:.34,peito:[.67,.51,.29],dorso:[.69,.515,.27],patas:[.71,.56,.31]},
+  {tamanho:.72,focinho:.17,orelha:-1.22,cauda:.27,peito:[.80,.73,.60],dorso:[.13,.089,.059],patas:[.78,.74,.66]},
+  {tamanho:1.10,focinho:.14,orelha:-.68,cauda:.21,peito:[.112,.083,.061],dorso:[.064,.062,.060],patas:[.47,.245,.097]},
+  {tamanho:.86,focinho:.21,orelha:.56,cauda:.39,peito:[.76,.70,.60],dorso:[.43,.25,.124],patas:[.59,.41,.26]}
+ ];
+ function cao(p,raca,fase,ritmo,tempo){
+  const forma=racasCaes[raca],escala=forma.tamanho,chao=.012,molejo=Math.abs(Math.sin(fase))*ritmo*.022;
+  const converter=pt=>pt.map(n=>n*escala);
+  const elo=(a,b,ra,rb,cor)=>limb(p,converter(a),converter(b),ra*escala,rb*escala,cor);
+  const cortado=(a,b,c,cor)=>face(p,converter(a),converter(b),converter(c),cor);
+  const corpo=[0,.47+molejo,0],peito=[0,.495+molejo,.26],anca=[0,.46+molejo,-.32];
+  shadow(p,.28*escala,.59*escala);
+  elo(anca,corpo,.127,.17,forma.dorso);elo(corpo,peito,.169,.162,forma.dorso);
+  elo([0,.409,0],[0,.44,.28],.133,.135,forma.peito);
+  const balanco=Math.sin(tempo*4.3)*.10;
+  const abaixa=(1-ritmo)*Math.max(0,Math.sin(tempo*.85))* .17;
+  const cabeca=[balanco*.45,.68+molejo-abaixa,.435+abaixa*.30];
+  elo(peito,cabeca,.118,.100,forma.peito);
+  elo([cabeca[0],cabeca[1],cabeca[2]-.059],[cabeca[0],cabeca[1],cabeca[2]+.057],.119,.090,forma.peito);
+  const nariz=[cabeca[0],cabeca[1]-.041,cabeca[2]+forma.focinho];
+  elo([cabeca[0],cabeca[1]-.041,cabeca[2]+.045],nariz,.079,.047,raca===3?[.29,.15,.07]:forma.peito);
+  elo(nariz,[nariz[0],nariz[1]+.006,nariz[2]+.019],.042,.039,[.047,.042,.035]);
+  for(const lado of [-1,1]){
+   const o=[cabeca[0]+lado*.081,cabeca[1]+.063,cabeca[2]-.031];
+   const alto=forma.orelha>0;
+   const ponta=[o[0]+lado*(alto?.029:.053),o[1]+forma.orelha*.116,o[2]+(alto?.018:.059)];
+   cortado([o[0]-lado*.045,o[1]-.012,o[2]+.045],[o[0]+lado*.047,o[1]-.018,o[2]-.031],ponta,forma.dorso);
+   cortado(o,[o[0]+lado*.07,o[1]-.030,o[2]+.036],ponta,forma.dorso);
+   const olho=[cabeca[0]+lado*.084,cabeca[1]+.017,cabeca[2]+.059];
+   elo(olho,[olho[0]+lado*.012,olho[1],olho[2]+.011],.020,.014,[.059,.038,.025]);
+   for(const frente of [-1,1]){
+    const f=fase+(lado===frente?0:Math.PI),base=frente*.25;
+    const passada=Math.sin(f)*ritmo*.113,elevacao=Math.max(0,Math.cos(f))*ritmo*.059;
+    const anca=[lado*.099,.425+molejo,base],joelho=[lado*.115,.22+elevacao*.4,base+passada*.43+(frente===1?-.036:.078)];
+    const pe=[lado*.117,chao+.024+elevacao,base+passada];
+    elo(anca,joelho,frente===1?.066:.091,.039,forma.peito);
+    elo(joelho,pe,.036,.027,forma.patas);elo([pe[0],pe[1],pe[2]-.026],[pe[0],pe[1],pe[2]+.047],.027,.023,forma.patas);
+   }
+  }
+  const cauda=[balanco,.46+(raca===2?.106:.023),-.37-forma.cauda*.54];
+  elo([0,.495,-.35],cauda,.047,.034,forma.dorso);
+  elo(cauda,[balanco*2,.48+(raca===2?.24:.072),-.37-forma.cauda],.034,.012,raca===2?forma.peito:forma.dorso);
+ }
+
  function person(p,step,shirt=[.12,.30,.25],carrying=false){
   const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
@@ -179,5 +225,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

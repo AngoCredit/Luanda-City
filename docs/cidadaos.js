@@ -1,18 +1,18 @@
 async function carregarCidadaos(gl,programa,pos,col){
  const textura=new Image();
  textura.src='modelos/cidadaos-luanda.jpg';
- const [resposta]=await Promise.all([fetch('modelos/cidadaos-luanda.bin'),textura.decode()]);
+ const [resposta]=await Promise.all([fetch('modelos/cidadaos-luanda-v2.bin'),textura.decode()]);
  if(!resposta.ok)throw Error('Pacote de cidadãos indisponível');
  const bytes=await resposta.arrayBuffer();
- if(bytes.byteLength<8)throw Error('Pacote de cidadãos inválido');
- const vista=new DataView(bytes),quantidade=vista.getUint32(0,true),quadros=vista.getUint32(4,true);
- if(!quantidade||quadros<3)throw Error('Pacote de cidadãos vazio');
+ if(bytes.byteLength<12)throw Error('Pacote de cidadãos inválido');
+ const vista=new DataView(bytes),quantidade=vista.getUint32(0,true),parado=vista.getUint32(4,true),andar=vista.getUint32(8,true);
+ if(!quantidade||parado<2||andar<2)throw Error('Pacote de cidadãos vazio');
  const figuras=[];
- let inicio=8,totalIndices=0;
+ let inicio=12,totalIndices=0;
  for(let i=0;i<quantidade;i++){
   if(inicio+8>bytes.byteLength)throw Error('Falta uma figura no pacote de cidadãos');
   const vertices=vista.getUint32(inicio,true),indices=vista.getUint32(inicio+4,true);
-  const uv=inicio+8,piso=uv+vertices*8,passo=vertices*6,faces=piso+quadros*passo;
+  const uv=inicio+8,piso=uv+vertices*8,passo=vertices*6,faces=piso+(parado+andar)*passo;
   if(!vertices||!indices||faces+indices*2>bytes.byteLength)throw Error('Figura de cidadão inválida');
   figuras.push({uv,piso,passo,indices,faces,indiceInicio:totalIndices*2});
   totalIndices+=indices;
@@ -41,8 +41,10 @@ async function carregarCidadaos(gl,programa,pos,col){
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
  return function desenhar(p,passada,variante,movendo){
   const f=figuras[Math.abs(variante)%figuras.length];
-  const ciclo=movendo?((passada/(2*Math.PI)%1+1)%1)*(quadros-1):0;
-  const a=movendo?Math.floor(ciclo)+1:0,b=movendo?a%(quadros-1)+1:0;
+  const comprimento=movendo?andar:parado,inicio=movendo?parado:0;
+  const fase=movendo?passada/(2*Math.PI):performance.now()*.00033+variante*.38197;
+  const ciclo=(fase-Math.floor(fase))*comprimento;
+  const quadro=Math.floor(ciclo),a=inicio+quadro,b=inicio+(quadro+1)%comprimento;
   gl.uniform1i(roupa,4);
   gl.uniform1f(ativo,2);
   gl.uniform1f(mistura,ciclo%1);

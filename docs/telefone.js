@@ -1,15 +1,17 @@
-function criarTelemovel(abrirMapa,contactos,config){
+function criarTelemovel(abrirMapa,contactos,config,abrirRotina){
  const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent=modoToque.matches?'Telemóvel':'Telemóvel · T';
  const dlg=document.createElement('dialog');dlg.id='telefone';dlg.setAttribute('aria-labelledby','telefone-titulo');
  dlg.innerHTML=`<header class="telefone-topo"><div><small data-hora></small><h2 id="telefone-titulo">Luanda Link</h2></div><button data-fechar aria-label="Fechar telemóvel">×</button></header>
  <div class="telefone-corpo"><section data-inicio><nav aria-label="Aplicações">
   <button data-mapa><i class="app-mapa" aria-hidden="true">⌖</i>Mapa</button>
+  <button data-app-rotina><i class="app-rotina" aria-hidden="true">⌂</i>Rotina</button>
   <button data-jogo><i class="app-jogo" aria-hidden="true">▰</i>Jogo</button>
   <button data-amigos><i class="app-amigos" aria-hidden="true">✦</i>Amigos</button>
   <button data-servicos><i class="app-servicos" aria-hidden="true">◈</i>Serviços</button>
   <button data-definicoes><i class="app-def" aria-hidden="true">⚙</i>Definições</button>
   <a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer"><i class="app-suporte" aria-hidden="true">↗</i>Suporte</a>
  </nav></section>
+ <section data-rotina hidden></section>
  <section data-controlos hidden><h3>Jogo e cidade</h3><div data-tempo></div><div data-radio></div>
   <small>NPC adaptados de <a href="https://sketchfab.com/3d-models/citizen-npc-pack-1-character-lowpoly-mobile-711ee48bcf80426bbf98ad01e1b9da1c" target="_blank" rel="noopener">Citizen NPC Pack 1, de 00amza</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
  </section>
@@ -41,14 +43,14 @@ function criarTelemovel(abrirMapa,contactos,config){
  document.body.append(botao,dlg);
  const amigos=dlg.querySelector('[data-contactos]'),servicos=dlg.querySelector('[data-lista]'),lista=amigos.querySelector('ul'),estado=amigos.querySelector('p');
  const inicio=dlg.querySelector('[data-inicio]'),controlos=dlg.querySelector('[data-controlos]'),
-  ajustes=dlg.querySelector('[data-config]'),voltar=dlg.querySelector('[data-voltar]');
+  ajustes=dlg.querySelector('[data-config]'),rotina=dlg.querySelector('[data-rotina]'),voltar=dlg.querySelector('[data-voltar]');
  const painelJogo=document.querySelector('#painel-jogo');
  controlos.append(painelJogo);
  painelJogo.hidden=false;
  let pedido=0;
  function abrirApp(app){
   pedido++;
-  for(const secao of [inicio,controlos,ajustes,amigos,servicos])secao.hidden=secao!==app;
+  for(const secao of [inicio,controlos,ajustes,amigos,servicos,rotina])secao.hidden=secao!==app;
   voltar.hidden=app===inicio;
   dlg.querySelector('.telefone-corpo').scrollTop=0;
  }
@@ -60,6 +62,7 @@ function criarTelemovel(abrirMapa,contactos,config){
  }
  botao.onclick=abrir;dlg.querySelector('[data-fechar]').onclick=()=>dlg.close();
  voltar.onclick=()=>abrirApp(inicio);
+ dlg.querySelector('[data-app-rotina]').onclick=()=>{abrirApp(rotina);abrirRotina(rotina)};
  dlg.querySelector('[data-jogo]').onclick=()=>abrirApp(controlos);
  dlg.querySelector('[data-mapa]').onclick=()=>{dlg.close();abrirMapa()};
  dlg.querySelector('[data-servicos]').onclick=()=>abrirApp(servicos);

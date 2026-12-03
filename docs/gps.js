@@ -118,7 +118,7 @@ function criarGPS(bytes,locais,ui,regioes={}){
  canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const r=canvas.getBoundingClientRect();select.value='';choose({x:center[0]+(e.clientX-r.left-r.width/2)/scale,z:center[1]+(e.clientY-r.top-r.height/2)/scale,name:'Ponto marcado'})}drag=null};canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{ui.querySelector('.rua-nav>button').blur()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,pontoRodoviario,rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
+ return {toggle,pontoRodoviario,marcar:choose,rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
  marcarServico(v,e=null){viatura=v;encontro=e;paint()},percurso(a,b){return route(nearest(a.x,a.z),nearest(b.x,b.z))},abrirEm(x,z,heading,naRua){
   player={x,z};rot=heading;
   if(!naRua){mission=null;car=null;last=null}
