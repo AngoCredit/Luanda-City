@@ -125,7 +125,9 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const falecido=morte&&acoes?.morte>=0;
   const pacote=falecido?morte:golpe||(danca?capoeira:principal),especial=pacote!==principal;
   const quadros=especial?pacote.quadros:amostras;
-  const progresso=especial?Math.min(1,(falecido?acoes.morte:golpe?acoes.soco:acoes.capoeira)/pacote.duracao)*(quadros-1):((periodo%1+1)%1)*quadros;
+  const progresso=especial
+   ?(falecido&&acoes.morte>=duracaoMorte?1:Math.min(1,(falecido?acoes.morte:golpe?acoes.soco:acoes.capoeira)/pacote.duracao))*(quadros-1)
+   :((periodo%1+1)%1)*quadros;
   const i=Math.floor(progresso),j=especial?Math.min(i+1,quadros-1):(i+1)%quadros;
   const base=pacote.frameOffset+(especial?0:clip*amostras*frameSize);
   const amostra={clip:falecido?'Morte':golpe?'Golpe':danca?'Capoeira':clip,pacote,a:base+i*frameSize,b:base+j*frameSize,t:progresso-i},agora=performance.now();
