@@ -6,7 +6,7 @@
 #modo-transporte h2 { margin: 0 0 6px; color: #f7d99b }
 #modo-transporte p { margin: 0 0 12px }
 #modo-transporte div { display: flex; flex-wrap: wrap; gap: 7px }
-#modo-transporte button, #sair-corrida {
+#modo-transporte button, #sair-corrida, #embarcar-corrida {
  min-height: 44px; margin: 0; padding: 7px 12px; border: 1px solid #8da49e; border-radius: 8px;
  background: #254347; color: #f2fbf6; font: 700 13px system-ui,sans-serif;
 }
@@ -15,6 +15,10 @@
 #modo-transporte output { display: block; color: #ffceac }
 #modo-transporte output:not(:empty) { margin-top: 9px }
 #sair-corrida { position: fixed; left: 50%; bottom: max(24px,env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4 }
+#embarcar-corrida, #embarque-aviso { position:fixed; z-index:4; left:50%; bottom:27px; transform:translateX(-50%); width:max-content; max-width:80vw }
+#embarcar-corrida { color:#222018; background:#ffe0a2; border-color:#e8ca85 }
+#embarque-aviso { bottom:80px; padding:6px 12px; border-radius:8px; background:#172a38f5; color:#f9dfb1 }
+@media (pointer:coarse){ #embarcar-corrida { bottom:calc(var(--toque-rodape) + 99px) } }
 body[data-corrida-passageiro] #rua { visibility: hidden }
 #telefone [data-corridas] article { border-top: 1px solid #6b97896b; padding: 9px 0 }
 #telefone [data-corridas] :is(h4,p) { margin: 2px 0 6px }

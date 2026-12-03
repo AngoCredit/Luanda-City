@@ -171,6 +171,33 @@ function streetModels(gl,pos,col){
   elo(cauda,[balanco*2,.48+(raca===2?.24:.072),-.37-forma.cauda],.034,.012,raca===2?forma.peito:forma.dorso);
  }
 
+ function chapeu(p,[x,y,z],tipo){
+  const panama=tipo==='panama',pano=panama?[.74,.61,.38]:[.08,.22,.33];
+  const base=y-.087;
+  limb(p,[x,base,z],[x,base+.022,z],panama?.20:.141,panama?.198:.139,pano);
+  limb(p,[x,base+.018,z],[x,base+.108,z],.128,.104,pano);
+  if(panama)limb(p,[x,base+.024,z],[x,base+.047,z],.132,.125,[.20,.12,.08]);
+  else block(p,x,base+.008,z+.142,.205,.026,.148,pano);
+ }
+ function botas(p,pes,tipo){
+  const couro=tipo==='areia'?[.59,.41,.25]:[.065,.066,.070],sola=[.046,.044,.039];
+  for(const [x,y,z] of pes){
+   limb(p,[x,y-.025,z-.04],[x,y+.135,z-.050],.085,.071,couro);
+   block(p,x,y-.048,z+.015,.153,.045,.244,sola);
+   block(p,x,y-.010,z+.018,.150,.070,.242,couro);
+   block(p,x,y+.095,z+.015,.107,.041,.013,[.23,.20,.16]);
+  }
+ }
+ function faca(p,a,b){
+  const d=b.map((v,i)=>v-a[i]),l=Math.hypot(...d)||1;
+  const ponto=t=>a.map((v,i)=>v+t*d[i]/l);
+  limb(p,ponto(-.05),ponto(.045),.020,.019,[.11,.095,.085]);
+  const v=ponto(.045),s=ponto(.178),t=ponto(.222),k=[.64,.72,.75];
+  const g=[0,.023,.007];
+  const borda=(q,m)=>q.map((n,i)=>n+m*g[i]);
+  quad(p,borda(v,1),borda(v,-1),borda(s,-.55),borda(s,.72),k);
+  face(p,borda(s,.72),borda(s,-.55),t,[.83,.87,.88]);
+ }
  function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1){
   const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
@@ -236,5 +263,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {chapeu,botas,faca,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

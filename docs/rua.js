@@ -134,7 +134,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function superficie(x,z){
   let y=alturaMobilia(x,z),veiculo=null;
-  for(const v of [carro,...estacionadas,...frota,servicoAtual(),...viaturasRegionais(),...frotaExterna.bloqueios?.({x,z})??[]].filter(Boolean)){
+  for(const v of [carro,...estacionadas.filter(visivelRede),...frotaVisivel(),servicoAtual(),...viaturasRegionais(),...frotaExterna.bloqueios?.({x,z})??[]].filter(Boolean)){
    const p=v.d===undefined?v:posicao(v),[lado,frente]=local(p,x,z);
    const [largura,comprimento,altura]=dimensoesCarro(p),bus=altura>2;
    if(Math.abs(lado)>largura||Math.abs(frente)>comprimento)continue;
@@ -155,7 +155,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   return true
  }
  function separarPe(){
-  for(const p of [...estacionadas,...frota.map(posicao),servicoAtual(),...viaturasRegionais()].filter(Boolean)){
+  for(const p of [...estacionadas.filter(visivelRede),...frotaVisivel().map(posicao),servicoAtual(),...viaturasRegionais()].filter(Boolean)){
    const [u,v]=local(p,pessoa.x,pessoa.z),[w,l]=dimensoesCarro(p);
    if(Math.abs(u)>=w+.22||Math.abs(v)>=l+.22||(pessoa.y||0)>=superficie(pessoa.x,pessoa.z).y-.19)continue;
    const lados=[[Math.sign(u||1)*(w+.25),v],[u,Math.sign(v||1)*(l+.25)]];
@@ -259,8 +259,8 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function aoPe(pe){
   const opcoes=[
-   ...estacionadas.map(p=>({p,local:true})),
-   ...frota.map(v=>({p:posicao(v),trafego:v})),
+   ...estacionadas.filter(visivelRede).map(p=>({p,local:true})),
+   ...frotaVisivel().map(v=>({p:posicao(v),trafego:v})),
    ...viaturasRegionais().map(p=>({p,regional:true}))
   ];
   if(carro)opcoes.unshift({p:carro});
@@ -423,12 +423,12 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     vel+=forward*(forward<0&&vel>0?14:7)*dt;
     vel=Math.sign(vel)*Math.max(0,Math.abs(vel)-(keys.has('Space')||comando.mao?23:forward?.7:2.5)*dt);vel=Math.max(-4,Math.min(25,vel));
     const a=carro.angle-side*Math.sign(vel)*Math.min(1.6,Math.abs(vel)*.28)*dt,s=Math.sin(a),c=Math.cos(a),nx=carro.x+s*vel*dt,nz=carro.z+c*vel*dt;
-    const obstaculos=[...estacionadas,...viaturasRegionais(),...frotaExterna.bloqueios?.(carro)??[],servicoAtual()].filter(Boolean),amostras=Math.max(1,Math.ceil(Math.abs(vel)*dt/.23));
+    const obstaculos=[...estacionadas.filter(visivelRede),...viaturasRegionais(),...frotaExterna.bloqueios?.(carro)??[],servicoAtual()].filter(Boolean),amostras=Math.max(1,Math.ceil(Math.abs(vel)*dt/.23));
     let passavel=true,colidido=null,impactoServico=false;
     for(let i=1;i<=amostras;i++){
      const f=i/amostras,teste={tipo:carro.tipo,x:carro.x+(nx-carro.x)*f,z:carro.z+(nz-carro.z)*f,angle:carro.angle+(a-carro.angle)*f};
      passavel=pisoLivre(teste);
-     colidido=frota.find(v=>tocaCarros(teste,posicao(v)));
+     colidido=frotaVisivel().find(v=>tocaCarros(teste,posicao(v)));
      impactoServico=obstaculos.some(v=>tocaCarros(teste,v));
      if(!passavel||colidido||impactoServico)break
     }
@@ -484,20 +484,22 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   {d:600,sentido:-1,tipo:'car'}, {d:680,sentido:1,tipo:'taxi'},
   {d:760,sentido:-1,tipo:'taxi'}, {d:835,sentido:1,tipo:'car'}
  ].slice(0,configuracaoCidade.veiculos).map(v=>({...v,inicio:v.d,vel:4,espera:0,atendeu:false}));
+ function visivelRede(p){return !frotaExterna.ocupada?.(p.origemRede)}
+ function frotaVisivel(){return frota.filter(v=>!frotaExterna.ocupada?.("marginal:"+v.inicio))}
  function posicao(v){
   if(v.viragem!==undefined){
    const p=ponto(v.d),a=v.viragem*Math.PI,c=Math.cos(p.angle),s=Math.sin(p.angle);
    const l=v.sentido*1.72*Math.cos(a),f=v.sentido*1.72*Math.sin(a);
    return {...p,x:p.x-l*c+f*s,z:p.z+l*s+f*c,
-    angle:Math.atan2(v.sentido*(Math.cos(a)*s+Math.sin(a)*c),v.sentido*(Math.cos(a)*c-Math.sin(a)*s)),tipo:v.tipo,rodagem:v.rodagem,esterco:v.esterco};
+    angle:Math.atan2(v.sentido*(Math.cos(a)*s+Math.sin(a)*c),v.sentido*(Math.cos(a)*c-Math.sin(a)*s)),tipo:v.tipo,origemRede:"marginal:"+v.inicio,rodagem:v.rodagem,esterco:v.esterco};
   }
   const p=ponto(v.d,v.sentido*1.72);
   if(v.sentido<0)p.angle+=Math.PI;
-  return {...p,tipo:v.tipo,rolagem:v.rolagem,elevacao:v.elevacao,giro:v.giro,virado:v.virado,rodagem:v.rodagem,esterco:v.esterco}
+  return {...p,tipo:v.tipo,origemRede:"marginal:"+v.inicio,rolagem:v.rolagem,elevacao:v.elevacao,giro:v.giro,virado:v.virado,rodagem:v.rodagem,esterco:v.esterco}
  }
  function moverTrafego(dt,observador){
-  const anterior=frota.map(v=>v.d);
-  for(const [i,v] of frota.entries()){
+  const ativa=frotaVisivel(),anterior=ativa.map(v=>v.d);
+  for(const [i,v] of ativa.entries()){
    if(v.giro){avancarCapotamento(v,dt);continue}
    if(v.virado)continue;
    if(v.espera>0){v.espera=Math.max(0,v.espera-dt);animarPneus(v,0,0,dt);continue}
@@ -505,7 +507,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     const anterior=v.viragem,poseAnterior=posicao(v);
     v.viragem=Math.min(1,anterior+dt*.52);
     const p=posicao(v);
-    if((carro&&ativo&&tocaCarros(p,carro))||estacionadas.some(o=>tocaCarros(p,o))||frota.some(o=>o!==v&&tocaCarros(p,posicao(o)))){
+    if((carro&&ativo&&tocaCarros(p,carro))||estacionadas.some(o=>tocaCarros(p,o))||ativa.some(o=>o!==v&&tocaCarros(p,posicao(o)))){
      v.viragem=anterior;animarPneus(v,0,0,dt);continue;
     }
     pneusDoTrajeto(v,poseAnterior,p,dt);
@@ -513,7 +515,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     continue;
    }
    let espaco=Infinity;
-   for(const [j,outro] of frota.entries()){
+   for(const [j,outro] of ativa.entries()){
     if(i===j||outro.sentido!==v.sentido)continue;
     const frente=(anterior[j]-v.d)*v.sentido;
     if(frente<=0)continue;
@@ -533,7 +535,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    const anteriorD=v.d;
    v.d=Math.max(0,Math.min(percurso,v.d+v.sentido*Math.min(limite,v.vel*dt)));
    const proximo=posicao(v),serv=servicoAtual();
-   if((carro&&ativo&&tocaCarros(proximo,carro))||estacionadas.some(o=>tocaCarros(proximo,o))||frota.some(o=>o!==v&&tocaCarros(proximo,posicao(o)))||(serv&&tocaCarros(proximo,serv))){
+   if((carro&&ativo&&tocaCarros(proximo,carro))||estacionadas.some(o=>tocaCarros(proximo,o))||ativa.some(o=>o!==v&&tocaCarros(proximo,posicao(o)))||(serv&&tocaCarros(proximo,serv))){
     v.d=anteriorD;v.vel=0;animarPneus(v,0,0,dt);continue
    }
    if(parar&&paragem-v.d<.08){v.d=paragem;v.vel=0;v.espera=5;v.atendeu=true}
@@ -562,7 +564,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(carroVisivel){desenharViatura(carro);modelos.escape(carro)}
   if(blender){
    if(pessoaVisivel){
-    const mao=blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda,false,acoes);modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
+    const mao=blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda,false,{...acoes,faca:frotaExterna.armado?.()},frotaExterna.visual?.());modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
     desenharCarga(mao)
    }
   }else{
@@ -593,7 +595,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    opacidade(alpha(moradia.base));modelos.casa(moradia.base);modelos.flush();
   }
   const parque=ativo||!carro?estacionadas:[...estacionadas,carro];
-  for(const p of [...frota.map(posicao),...parque]){
+  for(const p of [...frotaVisivel().map(posicao),...parque.filter(visivelRede)]){
    const visivel=alpha(p);
    if(visivel<.01)continue;
    opacidade(visivel);desenharViatura(p);
@@ -617,14 +619,15 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  for(const b of ui.querySelectorAll('[data-gesto]'))b.onclick=()=>{if(!pausa&&!conduz)gesto(b.dataset.gesto)};
  window.addEventListener('blur',soltar);
  return {inicio,step,draw,input,olhar,peoes,
-  get pe(){return ativo&&!conduz&&!pausa&&!cena&&!recolha&&!nadando&&apoiado&&!artigoNaMao&&acoes.soco<0?pessoa:null},
+  get emPe(){return ativo&&!conduz&&!pausa&&!cena&&!recolha&&!nadando&&apoiado&&!artigoNaMao},
+  get pe(){return this.emPe&&acoes.soco<0?pessoa:null},
   golpear(angulo){if(!this.pe)return false;pessoa.angle=angulo;andamento.parar(angulo);acoes.tecla("KeyB");return true},recentrar,pausar,vida,desenharVida,definirCasa,suspender,retomar,soltar,
   interagir(){acao.click()}, alternarCarro(){entrar()},entrarLivre,
   viaturaProxima(p){const item=aoPe(p);return item?nomeViatura(item.p):null}, gesto(code){if(!conduz&&!pausa)gesto(code)},
   alternarCorrida(){if(!conduz&&!pausa&&!nadando)corrida.alternar()},
   get casa(){return moradia?.base},
   get mapa(){return {rumo:(conduz?carro:pessoa).angle+Math.PI,alvo:conducaoLivre||fase===2?null:alvos(),carro:conduz?null:carro}},
-  viaturas(c){return [...frota.map(posicao),...estacionadas,...(carro?[carro]:[])].filter(p=>distancia(p,c)<55)},
+  viaturas(c){return [...frotaVisivel().map(posicao),...estacionadas.filter(visivelRede),...(carro?[carro]:[])].filter(p=>distancia(p,c)<55)},
   obstaculos(){return [...estacionadas,...(carro?[carro]:[])]},
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
   pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},

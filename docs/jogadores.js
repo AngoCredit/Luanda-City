@@ -1,0 +1,125 @@
+
+const catalogoVisual={
+ roupa:{original:'Original',rua:'Urbana',trabalho:'Trabalho',desporto:'Desportiva',noite:'Noite'},
+ botas:{originais:'Calçado original',pretas:'Botas pretas',areia:'Botas cor de areia'},
+ chapeu:{nenhum:'Sem chapéu',bone:'Boné',panama:'Chapéu Panamá'}
+};
+const tintasAvatar={
+ original:null,rua:[[.19,.44,.67],[.13,.22,.33]],trabalho:[[.40,.51,.31],[.59,.48,.33]],
+ desporto:[[.65,.18,.22],[.20,.20,.23]],noite:[[.46,.30,.67],[.26,.19,.32]]
+};
+function visualJogador(perfil){
+ const base={roupa:'original',botas:'originais',chapeu:'nenhum'};
+ if(perfil?.visual){
+  return Object.fromEntries(Object.keys(base).map(k=>[k,Object.hasOwn(catalogoVisual[k],perfil.visual[k])?perfil.visual[k]:base[k]]));
+ }
+ if(!perfil?.id)return base;
+ const cores={vermelho:'desporto',azul:'rua',verde:'trabalho',amarelo:'trabalho',roxo:'noite'};
+ const id=Array.from(String(perfil.id)).reduce((acc,c)=>(acc*31+c.charCodeAt(0))>>>0,0);
+ return {
+  roupa:cores[perfil.outfit]??['rua','trabalho','desporto','noite'][id%4],
+  botas:['originais','pretas','areia'][(id>>>3)%3],chapeu:['nenhum','bone','panama'][(id>>>5)%3]
+ };
+}
+function criarGuardaRoupa({perfil,guardar}){
+ return function abrir(secao,sinal){
+  secao.innerHTML='<h3>Guarda-roupa</h3><form></form><output role="status"></output>';
+  const form=secao.querySelector('form'),saida=secao.querySelector('output'),visual=visualJogador(perfil());
+  for(const [chave,titulo] of [['roupa','Roupa'],['botas','Calçado'],['chapeu','Chapéu']]){
+   const label=document.createElement('label'),select=document.createElement('select');
+   label.textContent=titulo;select.name=chave;
+   for(const [id,nome] of Object.entries(catalogoVisual[chave]))select.add(new Option(nome,id));
+   select.value=visual[chave];label.append(select);form.append(label);
+  }
+  const botao=document.createElement('button');botao.type='submit';botao.textContent='Guardar visual';form.append(botao);
+  form.onsubmit=async e=>{
+   e.preventDefault();botao.disabled=true;
+   try{await guardar(Object.fromEntries(new FormData(form)));if(!sinal.aborted)saida.textContent='Visual guardado.'}
+   catch(e){if(!sinal.aborted)saida.textContent=e.message}
+   finally{if(!sinal.aborted)botao.disabled=false}
+  };
+ }
+}
+function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenus}){
+ const botao=document.createElement('button');
+ botao.id='faca';botao.type='button';botao.hidden=true;botao.setAttribute('aria-keyshortcuts','N');
+ botao.setAttribute('aria-pressed','false');botao.textContent='Empunhar faca';document.body.append(botao);
+ const estado=document.createElement('p');estado.id='pvp-aviso';estado.hidden=true;estado.setAttribute('role','status');document.body.append(estado);
+ const painel=document.createElement('dialog');
+ painel.id='pvp-derrota';painel.setAttribute('aria-labelledby','pvp-derrota-titulo');
+ painel.innerHTML='<h2 id="pvp-derrota-titulo">Foste derrotado</h2><p></p><button type="button" disabled>Reaparecer</button><output role="status"></output>';
+ document.body.append(painel);painel.oncancel=e=>e.preventDefault();
+ const contagem=painel.querySelector('p'),reaparecer=painel.querySelector('button'),erro=painel.querySelector('output');
+ const vidaHud=document.querySelector('#vida-jogador');
+ let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0;
+ const info=()=>perfil()?.pvp;
+ const vida=()=>info()?.vida??100;
+ const armado=()=>sessao()&&!!info()?.armado&&vida()>0;
+ const derrotado=()=>sessao()&&vida()===0;
+ function aviso(texto){estado.textContent=texto;estado.hidden=false;ateAviso=performance.now()+2800}
+ async function alternar(){
+  if(!sessao()||emCurso||derrotado()||!emPe())return;
+  emCurso=true;
+  try{
+   const guardar=armado();
+   await agir(guardar?'guardar':'empunhar');
+   if(!guardar)aviso('Combate online ativo entre jogadores com a faca empunhada.');
+  }catch(e){aviso(e.message)}finally{emCurso=false}
+ }
+ botao.onclick=alternar;
+ function atacar(p,animar){
+  if(!armado())return false;
+  const agora=performance.now();
+  if(emCurso||agora<proximo||!p)return true;
+  const rival=alvo(p);
+  const angulo=rival?Math.atan2(rival.x-p.x,rival.z-p.z):p.angle;
+  if(!animar(angulo))return true;
+  proximo=agora+680;
+  golpe=rival?{id:rival.id,progresso:agora+220,pedido:crypto.randomUUID(),dono:perfil()?.id}:null;
+  return true
+ }
+ async function atingir(hit){
+  emCurso=true;
+  try{await agir('golpear',hit.id,hit.pedido)}
+  catch(e){aviso(e.message)}
+  finally{emCurso=false}
+ }
+ reaparecer.onclick=async()=>{
+  if(emCurso||!derrotado())return;
+  emCurso=true;reaparecer.disabled=true;erro.textContent='';
+  try{
+   const dados=await agir('reaparecer');
+   aparecer(dados.pos);painel.close();
+  }catch(e){erro.textContent=e.message}
+  finally{emCurso=false}
+ };
+ function passo(agora,mostrar){
+  const pronto=mostrar&&sessao()&&emPe()&&!derrotado();
+  botao.hidden=!pronto;botao.disabled=emCurso;
+  const texto=armado()?'Guardar faca':'Empunhar faca';
+  if(botao.textContent!==texto){botao.textContent=texto;botao.setAttribute('aria-pressed',String(armado()))}
+  const hp=vida();
+  vidaHud.hidden=!mostrar||!sessao();
+  if(vidaHud.value!==hp)vidaHud.value=hp;
+  if(agora>=ateAviso||!mostrar)estado.hidden=true;
+  const ferida=info()?.feridoEm??0;
+  if(ferida!==ultimoDano){
+   ultimoDano=ferida;
+   if(ferida&&Date.now()-ferida<2500&&!derrotado())aviso('Sofreste um golpe. Vida '+hp+'%.');
+  }
+  if(golpe&&golpe.progresso<=agora){
+   const hit=golpe;golpe=null;
+   if(armado()&&emPe()&&perfil()?.id===hit.dono)void atingir(hit);
+  }
+  if(!derrotado()){
+   if(painel.open)painel.close();
+   return
+  }
+  if(!painel.open){fecharMenus();erro.textContent='';painel.showModal()}
+  const segundos=Math.max(0,Math.ceil(((info().reapareceEm??0)-Date.now())/1000));
+  const mensagem=segundos?'Voltas a jogar em '+segundos+' s.':'Já podes voltar ao teu bairro.';
+  if(contagem.textContent!==mensagem)contagem.textContent=mensagem;
+  reaparecer.disabled=!!segundos||emCurso;
+ }
+ return {alternar,atacar,armado,derrotado,passo};
+}

@@ -1,7 +1,9 @@
 async function carregarProtagonistaV1(gl,programa,pos){
- const [res,foto,pegas]=await Promise.all([
+ const [res,foto,pegas,vestuario,ancoras]=await Promise.all([
   fetch('modelos/protagonista-luanda.bin'),
-  (async()=>{const img=new Image();img.src='modelos/protagonista-luanda.jpg';await img.decode();return img})(),fetch("modelos/pegas-luanda.json").then(r=>r.json())
+  (async()=>{const img=new Image();img.src='modelos/protagonista-luanda.jpg';await img.decode();return img})(),fetch("modelos/pegas-luanda.json").then(r=>r.json()),
+  fetch("modelos/vestuario-luanda.bin").then(r=>r.arrayBuffer()).catch(()=>null),
+  fetch("modelos/acessorios-luanda.json").then(r=>r.json()).catch(()=>null)
  ]);
  if(!res.ok)throw Error('Protagonista de Luanda indisponível');
  const bytes=await res.arrayBuffer(),[vertices,indices,amostras]=new Uint32Array(bytes,0,3);
@@ -25,7 +27,19 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
  const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
  const transicao=gl.getUniformLocation(programa,'v1Transicao');
- const principal={geometria,frameOffset,pegas};
+ const principal={geometria,frameOffset,pegas,coords:new Int16Array(bytes)};
+ const corCamisa=gl.getUniformLocation(programa,'tintaCamisa'),corCalcas=gl.getUniformLocation(programa,'tintaCalcas');
+ const marcaRoupa=gl.getAttribLocation(programa,'marcaRoupa'),mascara=vestuario?.byteLength===vertices*2?buffer(gl.ARRAY_BUFFER,new Uint8Array(vestuario)):null;
+ const aderecos=streetModels(gl,pos,cor),historico=new Map();
+ function ponto(amostra,grupo){
+  const indices=ancoras[grupo],coords=amostra.pacote.coords;
+  const p=[0,0,0],a=amostra.a/2,b=amostra.b/2;
+  for(const indice of indices)for(let k=0;k<3;k++){
+   const j=indice*3+k;
+   p[k]+=coords[a+j]+(coords[b+j]-coords[a+j])*amostra.t;
+  }
+  return p.map(v=>v*.001/indices.length)
+ }
  let capoeira=null,soco=null,pedidoCapoeira=null;
  async function carregarGesto(ficheiro){
    const resposta=await fetch('modelos/'+ficheiro+'-luanda.bin');
@@ -35,7 +49,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
    const cabecalho=new DataView(dados),quadros=cabecalho.getUint32(4,true),duracao=cabecalho.getFloat32(8,true);
    if(cabecalho.getUint32(0,true)!==vertices||quadros<2||!Number.isFinite(duracao)||duracao<=0||dados.byteLength!==12+quadros*frameSize)
     throw Error('A animação não corresponde ao protagonista');
-   return {geometria:buffer(gl.ARRAY_BUFFER,new Uint8Array(dados)),frameOffset:12,quadros,duracao};
+   return {geometria:buffer(gl.ARRAY_BUFFER,new Uint8Array(dados)),frameOffset:12,quadros,duracao,coords:new Int16Array(dados)};
  }
  void carregarGesto('golpe').then(pacote=>{soco=pacote}).catch(e=>console.warn(e.message));
  function carregarCapoeira(){
@@ -43,8 +57,13 @@ async function carregarProtagonistaV1(gl,programa,pos){
    .catch(erro=>{pedidoCapoeira=null;throw erro});
   return pedidoCapoeira;
  }
- let ultimo=null,anterior=null,inicio=0;
- function desenhar(p,fase,amplitude,corrida,tempo,acenar=false,acoes=null){
+ function desenhar(p,fase,amplitude,corrida,tempo,acenar=false,acoes=null,visual=null){
+  const id=p.id??'local';
+  if(!historico.has(id)){
+   if(historico.size>=100)historico.delete([...historico.keys()].find(k=>k!=='local'));
+   historico.set(id,{ultimo:null,anterior:null,inicio:0});
+  }
+  let {ultimo,anterior,inicio}=historico.get(id);
   let clip=amplitude<.08?0:corrida?2:1,periodo=clip?fase/(2*Math.PI):tempo/3;
   if(acoes?.salto>=0){clip=6;periodo=Math.min(.999,acoes.salto/1.65)}
   else if(acoes?.agachado){clip=amplitude<.08?4:5;periodo=clip===4?tempo/3:fase/(2*Math.PI)}
@@ -76,6 +95,9 @@ async function carregarProtagonistaV1(gl,programa,pos){
    return a[k]+(b[k]-a[k])*frame.t
   }
   const mao=[0,1,2].map(k=>pega(origem,k)*(1-blend)+pega(alvo,k)*blend);
+  const tintas=visual&&tintasAvatar[visual.roupa],forca=tintas&&mascara?1:0;
+  gl.uniform4f(corCamisa,...(tintas?.[0]??[0,0,0]),forca);
+  gl.uniform4f(corCalcas,...(tintas?.[1]??[0,0,0]),forca);
   gl.uniform1f(altura,p.y||0);
   gl.uniform2f(transicao,origem.t,blend);
   gl.uniform1f(ativo,1);gl.uniform1f(mistura,alvo.t);
@@ -88,8 +110,21 @@ async function carregarProtagonistaV1(gl,programa,pos){
   gl.disableVertexAttribArray(cor);gl.enableVertexAttribArray(destino);gl.vertexAttribPointer(destino,3,gl.SHORT,false,6,alvo.b);
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);
   gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,8,uvOffset);
+  if(mascara){gl.bindBuffer(gl.ARRAY_BUFFER,mascara);gl.enableVertexAttribArray(marcaRoupa);gl.vertexAttribPointer(marcaRoupa,2,gl.UNSIGNED_BYTE,true,2,0)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
-  gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);return mao
+  if(mascara)gl.disableVertexAttribArray(marcaRoupa);
+  gl.uniform4f(corCamisa,0,0,0,0);gl.uniform4f(corCalcas,0,0,0,0);
+  gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);
+  historico.set(id,{ultimo,anterior,inicio});
+  const chapeu=visual?.chapeu&&visual.chapeu!=='nenhum',botas=visual?.botas&&visual.botas!=='originais';
+  if(ancoras&&(chapeu||botas||acoes?.faca)){
+   const ancora=g=>{const a=ponto(origem,g),b=ponto(alvo,g);return a.map((v,k)=>v+(b[k]-v)*blend)};
+   if(chapeu)aderecos.chapeu(p,ancora('cabeca'),visual.chapeu);
+   if(botas)aderecos.botas(p,[ancora('peE'),ancora('peD')],visual.botas);
+   if(acoes?.faca)aderecos.faca(p,ancora('palma'),ancora('dedos'));
+   aderecos.flush();
+  }
+  return mao
  }
  return Object.assign(desenhar,{carregarCapoeira})
 }

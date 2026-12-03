@@ -13,7 +13,11 @@ function criarMovimentoOnline(){
    }
    const d=Math.hypot(x-ator.alvoX,z-ator.alvoZ);
    ator.vel=Math.min(13,d*1000/Math.max(200,agora-ator.tempo));
+   const ataque=p.pvp?.ataqueEm??0;
+   if(ataque!==ator.ataqueEm&&ataque&&Date.now()-ataque<2400)ator.inicioGolpe=agora;
+   ator.ataqueEm=ataque;ator.pvp=p.pvp;
    ator.nome=p.name;ator.roupa=p.outfit;ator.aceno=p.gestureUntil;
+   ator.visual=visualJogador({id:p.id,outfit:p.outfit,visual:p.visual});
    ator.rumo=Number.isFinite(p.rumo)?p.rumo:d>.03?Math.atan2(x-ator.alvoX,z-ator.alvoZ):ator.angle;
    ator.alvoX=x;ator.alvoZ=z;ator.tempo=agora;
   }

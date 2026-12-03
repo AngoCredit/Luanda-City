@@ -1,10 +1,15 @@
 
-function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,podeEmbarcar,sairDaViatura,atualizarSaldo}){
+function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,tipoPartilhavel,podeEmbarcar,sairDaViatura,atualizarSaldo}){
  const dlg=document.createElement('dialog');
  dlg.id='modo-transporte';dlg.setAttribute('aria-labelledby','modo-transporte-titulo');
- dlg.innerHTML='<h2 id="modo-transporte-titulo"></h2><p></p><div><button type="button" data-conduzir>Conduzir</button><button type="button" data-servico>Fazer táxi pela cidade</button></div><output role="status"></output>';
+ dlg.innerHTML='<h2 id="modo-transporte-titulo"></h2><p></p><div><button type="button" data-conduzir>Conduzir a sós</button><button type="button" data-passeio>Passeio livre</button><button type="button" data-servico>Fazer táxi pela cidade</button></div><output role="status"></output>';
  document.body.append(dlg);
  const titulo=dlg.querySelector('h2'),texto=dlg.querySelector('p'),publicar=dlg.querySelector('[data-servico]'),estado=dlg.querySelector('output');
+ const publicarPasseio=dlg.querySelector('[data-passeio]');
+ const embarcar=document.createElement('button');
+ embarcar.id='embarcar-corrida';embarcar.type='button';embarcar.hidden=true;
+ const dica=document.createElement('span');dica.id='embarque-aviso';dica.setAttribute('role','status');dica.hidden=true;
+ document.body.append(embarcar,dica);
  const sair=document.createElement('button');
  sair.id='sair-corrida';sair.type='button';sair.textContent='Sair da corrida';sair.hidden=true;
  document.body.append(sair);
@@ -31,14 +36,14 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,podeEmbar
   if(passageiro)document.body.dataset.corridaPassageiro='';
   else if(anterior)terminarViagem(dados.passageiro??anterior);
  }
- async function executar(acao,alvo=null,p=null){
+ async function executar(acao,alvo=null,p=null,modo=null){
   if(emCurso){
    if(acao==='estado'||acao==='posicao')return null;
    try{await emCurso}catch{}
   }
   if(emCurso||!sessao())return null;
   const atual=versao;
-  emCurso=pedido({acao,alvo,veiculo:p?.tipo??null,px:p?.x??null,pz:p?.z??null,angulo:p?anguloCircular(p.angle):null});
+  emCurso=pedido({acao,alvo,veiculo:p?tipoPartilhavel(p):null,px:p?.x??null,pz:p?.z??null,angulo:p?anguloCircular(p.angle):null,modo:modo??'taxi',origem:p?.origemRede??null});
   try{
    const dados=await emCurso;
    if(atual!==versao||!sessao())return null;
@@ -48,24 +53,26 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,podeEmbar
   }finally{emCurso=null}
  }
  function escolher(p){
-  if(dlg.open||!['taxi','autocarro'].includes(p.tipo))return;
-  titulo.textContent=nomeTipo(p.tipo);
+  const tipo=tipoPartilhavel(p);
+  if(dlg.open||!tipo)return;
+  titulo.textContent=nomeTipo(tipo);
   estado.textContent='';
   const online=sessao();
-  texto.textContent=online?'As corridas com passageiros online custam '+kwanza(tarifa)+' por pessoa.':'Entra com a tua conta para transportar outros jogadores.';
-  publicar.disabled=!online;dlg.showModal();
+  texto.textContent=online?'O passeio é gratuito. No serviço de táxi, cada passageiro paga '+kwanza(tarifa)+'.':'Entra com a tua conta para transportar outros jogadores.';
+  publicar.disabled=publicarPasseio.disabled=!online;dlg.showModal();
  }
  dlg.querySelector('[data-conduzir]').onclick=()=>dlg.close();
- publicar.onclick=async()=>{
-  publicar.disabled=true;estado.textContent='A publicar a viatura…';
+ async function oferecer(modo){
+  publicar.disabled=publicarPasseio.disabled=true;estado.textContent='A publicar a viatura…';
   try{
    const p=carroAtual();
    if(!p)throw Error('Entra num táxi ou autocarro primeiro.');
-   const dados=await executar('iniciar',null,p);
+   const dados=await executar('iniciar',null,p,modo);
    if(!dados?.a_conduzir)throw Error('Tenta publicar a viatura novamente.');
    veiculoPublicado=p;dlg.close();
-  }catch(e){estado.textContent=e.message;publicar.disabled=false}
- };
+  }catch(e){estado.textContent=e.message;publicar.disabled=publicarPasseio.disabled=false}
+ }
+ publicar.onclick=()=>void oferecer('taxi');publicarPasseio.onclick=()=>void oferecer('passeio');
  sair.onclick=async()=>{
   sair.disabled=true;
   try{await executar('sair')}catch(e){sair.title=e.message}finally{sair.disabled=false}
@@ -94,30 +101,56 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,podeEmbar
   let ultimaLista='';
   function mostrar(){
    const p=posicao(),ordenadas=[...carros.values()].sort((a,b)=>distanciaCidade(p,a)-distanciaCidade(p,b));
-   const chave=JSON.stringify([motorista,passageiro?.id,tarifa,ordenadas.map(v=>[v.id,v.nome,v.tipo,(v.passageiros??[]).length,distanciaCidade(p,v)<=45,podeEmbarcar()])]);
+   const chave=JSON.stringify([motorista,passageiro?.id,tarifa,ordenadas.map(v=>[v.id,v.nome,v.tipo,v.modo,(v.passageiros??[]).length,distanciaCidade(p,v)<=45,podeEmbarcar()])]);
    if(chave===ultimaLista)return;
    ultimaLista=chave;lista.replaceChildren();msg.textContent='';
    if(passageiro){
-    msg.textContent='Estás a viajar. Pagaste '+kwanza(tarifa)+'.';
+    msg.textContent=passageiro.modo==='passeio'?'Estás num passeio gratuito.':'Estás a viajar. Pagaste '+kwanza(tarifa)+'.';
     botao(lista,'Sair da corrida',acao('sair'));return
    }
    if(motorista){
     const viagem=carros.get(motorista);
-    msg.textContent='Serviço ativo · '+(viagem?.passageiros?.length??0)+' a bordo · '+kwanza(tarifa)+' por passageiro';
+    msg.textContent=(viagem?.modo==='passeio'?'Passeio gratuito':'Serviço ativo · '+kwanza(tarifa)+' por pessoa')+' · '+(viagem?.passageiros?.length??0)+' a bordo';
     botao(lista,'Encerrar serviço',acao('encerrar'));return
    }
    if(!ordenadas.length)msg.textContent='Ainda não há táxis ou autocarros de jogadores disponíveis.';
    for(const v of ordenadas){
     const cartao=document.createElement('article'),rotulo=document.createElement('h4'),preco=document.createElement('p');
-    rotulo.textContent=nomeTipo(v.tipo)+' · '+v.nome;preco.textContent=kwanza(tarifa);
+    rotulo.textContent=nomeTipo(v.tipo)+' · '+v.nome;preco.textContent=v.modo==='passeio'?'Passeio gratuito':kwanza(tarifa);
     cartao.append(rotulo,preco);lista.append(cartao);
     if(distanciaCidade(p,v)<=45){
-     const b=botao(cartao,'Embarcar · '+kwanza(tarifa),acao('embarcar',v.id));b.disabled=!podeEmbarcar();
+     const b=botao(cartao,'Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa)),acao('embarcar',v.id));b.disabled=!podeEmbarcar();
     }else botao(cartao,'Ver no mapa',()=>marcar({...v,name:rotulo.textContent}));
    }
   }
   menu=mostrar;mostrar();
   sinal.addEventListener('abort',()=>{if(menu===mostrar)menu=null},{once:true});
+ }
+ let mostrarEmbarque=false,fimDica=0;
+ function proximo(){
+  if(!mostrarEmbarque||passageiro||motorista||!sessao()||!podeEmbarcar())return null;
+  const aqui=posicao();
+  return [...carros.values()].filter(p=>distanciaCidade(p,aqui)<=7)
+   .sort((a,b)=>distanciaCidade(a,aqui)-distanciaCidade(b,aqui))[0]??null
+ }
+ function embarcarProximo(){
+  const v=proximo();
+  if(!v)return false;
+  embarcar.disabled=true;
+  void executar('embarcar',v.id).catch(e=>{dica.textContent=e.message;dica.hidden=false;fimDica=performance.now()+2400})
+   .finally(()=>embarcar.disabled=false);
+  return true
+ }
+ embarcar.onclick=embarcarProximo;
+ function interacaoLocal(mostrar){
+  mostrarEmbarque=mostrar;
+  const v=proximo();embarcar.hidden=!v;
+  if(v){
+   const texto='Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa));
+   if(embarcar.textContent!==texto)embarcar.textContent=texto;
+  }
+  if(!mostrar||performance.now()>=fimDica)dica.hidden=true;
+  return !!v
  }
  function passo(t,dt){
   if(!sessao()){
@@ -138,7 +171,9 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,podeEmbar
   const acao=motorista?(p&&p===veiculoPublicado?'posicao':'encerrar'):'estado';
   void executar(acao,null,p).then(()=>menu?.()).catch(()=>{});
  }
- return {escolher,passo,montar,get menuAberto(){return dlg.open},
+ return {escolher,passo,montar,interacaoLocal,embarcarProximo,
+  get minha(){return motorista},ocupaOrigem(id){return !!id&&[...carros.values()].some(p=>p.origem===id)},
+  get menuAberto(){return dlg.open},
   get passageiro(){return passageiro&&(carros.get(passageiro.id)??{...passageiro,angle:passageiro.rumo})},
   get carros(){return carros.values()},
   ocupa(id){return [...carros.values()].some(p=>p.motorista===id||p.passageiros?.includes(id))}
