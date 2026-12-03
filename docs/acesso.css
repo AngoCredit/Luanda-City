@@ -1,8 +1,6 @@
 #acesso-overlay[open] {
  position: fixed;
  inset: 0;
- display: grid;
- place-items: center;
  width: 100%;
  height: 100%;
  max-width: none;
@@ -11,39 +9,58 @@
  padding: 0;
  border: 0;
  overflow: auto;
- background: #100e15;
- color: #fff;
+ background: #0c1518;
+ color: #f7f5ee;
 }
-#acesso-overlay::backdrop { background: #100e15 }
+#acesso-overlay::backdrop { background: #0c1518 }
 .acesso-palco {
  position: relative;
- width: min(100vw, calc(100dvh * 1672 / 941));
- aspect-ratio: 1672 / 941;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 16px;
+ min-height: 100%;
+ padding: clamp(16px, 4vw, 48px);
  isolation: isolate;
- container-type: inline-size;
+ overflow: hidden;
+ background:
+  radial-gradient(ellipse at 18% 0%, #233d38, transparent 62%),
+  linear-gradient(155deg, #102126, #0c1518 72%);
 }
-.acesso-arte, .acesso-reflexo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-.acesso-arte { object-fit: fill }
-.acesso-reflexo {
- clip-path: polygon(47% 54%, 62% 53%, 66% 57%, 66% 66%, 57% 64%, 51% 59%);
- background: radial-gradient(ellipse at 55% 60%, #ffce6d60, transparent 12%);
- mix-blend-mode: screen;
- animation: acesso-luz 7s ease-in-out infinite alternate;
-}
-@keyframes acesso-luz { from { opacity: .15; transform: translateX(-.15%) } to { opacity: .8; transform: translateX(.2%) } }
-.acesso-cartao {
+.acesso-palco::before {
+ content: "";
  position: absolute;
- left: 66.64%;
- top: 27.2%;
- width: 24.65%;
- min-height: 53.2%;
- padding: 1.33cqw 1.53cqw 1.15cqw;
- border: max(1px, .1cqw) solid #d5a500;
- border-radius: 1.45cqw;
- background: linear-gradient(155deg,#2c1a08,#15110f 48%,#100c0c);
- font: 600 1.02cqw/1.2 "Arial Narrow", system-ui, sans-serif;
+ inset: 0;
+ z-index: -1;
+ pointer-events: none;
+ background: radial-gradient(ellipse at 85% 98%, #77542f70, transparent 54%);
+ animation: acesso-luz 14s ease-in-out infinite alternate;
 }
-.acesso-marca, .acesso-campo span {
+@keyframes acesso-luz {
+ from { opacity: .48 }
+ to { opacity: .9 }
+}
+.acesso-cartao {
+ width: min(100%, 430px);
+ padding: clamp(20px, 5vw, 32px);
+ border: 1px solid #53605a;
+ border-radius: 22px;
+ background: #151f22;
+ box-shadow: 0 24px 70px #0006;
+ font: 500 16px/1.35 system-ui, sans-serif;
+}
+.acesso-marca {
+ margin: 0;
+ color: #f7f5ee;
+ font-size: clamp(34px, 9vw, 48px);
+ font-weight: 850;
+ letter-spacing: -.055em;
+ line-height: 1.05;
+ text-align: center;
+}
+.acesso-marca em { color: #ffce59; font-style: normal }
+.acesso-campo span {
  position: absolute;
  width: 1px;
  height: 1px;
@@ -52,40 +69,30 @@
  clip-path: inset(50%);
 }
 .acesso-cartao h2 {
- margin: 0 0 1.2cqw;
- font-size: 1.75cqw;
- font-weight: 850;
- text-transform: uppercase;
+ margin: 9px 0 24px;
+ color: #c9d3d0;
+ font-size: 1rem;
+ font-weight: 600;
  text-align: center;
 }
-.acesso-cartao h2::before {
- content: "";
- display: inline-block;
- width: 1.2em;
- height: 1.16em;
- margin-right: .55em;
- vertical-align: -.2em;
- background:
-  radial-gradient(circle closest-side, #fff 96%, transparent) center top / .54em .54em no-repeat,
-  radial-gradient(ellipse at 50% 100%, #fff 68%, transparent 72%) center bottom / 1em .56em no-repeat;
-}
-#acesso-form { display: grid; gap: .85cqw; margin: 0 }
+.acesso-cartao h2:focus { outline: none }
+#acesso-form { display: grid; gap: 12px; margin: 0 }
 #acesso-overlay [hidden] { display: none !important }
 .acesso-cartao button, .acesso-acoes button { margin: 0; border-radius: .65em; color: inherit; font: inherit }
 .acesso-campo {
  position: relative;
  display: flex;
  align-items: center;
- min-height: 3.55cqw;
- border: 1px solid #8e8682;
+ min-height: 48px;
+ border: 1px solid #65746f;
  border-radius: .65em;
- background: #2f2926;
+ background: #10191c;
 }
 .acesso-campo label { flex: 1; min-width: 0 }
 .acesso-campo input {
  display: block;
  width: 100%;
- min-height: 3.42cqw;
+ min-height: 46px;
  padding: 0 .85em;
  border: 0;
  border-radius: inherit;
@@ -94,17 +101,15 @@
  font: inherit;
  color-scheme: dark;
 }
-.acesso-campo input::placeholder { color: #ccc2bc }
-.acesso-cartao .acesso-olho { width: 2.8em; min-height: 2.4em; border: 0; background: transparent }
+.acesso-campo input::placeholder { color: #b7c3bf }
+.acesso-cartao .acesso-olho { width: 44px; min-height: 44px; border: 0; background: transparent }
 .acesso-cartao .acesso-enviar {
- min-height: 3.65cqw;
- margin-top: .24cqw;
- border: 1px solid #ffd45b;
- background: linear-gradient(#ffc600,#ffa506);
+ min-height: 48px;
+ margin-top: 3px;
+ border: 1px solid #ffdc84;
+ background: #ffce59;
  color: #161009;
- text-transform: uppercase;
- font-size: 1.35em;
- font-weight: 900;
+ font-weight: 800;
 }
 .acesso-opcoes, .acesso-registo {
  display: flex;
@@ -123,9 +128,9 @@
  color: #ffce26;
  text-decoration: underline;
 }
-.acesso-ou { display: flex; align-items: center; gap: .65em; text-align: center }
-.acesso-ou::before, .acesso-ou::after { content: ""; height: 1px; background: #534944; flex: 1 }
-.acesso-cartao .acesso-google { min-height: 3.25cqw; border: 0; color: #171515; background: #fafafa }
+.acesso-ou { display: flex; align-items: center; gap: .65em; color: #c9d3d0; font-size: .85em }
+.acesso-ou::before, .acesso-ou::after { content: ""; height: 1px; background: #44524f; flex: 1 }
+.acesso-cartao .acesso-google { min-height: 44px; border: 0; color: #171515; background: #fafafa }
 .acesso-google span {
  margin-right: .35em;
  font-weight: 900;
@@ -134,32 +139,23 @@
  background-clip: text;
  color: transparent;
 }
-.acesso-registo { justify-content: center; margin-top: .4cqw }
-.acesso-registo button { border: 1px solid #ffcb00; background: #100d0b; color: #ffcb00 }
+.acesso-registo { justify-content: center; margin-top: 4px }
+.acesso-registo button { border: 1px solid #9a7734; background: transparent; color: #ffce59 }
 #acesso-status { margin: 0; color: #ffe189; overflow-wrap: anywhere }
 #acesso-status:empty { display: none }
-.acesso-acoes { position: absolute; right: 2%; top: 2.5%; display: flex; gap: .4em; font-size: clamp(12px,.85cqw,16px) }
-.acesso-acoes button { padding: .55em .75em; border: 1px solid #9a7734; background: #140f0de8 }
+.acesso-acoes {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 8px;
+ width: min(100%, 430px);
+ font-size: 14px;
+}
+.acesso-acoes button { min-height: 44px; padding: 8px 12px; border: 1px solid #53605a; background: #151f22 }
+.acesso-acoes button:hover, .acesso-registo button:hover { background: #253331 }
+.acesso-cartao .acesso-enviar:hover { background: #ffda7e }
 #acesso-overlay :is(button,input):focus-visible { outline: 2px solid #ffd43c; outline-offset: 3px }
 #acesso-overlay button:disabled { opacity: .65; cursor: wait }
-@media (max-width: 780px), (max-aspect-ratio: 5/4) {
- #acesso-overlay[open] { display: block }
- .acesso-palco { width: 100%; min-height: 100%; aspect-ratio: auto; padding: clamp(140px, 42vw, 350px) 16px 70px }
- .acesso-arte { height: min(86vw,670px); object-fit: cover; object-position: left top; mask-image: linear-gradient(#000 60%,transparent) }
- .acesso-reflexo { display: none }
- .acesso-cartao {
-  position: relative;
-  inset: auto;
-  width: min(100%, 410px);
-  margin: 0 auto;
-  padding: 22px;
-  border-radius: 22px;
-  font-size: 16px;
- }
- .acesso-cartao h2 { font-size: 25px; margin-bottom: 16px }
- #acesso-form { gap: 12px }
- .acesso-campo input, .acesso-cartao :is(.acesso-enviar,.acesso-google) { min-height: 45px }
- .acesso-acoes { top: 12px; right: 12px }
- .acesso-acoes { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end }
+@media (prefers-reduced-motion: reduce) {
+ .acesso-palco::before { animation: none }
 }
-@media (prefers-reduced-motion: reduce) { .acesso-reflexo { animation: none } }
