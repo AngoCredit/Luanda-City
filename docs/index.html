@@ -2,11 +2,21 @@
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css">
-<dialog id="acesso-overlay" aria-label="Acesso ao jogo">
+<dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
-  <div class="acesso-cartao">
-   <h1 class="acesso-marca">Luanda <em>City</em></h1>
-   <h2 id="acesso-titulo" tabindex="-1" autofocus>Acesso ao jogo</h2>
+  <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
+  <div class="acesso-reflexo" aria-hidden="true"></div>
+  <div class="acesso-comandos">
+   <div class="acesso-acoes">
+    <button type="button" id="acesso-musica" aria-pressed="false">Ativar som · 50%</button>
+    <button type="button" id="acesso-continuar" hidden>Retomar sessão</button>
+    <button type="button" id="acesso-visitante" autofocus>Jogar como visitante</button>
+    <button type="button" id="acesso-conta" aria-controls="acesso-cartao" aria-expanded="false">A minha conta</button>
+   </div>
+   <p id="acesso-status" role="status" aria-live="polite"></p>
+  </div>
+  <section id="acesso-cartao" class="acesso-cartao" aria-labelledby="acesso-titulo" hidden>
+   <h2 id="acesso-titulo" tabindex="-1">Acesso ao jogo</h2>
    <form id="acesso-form">
     <label class="acesso-campo" data-acesso-email>
      <span>Email</span>
@@ -33,14 +43,8 @@
     <button type="button" class="acesso-google"><span aria-hidden="true">G</span> Entrar com Google</button>
     <div class="acesso-registo">Ainda não tens conta? <button type="button" data-acesso-modo="registar">Registar Agora</button></div>
     <button type="button" class="acesso-voltar" data-acesso-modo="entrar" hidden>Voltar ao início de sessão</button>
-    <p id="acesso-status" role="status" aria-live="polite"></p>
    </form>
-  </div>
-  <div class="acesso-acoes">
-   <button type="button" id="acesso-musica" aria-pressed="false">Ativar som · 50%</button>
-   <button type="button" id="acesso-continuar" hidden>Retomar sessão</button>
-   <button type="button" id="acesso-visitante">Jogar como visitante</button>
-  </div>
+  </section>
  </div>
  <audio id="acesso-audio" src="assets/interlude-luanda-city.mp3" preload="auto" loop></audio>
 </dialog>

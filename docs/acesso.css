@@ -1,6 +1,8 @@
 #acesso-overlay[open] {
  position: fixed;
  inset: 0;
+ display: grid;
+ place-items: safe center;
  width: 100%;
  height: 100%;
  max-width: none;
@@ -9,57 +11,45 @@
  padding: 0;
  border: 0;
  overflow: auto;
- background: #0c1518;
+ background: #100e15;
  color: #f7f5ee;
 }
-#acesso-overlay::backdrop { background: #0c1518 }
+#acesso-overlay::backdrop { background: #100e15 }
 .acesso-palco {
  position: relative;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- gap: 16px;
- min-height: 100%;
- padding: clamp(16px, 4vw, 48px);
+ width: min(100%, calc(100dvh * 1672 / 941));
+ aspect-ratio: 1672 / 941;
  isolation: isolate;
- overflow: hidden;
- background:
-  radial-gradient(ellipse at 18% 0%, #233d38, transparent 62%),
-  linear-gradient(155deg, #102126, #0c1518 72%);
 }
-.acesso-palco::before {
- content: "";
+.acesso-arte { display: block; width: 100%; height: auto }
+.acesso-reflexo {
  position: absolute;
  inset: 0;
- z-index: -1;
  pointer-events: none;
- background: radial-gradient(ellipse at 85% 98%, #77542f70, transparent 54%);
- animation: acesso-luz 14s ease-in-out infinite alternate;
+ clip-path: polygon(47% 54%, 62% 53%, 66% 57%, 66% 66%, 57% 64%, 51% 59%);
+ background: radial-gradient(ellipse at 55% 60%, #ffce6d60, transparent 12%);
+ mix-blend-mode: screen;
+ animation: acesso-luz 7s ease-in-out infinite alternate;
 }
 @keyframes acesso-luz {
- from { opacity: .48 }
- to { opacity: .9 }
+ from { opacity: .15; transform: translateX(-.15%) }
+ to { opacity: .8; transform: translateX(.2%) }
 }
 .acesso-cartao {
- width: min(100%, 430px);
- padding: clamp(20px, 5vw, 32px);
+ position: absolute;
+ top: 50%;
+ right: 7%;
+ transform: translateY(-45%);
+ width: min(40%, 420px);
+ max-height: calc(100% - 122px);
+ overflow: auto;
+ padding: clamp(16px, 3vw, 28px);
  border: 1px solid #53605a;
  border-radius: 22px;
  background: #151f22;
  box-shadow: 0 24px 70px #0006;
  font: 500 16px/1.35 system-ui, sans-serif;
 }
-.acesso-marca {
- margin: 0;
- color: #f7f5ee;
- font-size: clamp(34px, 9vw, 48px);
- font-weight: 850;
- letter-spacing: -.055em;
- line-height: 1.05;
- text-align: center;
-}
-.acesso-marca em { color: #ffce59; font-style: normal }
 .acesso-campo span {
  position: absolute;
  width: 1px;
@@ -69,7 +59,7 @@
  clip-path: inset(50%);
 }
 .acesso-cartao h2 {
- margin: 9px 0 24px;
+ margin: 0 0 20px;
  color: #c9d3d0;
  font-size: 1rem;
  font-weight: 600;
@@ -141,21 +131,50 @@
 }
 .acesso-registo { justify-content: center; margin-top: 4px }
 .acesso-registo button { border: 1px solid #9a7734; background: transparent; color: #ffce59 }
-#acesso-status { margin: 0; color: #ffe189; overflow-wrap: anywhere }
+#acesso-status {
+ width: fit-content;
+ margin: 8px 0 0 auto;
+ padding: 8px 12px;
+ border-radius: 8px;
+ color: #ffe189;
+ background: #140f0de8;
+ overflow-wrap: anywhere;
+}
 #acesso-status:empty { display: none }
+.acesso-comandos {
+ position: absolute;
+ z-index: 1;
+ top: 2.5%;
+ right: 2%;
+ max-width: 62%;
+}
 .acesso-acoes {
  display: flex;
  flex-wrap: wrap;
- justify-content: center;
+ justify-content: flex-end;
  gap: 8px;
- width: min(100%, 430px);
  font-size: 14px;
 }
-.acesso-acoes button { min-height: 44px; padding: 8px 12px; border: 1px solid #53605a; background: #151f22 }
+.acesso-acoes button { min-height: 44px; padding: 8px 12px; border: 1px solid #9a7734; background: #140f0de8 }
 .acesso-acoes button:hover, .acesso-registo button:hover { background: #253331 }
 .acesso-cartao .acesso-enviar:hover { background: #ffda7e }
 #acesso-overlay :is(button,input):focus-visible { outline: 2px solid #ffd43c; outline-offset: 3px }
 #acesso-overlay button:disabled { opacity: .65; cursor: wait }
+@media (max-width: 780px), (max-aspect-ratio: 5/4) {
+ .acesso-palco { width: 100%; aspect-ratio: auto }
+ .acesso-reflexo { display: none }
+ .acesso-comandos { position: static; max-width: none; margin: 16px 12px }
+ .acesso-acoes { justify-content: center }
+ #acesso-status { margin-right: auto }
+ .acesso-cartao {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(calc(100% - 32px), 420px);
+  max-height: none;
+  margin: 0 auto 20px;
+ }
+}
 @media (prefers-reduced-motion: reduce) {
- .acesso-palco::before { animation: none }
+ .acesso-reflexo { animation: none }
 }

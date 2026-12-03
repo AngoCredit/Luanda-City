@@ -5,6 +5,8 @@ const acessoInicial = (() => {
  const enviar = form.querySelector('[type=submit]');
  const visitante = dialogo.querySelector('#acesso-visitante');
  const continuar = dialogo.querySelector('#acesso-continuar');
+ const conta = dialogo.querySelector('#acesso-conta');
+ const cartao = dialogo.querySelector('#acesso-cartao');
  const estado = dialogo.querySelector('#acesso-status');
  const titulo = dialogo.querySelector('#acesso-titulo');
  const olho = form.querySelector('.acesso-olho');
@@ -62,6 +64,17 @@ const acessoInicial = (() => {
   recuperar: ['Recuperar palavra-passe', 'Enviar link'],
   nova: ['Nova palavra-passe', 'Guardar palavra-passe']
  };
+ function mostrarConta(abrir) {
+  cartao.hidden = !abrir;
+  conta.setAttribute('aria-expanded', String(abrir));
+  conta.textContent = abrir ? 'Voltar ao início' : 'A minha conta';
+  if (abrir) titulo.focus();
+  else {
+   campos.password.value = '';
+   estado.textContent = '';
+   conta.focus();
+  }
+ }
  function definirModo(novo) {
   modo = novo;
   const login = modo === 'entrar';
@@ -88,6 +101,7 @@ const acessoInicial = (() => {
   titulo.textContent = textos[modo][0];
   enviar.textContent = textos[modo][1];
   estado.textContent = '';
+  mostrarConta(true);
  }
  function mensagem(erro) {
   const codigo = erro.code;
@@ -97,12 +111,16 @@ const acessoInicial = (() => {
  }
  async function executar(acao) {
   if (ocupado) return;
-  ocupado = enviar.disabled = visitante.disabled = continuar.disabled = google.disabled = true;
+  ocupado = enviar.disabled = visitante.disabled = continuar.disabled = conta.disabled = google.disabled = true;
   estado.textContent = 'A aguardar…';
   try { await acao(await jogo) }
   catch (erro) { estado.textContent = mensagem(erro) }
-  finally { ocupado = enviar.disabled = visitante.disabled = continuar.disabled = google.disabled = false }
+  finally { ocupado = enviar.disabled = visitante.disabled = continuar.disabled = conta.disabled = google.disabled = false }
  }
+ conta.onclick = () => {
+  if (cartao.hidden) definirModo(modo === 'nova' && sessaoRetorno ? 'nova' : 'entrar');
+  else mostrarConta(false);
+ };
  olho.onclick = () => {
   const visivel = campos.password.type === 'password';
   campos.password.type = visivel ? 'text' : 'password';
