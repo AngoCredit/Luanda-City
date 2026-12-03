@@ -67,7 +67,7 @@ const acessoInicial = (() => {
  function mostrarConta(abrir) {
   cartao.hidden = !abrir;
   conta.setAttribute('aria-expanded', String(abrir));
-  conta.textContent = abrir ? 'Voltar ao início' : 'A minha conta';
+  conta.textContent = abrir ? 'Ocultar formulário' : 'A minha conta';
   if (abrir) titulo.focus();
   else {
    campos.password.value = '';

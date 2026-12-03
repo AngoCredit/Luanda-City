@@ -10,13 +10,14 @@
    <div class="acesso-acoes">
     <button type="button" id="acesso-musica" aria-pressed="false">Ativar som · 50%</button>
     <button type="button" id="acesso-continuar" hidden>Retomar sessão</button>
-    <button type="button" id="acesso-visitante" autofocus>Jogar como visitante</button>
-    <button type="button" id="acesso-conta" aria-controls="acesso-cartao" aria-expanded="false">A minha conta</button>
+    <button type="button" id="acesso-visitante">Jogar como visitante</button>
+    <button type="button" id="acesso-conta" aria-controls="acesso-cartao" aria-expanded="true">Ocultar formulário</button>
    </div>
    <p id="acesso-status" role="status" aria-live="polite"></p>
   </div>
-  <section id="acesso-cartao" class="acesso-cartao" aria-labelledby="acesso-titulo" hidden>
-   <h2 id="acesso-titulo" tabindex="-1">Acesso ao jogo</h2>
+  <section id="acesso-cartao" class="acesso-cartao" aria-labelledby="acesso-titulo">
+   <h1 class="acesso-marca">Luanda <em>City</em></h1>
+   <h2 id="acesso-titulo" tabindex="-1" autofocus>Acesso ao jogo</h2>
    <form id="acesso-form">
     <label class="acesso-campo" data-acesso-email>
      <span>Email</span>
