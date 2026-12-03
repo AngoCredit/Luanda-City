@@ -26,6 +26,7 @@ function criarTelemovel(abrirMapa,contactos,config){
    <p>Analógico esquerdo: movimento ou direção. Direito: câmara. L3: alternar corrida. R3: recentrar.</p>
    <p>✕ saltar · ○ agachar ou travão de mão · □ interagir · △ entrar ou sair do carro.</p>
    <p>L2 travar ou recuar · R2 acelerar · L1 mapa · R1 telemóvel · Options pausa.</p>
+   <p>Share ou Select alterna o plano da câmara.</p>
   </details>
  </section>
  <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>

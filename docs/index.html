@@ -81,6 +81,8 @@
   <button type="button" data-gesto="KeyC" aria-pressed="false">Agachar</button><button type="button" data-gesto="Space">Saltar</button>
  </div>
 </div>
+<button id="trocar-camera" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" hidden>Câmara</button>
+<div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><aside id="painel-jogo" hidden><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="acesso.js"></script>
 <script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js"></script><script src="servicos.js"></script><script src="som-cidade.js"></script><script src="trafego-regional.js"></script><script src="telefone.js"></script><script src="gps.js"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="toque.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
@@ -107,7 +109,7 @@ async function abrir(){
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas,v1Proximo,v1AnteriorA,v1AnteriorB;uniform vec2 v1Transicao;attribute vec2 v1UV;varying vec2 roupaUV;uniform float v1Ativo,v1Mistura;
  uniform vec2 abertura; uniform float rolagem,vapor,escalaVapor; varying vec3 localCarro;
  uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
- uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect;
+ uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect,planoProximo,projecao;
  uniform float sombra,altura,alturaModelo; varying vec3 color,world; varying float haze;
  void main(){
    roupaUV=v1UV;world=pos;localCarro=vec3(0.);
@@ -128,7 +130,7 @@ async function abrir(){
    float along=delta.x*orbit.x+delta.z*orbit.y;
    float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
    float up=delta.y*orbit.w-along*orbit.z;
-   gl_Position=vec4(right*1.55/aspect,up*1.55,depth*1.00013-2.,depth);
+   gl_Position=vec4(right*projecao/aspect,up*projecao,depth*(1.+.00013*planoProximo)-2.*planoProximo,depth);
    gl_PointSize=clamp(escalaVapor*col.x/max(.1,depth),1.,96.);
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
@@ -215,6 +217,24 @@ async function abrir(){
  document.addEventListener('keydown',somCidade.desbloquear,{capture:true});
  let yaw=2.78,pitch=.43,topView=false,pointer=null;
  const modeButton=document.querySelector('#camera-mode');
+ const planos=[
+  {nome:'Terceira pessoa',fator:1,abertura:1.55,angulo:0},
+  {nome:'Terceira pessoa próxima',fator:.64,abertura:1.5,angulo:-.035},
+  {nome:'Terceira pessoa afastada',fator:1.6,abertura:1.4,angulo:.07},
+  {nome:'Primeira pessoa',fator:0,abertura:1.35,angulo:0}
+ ];
+ let planoAtual=0,distanciaVisual=null,alturaVisual=null,aberturaVisual=null;
+ const avisoCamera=document.querySelector('#aviso-camera'),botaoCamera=document.querySelector('#trocar-camera');
+ let prazoCamera=0;
+ function trocarCamera(){
+  if(!(rua?.ativo||entrega?.ativo||walking)||servicos?.passageiro)return;
+  if(topView){setTop(false);planoAtual=0}
+  else planoAtual=(planoAtual+1)%planos.length;
+  avisoCamera.textContent=planos[planoAtual].nome;
+  avisoCamera.hidden=false;
+  prazoCamera=performance.now()+1650;
+ }
+ botaoCamera.onclick=trocarCamera;
  function setTop(value){topView=value;modeButton.textContent=value?'Voltar à vista 3D':'Vista de cima'}
  function olharCenario(dx,dy){
   if(!(dx||dy))return;
@@ -244,6 +264,9 @@ async function abrir(){
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
   if(acessoInicial.aberto||document.querySelector('#telefone[open],#gps[open]')||servicos?.passageiro)return;
+  if(e.code==='KeyV'&&!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+   e.preventDefault();if(!e.repeat)trocarCamera();return;
+  }
   if(rua?.input(e,true)||entrega?.tecla(e,true))return;
   if(e.code==='Escape'){e.preventDefault();toggle();return}
   if(panel||['SELECT','INPUT','BUTTON'].includes(document.activeElement?.tagName))return;
@@ -257,6 +280,7 @@ async function abrir(){
  canvas.onwheel=e=>{e.preventDefault();if(entrega?.ativo)return;h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))};
  const loc=name=>gl.getUniformLocation(prog,name);
  const sombra=loc('sombra'),altura=loc('altura'),orbit=loc('orbit'),center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
+ const planoProximo=loc('planoProximo'),projecao=loc('projecao');
  const buildingMesh=model.nodes.find(n=>n.name==="Edificios")?.mesh;
  const draw=model.meshes.flatMap((m,i)=>m.primitives.map(p=>({...p,building:i===buildingMesh}))).map(p=>{
  const a=model.accessors[p.attributes.POSITION],v=model.bufferViews[a.bufferView],c=model.accessors[p.attributes.COLOR_0];
@@ -655,7 +679,7 @@ window.addEventListener('pagehide',()=>{if(walking&&mode==='local'){me.pos=[x,z]
 const peopleBuffer=gl.createBuffer();
 const cloth={own:[.84,.21,.11],peer:[.09,.49,.52],skin:[.29,.135,.08],legs:[.04,.07,.095],hair:[.045,.032,.026]};
 const passadaVida=criarAndamento(),acoesVida=criarAcoesPe();
-function drawPeople(){
+function drawPeople(ocultarJogador=false){
  if(!walking)return;
  const vertices=[];
  function cube(cx,cy,cz,w,d,height,color){
@@ -676,9 +700,9 @@ function drawPeople(){
   cube(px,y+1.69,pz,.30,.27,.09,cloth.hair)
  }
  for(const p of peers)if(Math.hypot(p.pos[0]-x,p.pos[1]-z)<h*3)avatar(...p.pos,false,p.gestureUntil>clock(),outfits[p.outfit]);
- if(modelosBlender){
+ if(!ocultarJogador&&modelosBlender){
   modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),acoesVida);
- }else avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
+ }else if(!ocultarJogador)avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
@@ -815,12 +839,16 @@ function drawPeople(){
   }
   const menu=acessoInicial.aberto||telefone.open||gps.aberto;
   const dt=menu||servicos.passageiro||panel?0:tempo;
+  const emJogo=rua.ativo||!!entrega?.ativo||walking;
+  botaoCamera.hidden=!emJogo||menu||!!panel||!!servicos.passageiro;
+  if(!avisoCamera.hidden&&(t>=prazoCamera||botaoCamera.hidden))avisoCamera.hidden=true;
   if(menu){keys.clear();rua.soltar();entrega?.soltar()}
   if(dt){
    const partida=rua.ativo?rua:entrega?.ativo?entrega:null;
    if(premiu(9)){if(partida)partida.pausar();else abrirTelefone.click()}
    else{
     olharCenario(comando.camX*360*dt,comando.camY*290*dt);
+    if(premiu(8))trocarCamera();
     if(premiu(11)){if(partida)partida.recentrar();else {setTop(false);pitch=.43}}
     if(premiu(10)){if(rua.ativo)rua.alternarCorrida();else if(!entrega?.ativo&&walking)corridaCidade.alternar()}
     if(premiu(2))partida?.interagir();
@@ -870,10 +898,34 @@ function drawPeople(){
   trafego:Math.min(1,rua.pesoTrafego(posMundo)+trafegoRegional.proximidade)});
  const resolucao=Math.min(devicePixelRatio,modoToque.matches?1.5:Infinity)*definicoes.valores.qualidade/100;
  const w=Math.max(1,Math.round(canvas.clientWidth*resolucao)),y=Math.max(1,Math.round(canvas.clientHeight*resolucao));if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
- gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.uniform1f(altura,rua?.ativo?1.05+rua.altura:0);gl.uniform2f(center,x,z);gl.uniform1f(distance,h);gl.uniform1f(aspect,w/y);const angle=topView?Math.PI/2:pitch;gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
+ const plano=emJogo&&!topView&&!servicos.passageiro&&!rua.cinematica?planos[planoAtual]:planos[0];
+ const primeiraPessoa=plano.fator===0,emCarro=rua.conduzindo||!!entrega?.ativo;
+ const saltoVida=walking&&acoesVida.salto>=0?.49*Math.sin(Math.PI*acoesVida.salto/1.65):0;
+ const baseAltura=rua.ativo?1.05+rua.altura:walking?1.05+saltoVida:0;
+ const olhos=emCarro ? 1.42 : rua.ativo ? rua.olhos : (acoesVida.agachado?1.15:1.66)+saltoVida;
+ const baseDistancia=walking&&!topView?Math.min(h,8):h;
+ let alvoDistancia=baseDistancia*plano.fator;
+ const pitchPadrao=entrega?.ativo ? .32 : rua.conduzindo ? .20 : rua.ativo ? .155 : .43;
+ const angle=topView ? Math.PI/2 : primeiraPessoa ? Math.max(-.5,Math.min(.6,pitch-pitchPadrao)) : pitch+plano.angulo;
+ if(emJogo&&!topView&&!primeiraPessoa&&!rua.cinematica){
+  const dx=Math.sin(yaw)*Math.cos(angle),dz=Math.cos(yaw)*Math.cos(angle);
+  for(let d=2;d<alvoDistancia;d+=1.3){
+   if(piso.edificio(x+dx*d,z+dz*d)){alvoDistancia=Math.max(2,d-.5);break}
+  }
+ }
+ const mistura=emJogo&&!topView&&!rua.cinematica?1-Math.exp(-tempo*14):1;
+ distanciaVisual=distanciaVisual===null?alvoDistancia:distanciaVisual+(alvoDistancia-distanciaVisual)*mistura;
+ const alvoAltura=primeiraPessoa?olhos:baseAltura;
+ alturaVisual=alturaVisual===null?alvoAltura:alturaVisual+(alvoAltura-alturaVisual)*mistura;
+ aberturaVisual=aberturaVisual===null?plano.abertura:aberturaVisual+(plano.abertura-aberturaVisual)*mistura;
+ const ocultarJogador=primeiraPessoa||emJogo&&distanciaVisual<1.5;
+ gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+ gl.uniform1f(altura,alturaVisual);gl.uniform2f(center,x,z);gl.uniform1f(distance,distanciaVisual);gl.uniform1f(aspect,w/y);
+ gl.uniform1f(planoProximo,primeiraPessoa ? .065 : 1);gl.uniform1f(projecao,aberturaVisual);
+ gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
  luzes.atualizar(x,z);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
  drawSea(t,margem);
- gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua?.ativo)rua.draw(servicos.passageiro);else if(entrega?.ativo)entrega.desenhar();else if(!servicos.passageiro)drawPeople();
+ gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(servicos.passageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!servicos.passageiro)drawPeople(ocultarJogador);
  rua.desenharVida(posMundo,opacidade);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade);
  servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent=modoToque.matches?'Arrasta na zona esquerda do comando para andar. Toca em Correr para alternar a corrida. Com o polegar direito, arrasta o cenário para controlar a câmara.':'Arrasta para rodar e inclinar · WASD ou setas · Roda para zoom · Enter para falar · Esc para fechar';requestAnimationFrame(frame);

@@ -466,18 +466,20 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  function caixaPresa(){
   return fase===0?recolha?.t>=.5:fase===1&&!artigoGuardado&&!(recolha?.t>=.5)
  }
- function draw(passageiro=false){
+ function draw(passageiro=false,ocultarJogador=false){
+  const carroVisivel=!conduz||!ocultarJogador;
+  const pessoaVisivel=!conduz&&!passageiro&&!cena?.oculto&&!ocultarJogador;
   if(blender){
-   blender.sedan(carro,giroPneus,1);modelos.shadow(carro,1.08,2.38);
-   if(!conduz&&!passageiro&&!cena?.oculto){
+   if(carroVisivel){blender.sedan(carro,giroPneus,1);modelos.shadow(carro,1.08,2.38)}
+   if(pessoaVisivel){
     const mao=blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda,false,acoes);modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
     desenharCarga(mao)
    }
   }else{
-   modelos.car(carro);
-   if(!conduz&&!passageiro&&!cena?.oculto){modelos.person(pessoa,passo,[.13,.37,.31]);desenharCarga(null)}
+   if(carroVisivel)modelos.car(carro);
+   if(pessoaVisivel){modelos.person(pessoa,passo,[.13,.37,.31]);desenharCarga(null)}
   }
-  modelos.painels(carro);modelos.escape(carro);
+  if(carroVisivel){modelos.painels(carro);modelos.escape(carro)}
   if(fase===0&&!caixaPresa())modelos.parcel(recolha?.perto?{...origem,angle:recolha.angle}:origem);
   if(entregue||(fase===1&&recolha?.t>=.5))modelos.parcel(entregue||{...destino,angle:recolha.angle});if(fase!==2)modelos.beacon(alvos(),roda);
   modelos.person({...destino,x:destino.x+1.15},0,[.48,.21,.10]);
@@ -524,6 +526,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
   pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},
   get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando}},
+  get olhos(){return (pessoa?.y||0)+(acoes.agachado?1.13:1.65)},get cinematica(){return ativo&&!!cena},
   get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return ativo&&conduz},
   transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;soltar()},
   get ativo(){return ativo}

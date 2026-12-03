@@ -86,7 +86,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   const a=distancia<fim-5?Math.atan2(f.x-p.x,f.z-p.z):p.angle;angulo+=Math.atan2(Math.sin(a-angulo),Math.cos(a-angulo))*Math.min(1,6*dt);
   return {...p,yaw:angulo+Math.PI+giroCamera,pitch:inclinacao}
  }
- function desenhar(){
+ function desenhar(ocultarCarro=false){
   const verts=[];
   function caixa(p,ox,oy,oz,w,h,l,color){
    const si=Math.sin(p.angle),co=Math.cos(p.angle),corners=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]];
@@ -105,7 +105,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   if(!solto&&!terminou()){for(const u of [-2,2])caixa(destino,u,.01,0,.16,.09,12,[1,.57,.03]);
     for(const v of [-6,6])caixa(destino,0,.01,v,4,.09,.16,[1,.57,.03]);
     caixa(destino,3,0,0,.18,4,.18,[.9,.55,.08]);caixa(destino,3.5,3.3,0,1,.6,.1,[1,.6,.04])}
-  carro(solto||trecho(distancia,faixa),[.9,.24,.055],fase==='entregar');
+  if(!ocultarCarro)carro(solto||trecho(distancia,faixa),[.9,.24,.055],fase==='entregar');
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,verts.length/6)
  }

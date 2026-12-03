@@ -26,7 +26,14 @@
  }
  const porSetor=new Map();let central=new Map();
  const perto=(grid,x,z)=>(grid?.get(Math.floor(x/cell)+'_'+Math.floor(z/cell))||[]).some(t=>dentro(t,x,z));
+ function edificio(x,z){
+  if(perto(central,x,z))return true;
+  const ix=Math.floor(x/2000),iz=Math.floor(z/2000);
+  for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++)if(perto(porSetor.get(i+'_'+j)?.casas,x,z))return true;
+  return false
+ }
  return {
+  edificio,
   centro(file,start,model){
    const tris=[],view=new DataView(file);
    const node=model.nodes.find(n=>n.name==='Edificios');if(!node)return;
@@ -49,9 +56,7 @@
   },
   livre(x,z){
    const ix=Math.floor(x/2000),iz=Math.floor(z/2000),local=porSetor.get(ix+'_'+iz);
-   if(!local||!perto(local.terra,x,z)||perto(central,x,z))return false;
-   for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++)if(perto(porSetor.get(i+'_'+j)?.casas,x,z))return false;
-   return true
+   return !!local&&perto(local.terra,x,z)&&!edificio(x,z)
   }
  }
 }
