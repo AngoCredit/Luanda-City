@@ -4,7 +4,8 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  for(let i=1;i<pontos.length;i++)comprimentos.push(comprimentos[i-1]+Math.hypot(pontos[i][0]-pontos[i-1][0],pontos[i][1]-pontos[i-1][1]));
  const fim=comprimentos.at(-1), recolha=245, limite=130;
  let ativo=false, fase='', distancia=0, faixa=1.6, velocidade=0, tempo=0, danos=0, protecao=0, angulo=0, pausado=false,aviso='',avisoAte=0;
- let solto=null;const titulo=hud.querySelector('h2'),alternativa=hud.querySelector('[data-livre]');
+ let solto=null;const pneus={},rodas=streetModels(gl,pos,col);
+ const titulo=hud.querySelector('h2'),alternativa=hud.querySelector('[data-livre]');
  let giroCamera=0,inclinacao=.32,acelerando=false;
  const joystick=criarJoystick(hud.querySelector('[data-joystick]'),()=>true);
  const pedais=ligarPedais(hud.querySelectorAll('[data-pedal]'));
@@ -17,7 +18,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   return {x:a[0]+(b[0]-a[0])*t-dz*l,z:a[1]+(b[1]-a[1])*t+dx*l,angle:Math.atan2(dx,dz)};
  }
  function inicio(){
-  solto=null;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;soltar();angulo=trecho(0).angle;
+  solto=null;pneus.rodagem=pneus.esterco=0;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;soltar();angulo=trecho(0).angle;
   recentrar();hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
  }
  function alternar(){if(!ativo||terminou())return;pausado=!pausado;soltar();hud.querySelector('[data-pausa]').textContent=pausado?'Continuar':'Pausa';atualizar()}
@@ -66,6 +67,8 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
    const atrito=mao ? 24 : (acel || trav ? .45 : 2.4);
    velocidade=Math.sign(velocidade)*Math.max(0,Math.abs(velocidade)-atrito*dt);
    velocidade=Math.max(-4,Math.min(23,velocidade));
+   const antes=solto?{...solto}:trecho(distancia,faixa);
+   const velocidadeAntes=velocidade;
    if(solto){
     solto.angle-=direcao*Math.sign(velocidade)*Math.min(1.45,Math.abs(velocidade)*.18)*dt;
     const dx=Math.sin(solto.angle),dz=Math.cos(solto.angle),nx=solto.x+dx*velocidade*dt,nz=solto.z+dz*velocidade*dt;
@@ -77,6 +80,10 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
    if((distancia===0&&velocidade<0)||(distancia===fim&&velocidade>0))velocidade=0;
    }
    const posicao=solto||trecho(distancia,faixa);
+   const metros=Math.hypot(posicao.x-antes.x,posicao.z-antes.z)*Math.sign(velocidadeAntes);
+   const curva=anguloCircular(posicao.angle-antes.angle);
+   const esterco=estercoDoComando(direcao,velocidadeAntes)+(!solto&&metros?Math.atan(2.44*curva/metros):0);
+   animarPneus(pneus,metros,esterco,dt);
    if(dt>0&&!protecao&&viaturasMundo(posicao).some(outro=>tocaCarros(posicao,outro))){
     danos++;velocidade=0;protecao=3;aviso='Colisão · muda de faixa para ultrapassar.';avisoAte=tempo+2;
    }
@@ -96,7 +103,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
    }
   }
   function carro(p,tinta,carga){
-   const pneus=[.026,.03,.032];for(const u of [-.83,.83])for(const v of [-1.22,1.22])caixa(p,u,.02,v,.21,.56,.63,pneus);
+   for(const u of [-.83,.83])for(const v of [-1.22,1.22])rodas.wheel(p,u,v,.31,.105);
    caixa(p,0,.33,0,1.72,.57,3.8,tinta);caixa(p,0,.9,-.04,1.42,.56,1.78,[.13,.25,.30]);caixa(p,0,1.46,-.08,1.44,.09,1.45,tinta);
    for(const u of [-.55,.55]){caixa(p,u,.58,1.90,.32,.16,.08,[.96,.82,.43]);caixa(p,u,.60,-1.90,.35,.13,.08,[.76,.045,.02])}
    if(carga)caixa(p,0,.91,-1.40,.75,.45,.64,[.68,.37,.13])
@@ -105,7 +112,10 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   if(!solto&&!terminou()){for(const u of [-2,2])caixa(destino,u,.01,0,.16,.09,12,[1,.57,.03]);
     for(const v of [-6,6])caixa(destino,0,.01,v,4,.09,.16,[1,.57,.03]);
     caixa(destino,3,0,0,.18,4,.18,[.9,.55,.08]);caixa(destino,3.5,3.3,0,1,.6,.1,[1,.6,.04])}
-  if(!ocultarCarro)carro(solto||trecho(distancia,faixa),[.9,.24,.055],fase==='entregar');
+  if(!ocultarCarro){
+   carro({...(solto||trecho(distancia,faixa)),...pneus},[.9,.24,.055],fase==='entregar');
+   rodas.flush();
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,verts.length/6)
  }
@@ -127,6 +137,6 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
  return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get som(){
-  return {velocidade,motorLigado:ativo&&!pausado,acelerar:acelerando};
+  return {velocidade,motorLigado:ativo&&!pausado,acelerar:acelerando,esterco:pneus.esterco};
  }}
 }

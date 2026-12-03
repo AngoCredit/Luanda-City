@@ -84,7 +84,7 @@ function mostrarRotina(secao,{jogador,posicao,agora,acao,marcar,entrar}){
  if(!jogador){botao(secao,'Entrar em Vida em Luanda',entrar);return}
  const r={...rotinaInicial,...jogador.rotina};
  const saldo=document.createElement('p');saldo.className='rotina-saldo';
- saldo.textContent=jogador.balance+' créditos disponíveis';secao.append(saldo);
+ saldo.textContent=kwanza(jogador.balance)+' disponíveis';secao.append(saldo);
  const medidores=document.createElement('div');medidores.className='rotina-medidores';secao.append(medidores);
  for(const [texto,valor] of [['Saciedade',r.saciedade],['Energia',r.energia]]){
   const label=document.createElement('label'),bar=document.createElement('meter');
@@ -121,28 +121,28 @@ function mostrarRotina(secao,{jogador,posicao,agora,acao,marcar,entrar}){
  const ativo=r.turno&&turnosRotina[r.turno.id];
  if(ativo){
   const item=cartao(ativo.nome+' · Turno em curso',pontosRotina[ativo.local].name,pontosRotina[ativo.local]);
-  agendar(opcao(item,'Receber '+ativo.pagamento+' créditos','receber'),r.turno.ate);
+  agendar(opcao(item,'Receber '+kwanza(ativo.pagamento),'receber'),r.turno.ate);
  }else for(const [id,t] of Object.entries(turnosRotina)){
   if(r.estudo<t.estudo)continue;
-  const item=cartao(t.nome,pontosRotina[t.local].name+' · '+t.pagamento+' créditos por turno',pontosRotina[t.local]);
+  const item=cartao(t.nome,pontosRotina[t.local].name+' · '+kwanza(t.pagamento)+' por turno',pontosRotina[t.local]);
   opcao(item,'Trabalhar','trabalhar',id);
  }
  const casa={name:'Minha casa',x:jogador.home[0],z:jogador.home[1]};
  opcao(cartao('Descanso',casa.name,casa),'Descansar','descansar');
- opcao(cartao('Refeição',pontosRotina.cantina.name,pontosRotina.cantina),'Comer · 12 créditos','comer');
+ opcao(cartao('Refeição',pontosRotina.cantina.name,pontosRotina.cantina),'Comer · '+kwanza(12),'comer');
  if(!r.estudo){
   const item=cartao('Formação em logística',pontosRotina.faculdade.name,pontosRotina.faculdade);
   if(r.cursoAte)agendar(opcao(item,'Concluir formação','concluir'),r.cursoAte);
-  else opcao(item,'Inscrever · 38 créditos','estudar');
+  else opcao(item,'Inscrever · '+kwanza(38),'estudar');
  }
- const banco=cartao('Poupança',pontosRotina.banco.name+' · '+r.poupanca+' créditos depositados',pontosRotina.banco);
- opcao(banco,'Depositar 25','depositar','',jogador.balance<25);opcao(banco,'Levantar 25','levantar','',r.poupanca<25);
+ const banco=cartao('Poupança',pontosRotina.banco.name+' · '+kwanza(r.poupanca)+' depositados',pontosRotina.banco);
+ opcao(banco,'Depositar '+kwanza(25),'depositar','',jogador.balance<25);opcao(banco,'Levantar '+kwanza(25),'levantar','',r.poupanca<25);
  const quiosque=cartao('Quiosque',pontosRotina.quiosque.name,pontosRotina.quiosque);
  if(r.quiosqueEm)agendar(opcao(quiosque,'Recolher vendas','vendas'),r.quiosqueEm+900);
- else opcao(quiosque,'Abrir · 220 créditos','abrir');
+ else opcao(quiosque,'Abrir · '+kwanza(220),'abrir');
  const objetivo=cartao('Primeiros passos',Math.min(r.turnos,2)+'/2 turnos · '+r.estudo+'/1 formação');
  if(r.meta){const texto=document.createElement('small');texto.textContent='Objetivo concluído';objetivo.append(texto)}
- else opcao(objetivo,'Receber 45 créditos','objetivo','',r.turnos<2||!r.estudo);
+ else opcao(objetivo,'Receber '+kwanza(45),'objetivo','',r.turnos<2||!r.estudo);
  atualizarTemposRotina(secao,agora);
 }
 

@@ -26,13 +26,18 @@ function streetModels(gl,pos,col){
   for(let i=0;i<4;i++){const j=(i+1)%4;quad(p,base[i],base[j],top[j],top[i],c,.83)}
 
  }
- function wheel(p,x,z){
-  const direction=Math.sign(x),outer=x+.12*direction,inner=x-.12*direction;
+ function wheel(p,x,z,raio=.35,meiaLargura=.12){
+  const lado=Math.sign(x),outer=meiaLargura*lado,inner=-outer;
+  const giro=((p.rodagem??0)/raio)%(2*Math.PI),altura=raio+.02;
+  const esterco=z>0?(p.esterco??0):0,ce=Math.cos(esterco),se=Math.sin(esterco);
+  const local=(u,y,v)=>[x+u*ce+v*se,y+altura,z-u*se+v*ce];
+  const ring=(u,a,r)=>local(u,Math.cos(a)*r,Math.sin(a)*r);
+  const centro=local(outer,0,0),aro=outer+.007*lado;
   for(let i=0;i<16;i++){
-   const a=i*Math.PI/8,b=(i+1)*Math.PI/8,ring=(side,angle,r)=>[side,.37+Math.cos(angle)*r,z+Math.sin(angle)*r];
-   quad(p,ring(inner,a,.35),ring(inner,b,.35),ring(outer,b,.35),ring(outer,a,.35),[.023,.026,.030]);
-   face(p,[outer,.37,z],ring(outer,a,.35),ring(outer,b,.35),[.035,.04,.046]);
-   face(p,[outer+.007*direction,.37,z],ring(outer+.007*direction,a,.216),ring(outer+.007*direction,b,.216),i%2?[.32,.35,.37]:[.12,.14,.16])
+   const a=i*Math.PI/8+giro,b=a+Math.PI/8;
+   quad(p,ring(inner,a,raio),ring(inner,b,raio),ring(outer,b,raio),ring(outer,a,raio),[.023,.026,.030]);
+   face(p,centro,ring(outer,a,raio),ring(outer,b,raio),[.035,.04,.046]);
+   face(p,local(aro,0,0),ring(aro,a,raio*.62),ring(aro,b,raio*.62),i%2?[.32,.35,.37]:[.12,.14,.16])
   }
  }
  function shadow(p,rx,rz){
@@ -225,5 +230,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

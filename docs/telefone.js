@@ -1,11 +1,10 @@
-function criarTelemovel(abrirMapa,contactos,config){
+function criarTelemovel(abrirMapa,config){
  const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent=modoToque.matches?'Telemóvel':'Telemóvel · T';
  const dlg=document.createElement('dialog');dlg.id='telefone';dlg.setAttribute('aria-labelledby','telefone-titulo');
  dlg.innerHTML=`<header class="telefone-topo"><div><small data-hora></small><h2 id="telefone-titulo">Luanda Link</h2></div><button data-fechar aria-label="Fechar telemóvel">×</button></header>
  <div class="telefone-corpo"><section data-inicio><nav aria-label="Aplicações">
   <button data-mapa><i class="app-mapa" aria-hidden="true">⌖</i>Mapa</button>
   <button data-jogo><i class="app-jogo" aria-hidden="true">▰</i>Jogo</button>
-  <button data-amigos><i class="app-amigos" aria-hidden="true">✦</i>Amigos</button>
   <button data-servicos><i class="app-servicos" aria-hidden="true">◈</i>Serviços</button>
   <button data-definicoes><i class="app-def" aria-hidden="true">⚙</i>Definições</button>
   <a href="https://wa.me/351936924849" target="_blank" rel="noopener noreferrer"><i class="app-suporte" aria-hidden="true">↗</i>Suporte</a>
@@ -32,14 +31,13 @@ function criarTelemovel(abrirMapa,contactos,config){
    <p>L2 + □ ativa a capoeira quando estás a pé e parado.</p>
   </details>
  </section>
- <section data-contactos hidden><h3>Amigos do jogo</h3><p role="status"></p><ul></ul></section>
  <section data-lista hidden><h3>Serviços da cidade</h3><p>Pede assistência ou viaja de candongueiro entre paragens.</p>
  <label>Serviço <select data-tipo></select></label><label hidden>Paragem de origem <select data-origem></select></label><label>Destino da viagem <select data-destino></select></label>
  <button data-solicitar>Solicitar serviço</button><button data-atender hidden></button><button data-cancelar hidden>Cancelar pedido</button>
  <output aria-live="polite"></output><small data-bolsa></small></section></div>
  <footer><button data-voltar hidden>‹ Aplicações</button><span aria-hidden="true"></span></footer>`;
  document.body.append(botao,dlg);
- const amigos=dlg.querySelector('[data-contactos]'),servicos=dlg.querySelector('[data-lista]'),lista=amigos.querySelector('ul'),estado=amigos.querySelector('p');
+ const servicos=dlg.querySelector('[data-lista]');
  const inicio=dlg.querySelector('[data-inicio]'),controlos=dlg.querySelector('[data-controlos]'),
   ajustes=dlg.querySelector('[data-config]'),voltar=dlg.querySelector('[data-voltar]');
  const painelJogo=document.querySelector('#painel-jogo');
@@ -47,9 +45,9 @@ function criarTelemovel(abrirMapa,contactos,config){
  painelJogo.hidden=false;
  const corpo=dlg.querySelector('.telefone-corpo'),grelha=inicio.querySelector('nav');
  const aplicacoes=new Map();
- let pedido=0,appEmCurso=null;
+ let appEmCurso=null;
  function abrirApp(app){
-  pedido++;appEmCurso?.abort();appEmCurso=null;
+  appEmCurso?.abort();appEmCurso=null;
   for(const secao of corpo.children)secao.hidden=secao!==app;
   voltar.hidden=app===inicio;
   dlg.querySelector('.telefone-corpo').scrollTop=0;
@@ -98,19 +96,10 @@ function criarTelemovel(abrirMapa,contactos,config){
   sincronizar();
  };
  ajustes.querySelector('[data-restaurar]').onclick=()=>{config.restaurar();sincronizar()};
- dlg.querySelector('[data-amigos]').onclick=async()=>{
-  abrirApp(amigos);
-  const atual=pedido;lista.replaceChildren();estado.textContent='A carregar contactos…';
-  try{const rows=await contactos();if(atual!==pedido)return;
-   if(rows===null){estado.textContent='Entra na tua conta em Vida em Luanda para veres os teus amigos.';return}
-   estado.textContent=rows.length?'':'Ainda não tens amizades aceites.';
-   for(const {nome} of rows){const li=document.createElement('li');li.textContent=nome;lista.append(li)}
-  }catch{if(atual===pedido)estado.textContent='Não foi possível carregar os contactos. Toca em Amigos para tentar novamente.'}
- };
- dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyT'&&!e.repeat){e.preventDefault();dlg.close()}});
+ dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyT'&&!e.repeat&&!e.target.closest('input,textarea,[contenteditable=true]')){e.preventDefault();dlg.close()}});
  dlg.onclose=()=>{
   if(dlg.open)return;
-  pedido++;appEmCurso?.abort();appEmCurso=null;lista.replaceChildren();
+  appEmCurso?.abort();appEmCurso=null;
   if(!document.querySelector('dialog[open]'))document.querySelector('body>canvas').focus();
  };
  window.addEventListener('keydown',e=>{

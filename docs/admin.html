@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css"></head>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css?revisao=2"></head>
 <body><header><a href="./">Luanda City</a><span>Administração</span><button id="sair" hidden>Sair</button></header>
 <main><form id="login"><h1>Acesso à gestão</h1><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Palavra-passe<input name="senha" type="password" autocomplete="current-password" required></label><div class="acoes"><button value="login">Entrar</button><button class="sec" value="registo">Criar conta</button></div></form>
 <p id="estado" role="status"></p><section id="painel" hidden><div class="titulo"><h1>Gestão do jogo</h1><button id="atualizar" class="sec">Atualizar</button></div>
@@ -19,6 +19,19 @@
  <label>Mostrar publicidade na frota<input id="taxi-ativo" type="checkbox"></label>
  <button type="button" class="sec" id="taxi-retirar">Retirar imagem da campanha</button>
 </section>
+<section class="config-taxi"><h2>Som do jogo</h2><div id="gestao-som"></div></section>
+<section class="config-taxi"><h2>Missões da cidade</h2><p id="estado-catalogo-missao">Escolhe no catálogo os dois locais de cada missão.</p>
+<datalist id="locais-missao"></datalist><div id="lista-missoes"></div><button type="button" class="sec" id="adicionar-missao">Adicionar missão</button></section>
 </fieldset><button>Guardar alterações</button></form>
+<details id="gestao-carros" class="historico"><summary>Catálogo de carros</summary>
+<p>Exporta o carro para GLB com a frente no eixo +Z. Usa materiais de cor simples e rodas em peças independentes. O ficheiro .blend fica guardado como fonte.</p>
+<ul id="lista-carros"></ul><button id="novo-carro" type="button" class="sec">Novo carro</button>
+<form id="form-carro"><label>Nome do carro<input name="nome" required maxlength="80"></label>
+<label>Preço (AOA)<input name="preco" type="number" min="1" max="10000000" required></label>
+<label>Modelo usado no jogo<select name="modelo"><option value="glb">GLB carregado abaixo</option><option value="sedan">Sedan Luanda</option><option value="hiace">Hiace</option></select></label>
+<label>Ficheiro Blender (.blend)<input name="blend" type="file" accept=".blend"></label>
+<label>Modelo para o jogo (.glb)<input name="glb" type="file" accept=".glb"></label>
+<label>Disponível para compra<input name="ativo" type="checkbox" checked></label>
+<p id="estado-catalogo-carros" role="status"></p><button>Guardar carro</button></form></details>
 <section class="historico"><h2>Histórico de alterações</h2><ol id="lista"></ol></section></section></main>
-<script src="supabase-config.js"></script><script src="mundo.js"></script><script src="admin.js?revisao=2"></script></body></html>
+<script src="supabase-config.js"></script><script src="mundo.js?revisao=2"></script><script src="apps-cidade.js"></script><script src="admin-missoes.js"></script><script src="carro-glb.js"></script><script src="admin-carros.js"></script><script src="admin.js?revisao=4"></script></body></html>

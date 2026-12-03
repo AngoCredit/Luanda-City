@@ -97,3 +97,26 @@
 #telefone [data-biscates] output { color: #ffd26b }
 #telefone [data-biscates] button:disabled { opacity: .58; cursor: default }
 #telefone .tarefas-acoes { display: flex; flex-wrap: wrap; gap: 7px }
+
+#telefone .app-online { background:#a6e2b9 }
+#telefone .app-missoes { background:#f6cb82 }
+#telefone :is([data-missoes],.social-lista) article { border-top:1px solid #6b97896b; padding:10px 0 }
+#telefone :is([data-missoes],.social-lista) h4 { margin:0 0 5px }
+#telefone :is([data-missoes],.social-lista) p { color:#b7d4cb; margin:4px 0 8px }
+#telefone [data-missoes] button:disabled { opacity:.58; cursor:default }
+#telefone .social-mensagens { min-height:110px; max-height:240px; overflow:auto; margin:10px 0; display:grid; gap:5px }
+#telefone .social-mensagens p { width:fit-content; max-width:90%; margin:0; border-radius:9px; background:#274443; padding:7px 10px; white-space:pre-wrap; overflow-wrap:anywhere; color:#f1faf5 }
+#telefone .social-mensagens .minha { justify-self:end; background:#315749 }
+#telefone .social-enviar { display:flex; gap:5px }
+#telefone .social-enviar input { flex:1; min-width:0; border-radius:8px; border:1px solid #6b9789; background:#102422; color:#f2fffc; padding:8px }
+#nomes-online { position:fixed; inset:0; z-index:2; pointer-events:none }
+#nomes-online span { position:absolute; transform:translate(-50%,-100%); background:#142429dc; color:#fff1cf; border:1px solid #ffc47091; border-radius:6px; padding:2px 6px; font-size:11px; white-space:nowrap; max-width:160px; overflow:hidden; text-overflow:ellipsis }
+#gps .gps-legenda i { width:7px; height:7px; border-radius:50%; background:#ffbf63; flex:none }
+#gps .gps-legenda b:nth-of-type(1) { background:#b6c7cb }
+#gps .gps-legenda b:nth-of-type(2) { background:#6a7a83 }
+#gps .gps-legenda b:nth-of-type(3) { background:#426b7c }
+#telefone .app-garagem { background:#99bded }
+#telefone .garagem-lista article { border-top:1px solid #6b97896b; padding:10px 0 }
+#telefone .garagem-lista h4 { margin:0 0 4px }
+#telefone .garagem-lista p { margin:5px 0; color:#b7d4cb }
+#gps .gps-legenda { flex-wrap:wrap }

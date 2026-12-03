@@ -9,7 +9,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
  function posicao(e,orientacao=e.angulo){
   const [x,z]=coord(e.a),[u,v]=coord(e.b);
   const d=e.t/e.comprimento, c=Math.cos(orientacao),s=Math.sin(orientacao);
-  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo};
+  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo,rodagem:e.rodagem,esterco:e.esterco};
  }
  function criar(i,j,peao,n){
   const lista=nos(i,j), candidatos=[];
@@ -78,8 +78,12 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
   const orientacao=anterior.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*5);
   const novo=posicao(e,orientacao);
   if(!peao||livre(novo.x,novo.z)){
+   if(peao)e.passo+=distancia(anterior,novo)*5.2;
+   else{
+    pneusDoTrajeto(e,anterior,novo,dt);
+    novo.rodagem=e.rodagem;novo.esterco=e.esterco;
+   }
    e.pos=novo;
-   e.passo+=distancia(anterior,novo)*5.2;
   }else{
    // Um passeio encostado a um edifício usa o outro lado da mesma rua.
    const lado=e.lado;e.lado=-lado;
@@ -112,7 +116,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
     if(cidadao(e.pos,e.passo,e.id,e.vel>.12))modelos.shadow(e.pos,.30,.23);
     else modelos.person(e.pos,e.passo,e.cor)
    }
-   else if(e.tipo==='taxi'&&taxi)taxi(e.pos,0,1);
+   else if(e.tipo==='taxi'&&taxi)taxi(e.pos);
    else if(e.tipo==='taxi')modelos.taxi(e.pos);
    else modelos.car(e.pos,e.cor);
    modelos.flush();

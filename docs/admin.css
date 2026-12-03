@@ -10,3 +10,5 @@ fieldset{border:1px solid #879990;padding:1rem;margin:1rem 0}#mundo{display:grid
 .config-taxi { margin-top: 24px; padding-top: 18px; border-top: 1px solid #cfd7cb }
 #taxi-amostra { display: block; width: min(100%, 512px); aspect-ratio: 8 / 3; object-fit: contain; border-radius: 8px; background: #253538 }
 #taxi-amostra[hidden] { display: none }
+#gestao-som,.campos-missao{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+#lista-missoes fieldset{margin-top:12px;border-radius:8px}

@@ -99,9 +99,21 @@ const editorTaxi=(()=>{
   return imagem?{ativo:ativo.checked,texto:'',cor:'#19282d',imagem}:null
  }}
 })();
+const cadastro=fetch('estabelecimentos.json').then(r=>r.json());
+const locaisDoMapa=fetch('locais.json').then(r=>r.json()).then(locais=>locais.map(p=>({
+ ...p,x:(p.lon-13.2305)*110007.2,z:(-8.8085-p.lat)*111320
+})));
+const editorMissoes=criarEditorMissoes(Promise.all([locaisDoMapa,cadastro]).then(([locais,pontos])=>catalogoApps(locais,pontos)));
+const sons=new Map();
+for(const [id,nome] of Object.entries({ativo:'Som ativo',geral:'Volume geral (%)',ambiente:'Cidade e mar (%)',
+ motor:'Motor e rodagem (%)',efeitos:'Passos, derrapagens e impactos (%)',radio:'Rádio (%)'})){
+ const l=document.createElement('label'),i=document.createElement('input');
+ i.type=id==='ativo'?'checkbox':'number';i.min=0;i.max=100;i.required=i.type==='number';
+ l.textContent=nome;l.append(i);el('gestao-som').append(l);sons.set(id,i);
+}
 const editorMundo=(()=>{
  const box=el('mundo'),inputs=new Map(),select=el('categoria'),local=el('estabelecimento');
- let banners={},cadastro=[],disponivel=false;
+ let banners={},estabelecimentos=[],disponivel=false;
  for(const [key,nome,padrao,min,max] of opcoesMundo){
   const label=document.createElement('label'),input=document.createElement('input');
   input.type=typeof padrao==='boolean'?'checkbox':'number';if(min){input.min=min;input.max=max;input.required=true}
@@ -118,7 +130,7 @@ const editorMundo=(()=>{
  function lista(){
   const anterior=local.value,q=el('procurar').value.toLocaleLowerCase('pt');
   local.replaceChildren(new Option('Toda a categoria',''));
-  for(const [id,tipo,nome,x,z] of cadastro)if(tipo===select.value&&(nome+' '+id).toLocaleLowerCase('pt').includes(q))
+  for(const [id,tipo,nome,x,z] of estabelecimentos)if(tipo===select.value&&(nome+' '+id).toLocaleLowerCase('pt').includes(q))
    local.add(new Option((nome||tiposLocal[tipo])+' · '+id+' ('+x+', '+z+')',id));
   if(Array.from(local.options).some(o=>o.value===anterior))local.value=anterior;ver()
  }
@@ -128,15 +140,17 @@ const editorMundo=(()=>{
  }
  for(const k of ['ativo','texto','cor','imagem'])campo(k).oninput=gerir;
  el('repor-banner').onclick=()=>{delete banners[chave()];ver()};
- fetch('estabelecimentos.json').then(r=>r.json()).then(v=>{cadastro=v;lista()}).catch(()=>{el('amostra').textContent='Catálogo indisponível. Recarrega o painel.'});
+ cadastro.then(v=>{estabelecimentos=v;lista()}).catch(()=>{el('amostra').textContent='Catálogo indisponível. Recarrega o painel.'});
  return {mostrar(cfg){
   disponivel=Object.hasOwn(cfg,'mundo');el('config-mundo').disabled=!disponivel;
   el('aviso-mundo').hidden=disponivel;banners=structuredClone(cfg.mundo?.banners||{});
   editorTaxi.mostrar(banners[publicidadeTaxi.chave]);
+  editorMissoes.mostrar(cfg.mundo?.missoes);
+  for(const [id,input] of sons)input[id==='ativo'?'checked':'value']=cfg.mundo?.som?.[id]??somMundoPadrao[id];
   for(const [k,,v] of opcoesMundo){const i=inputs.get(k);i[typeof v==='boolean'?'checked':'value']=cfg.mundo?.[k]??v}ver()
  },async ler(){
   if(!disponivel)return {};
-  const mundo={banners};
+  const mundo={banners,missoes:editorMissoes.ler(),som:Object.fromEntries([...sons].map(([id,i])=>[id,id==='ativo'?i.checked:i.valueAsNumber]))};
   const campanha=await editorTaxi.ler();
   if(campanha)banners[publicidadeTaxi.chave]=campanha;
   else delete banners[publicidadeTaxi.chave];
@@ -200,3 +214,28 @@ el('definicoes').onsubmit=e=>{e.preventDefault();executar(async()=>{
  mostrar(resposta);return 'Alterações guardadas.'
 })};
 el('sair').onclick=()=>executar(async()=>{try{await post('/auth/v1/logout?scope=local',{})}finally{sessao(null);el('painel').hidden=true;el('sair').hidden=true;el('login').hidden=false}});
+
+criarAdminCarros({
+ executar,
+ async pedido(dados=null){await confirmarSessao();return post('/rest/v1/rpc/luanda_admin_carros',{dados})},
+ async enviar(ficheiro,formato){
+  const maximo=formato==='glb'?10485760:52428800;
+  if(!ficheiro.name.toLowerCase().endsWith('.'+formato)||ficheiro.size<12||ficheiro.size>maximo)
+   throw Error('Escolhe um '+formato+' até '+maximo/1048576+' MB.');
+  const bytes=await ficheiro.arrayBuffer();
+  if(formato==='glb')empacotarCarroGlb(bytes);
+  await confirmarSessao();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+   x=>x.toString(16).padStart(2,'0')).join('');
+  const caminho='carros/'+hash+'.'+formato;
+  const r=await fetch(luandaCloud.url+'/storage/v1/object/luanda-carros-'+formato+'/'+caminho,{
+   method:'POST',headers:{apikey:luandaCloud.key,Authorization:'Bearer '+token,'x-upsert':'false',
+    'Content-Type':formato==='glb'?'model/gltf-binary':'application/octet-stream'},body:ficheiro,signal:AbortSignal.timeout(60000)
+  });
+  if(!r.ok){
+   const erro=await r.json().catch(()=>({}));
+   if(r.status!==409&&Number(erro.statusCode)!==409)throw Error(erro.message||'Não foi possível enviar o carro.');
+  }
+  return caminho;
+ }
+});

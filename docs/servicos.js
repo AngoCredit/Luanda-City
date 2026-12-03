@@ -142,6 +142,7 @@
   if(pedido.dono!==identidade()){cancelarPedido(false);return}
   const p=pedido;
   if(p.fase!=='espera'){
+   const antes={...p.pos};
    let restantes=dt*(viagem(p.tipo)?14:12);
    while(restantes>0&&p.i<p.rota.length){
     const [x,z]=p.rota[p.i],dx=x-p.pos.x,dz=z-p.pos.z,len=Math.hypot(dx,dz);
@@ -149,12 +150,13 @@
     if(len<=restantes){p.pos.x=x;p.pos.z=z;p.i++;restantes-=len}
     else{p.pos.x+=dx*restantes/len;p.pos.z+=dz*restantes/len;restantes=0}
    }
+   pneusDoTrajeto(p.pos,antes,p.pos,dt);
    if(p.fase==='viagem')transportar(p.pos,p.i===p.rota.length);
    if(p.i===p.rota.length){
     if(p.fase==='viagem'){concluir();return}
     p.fase='espera';atualizar()
    }
-  }
+  }else animarPneus(p.pos,0,0,dt);
   tempoUI-=dt;if(tempoUI<=0){tempoUI=.4;mostrarPercurso(p);atualizar()}
  }
  function desenhar(){

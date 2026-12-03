@@ -323,7 +323,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(conduz)cameraManual=1.6;
  }
  function recentrar(){camera=(conduz?carro.angle:pessoa.angle)+Math.PI;inclinacao=cameraManual=0}
- let roda=0,giroPneus=0,amplitudePasso=0;
+ let roda=0,amplitudePasso=0;
  function step(dt,comando){
   const k=(a,b)=>keys.has(a)||keys.has(b)||pedais.has(a);
   const acelerar=Math.max(Number(k('KeyW','ArrowUp')),conduz?comando.acelerar:0);
@@ -369,8 +369,9 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
      impactoServico=(serv&&tocaCarros(teste,serv))||viaturasRegionais().some(v=>tocaCarros(teste,v));
      if(!passavel||colidido||impactoServico)break
     }
-    if(passavel&&!colidido&&!impactoServico){
-     carro.x=nx;carro.z=nz;carro.angle=a;giroPneus+=vel*dt/.34
+    const avancou=passavel&&!colidido&&!impactoServico;
+    if(avancou){
+     carro.x=nx;carro.z=nz;carro.angle=a
     }else{
      let impacto=Math.abs(old),lado=side||1;
      if(colidido){const outro=posicao(colidido);
@@ -381,6 +382,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
      vel=impacto>3?-old*.16:0;
      if(!seguro&&impacto>4){seguro=1.3;dano++;iniciarCapotamento(carro,impacto,lado);if(carro.giro){carro.giro.recuo=-old*.16;vel=0}dizer(carro.giro?'O carro capotou.':'Colisão · recua para recuperar.')}
     }
+    animarPneus(carro,avancou?vel*dt:0,estercoDoComando(side,vel),dt);
     cameraManual=Math.max(0,cameraManual-dt);
     if(!cameraManual){
      const ideal=carro.angle+Math.PI;camera+=Math.atan2(Math.sin(ideal-camera),Math.cos(ideal-camera))*Math.min(1,dt*5);
@@ -424,25 +426,26 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    const p=ponto(v.d),a=v.viragem*Math.PI,c=Math.cos(p.angle),s=Math.sin(p.angle);
    const l=v.sentido*1.72*Math.cos(a),f=v.sentido*1.72*Math.sin(a);
    return {...p,x:p.x-l*c+f*s,z:p.z+l*s+f*c,
-    angle:Math.atan2(v.sentido*(Math.cos(a)*s+Math.sin(a)*c),v.sentido*(Math.cos(a)*c-Math.sin(a)*s)),tipo:v.tipo};
+    angle:Math.atan2(v.sentido*(Math.cos(a)*s+Math.sin(a)*c),v.sentido*(Math.cos(a)*c-Math.sin(a)*s)),tipo:v.tipo,rodagem:v.rodagem,esterco:v.esterco};
   }
   const p=ponto(v.d,v.sentido*1.72);
   if(v.sentido<0)p.angle+=Math.PI;
-  return {...p,tipo:v.tipo,rolagem:v.rolagem,elevacao:v.elevacao,giro:v.giro,virado:v.virado}
+  return {...p,tipo:v.tipo,rolagem:v.rolagem,elevacao:v.elevacao,giro:v.giro,virado:v.virado,rodagem:v.rodagem,esterco:v.esterco}
  }
  function moverTrafego(dt,observador){
   const anterior=frota.map(v=>v.d);
   for(const [i,v] of frota.entries()){
    if(v.giro){avancarCapotamento(v,dt);continue}
    if(v.virado)continue;
-   if(v.espera>0){v.espera=Math.max(0,v.espera-dt);continue}
+   if(v.espera>0){v.espera=Math.max(0,v.espera-dt);animarPneus(v,0,0,dt);continue}
    if(v.viragem!==undefined){
-    const anterior=v.viragem;
+    const anterior=v.viragem,poseAnterior=posicao(v);
     v.viragem=Math.min(1,anterior+dt*.52);
     const p=posicao(v);
     if((carro&&ativo&&tocaCarros(p,carro))||frota.some(o=>o!==v&&tocaCarros(p,posicao(o)))){
-     v.viragem=anterior;continue;
+     v.viragem=anterior;animarPneus(v,0,0,dt);continue;
     }
+    pneusDoTrajeto(v,poseAnterior,p,dt);
     if(v.viragem===1){delete v.viragem;v.sentido*=-1;v.atendeu=false;v.vel=2;}
     continue;
    }
@@ -468,9 +471,10 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    v.d=Math.max(0,Math.min(percurso,v.d+v.sentido*Math.min(limite,v.vel*dt)));
    const proximo=posicao(v),serv=servicoAtual();
    if((carro&&ativo&&tocaCarros(proximo,carro))||frota.some(o=>o!==v&&tocaCarros(proximo,posicao(o)))||(serv&&tocaCarros(proximo,serv))){
-    v.d=anteriorD;v.vel=0;continue
+    v.d=anteriorD;v.vel=0;animarPneus(v,0,0,dt);continue
    }
    if(parar&&paragem-v.d<.08){v.d=paragem;v.vel=0;v.espera=5;v.atendeu=true}
+   pneusDoTrajeto(v,pos,posicao(v),dt);
    if((v.sentido<0&&v.d===0)||(v.sentido>0&&v.d===percurso))v.viragem=0;
   }
  }
@@ -482,7 +486,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   const carroVisivel=!conduz||!ocultarJogador;
   const pessoaVisivel=!conduz&&!passageiro&&!cena?.oculto&&!ocultarJogador;
   if(blender){
-   if(carroVisivel){blender.sedan(carro,giroPneus,1);modelos.shadow(carro,1.08,2.38)}
+   if(carroVisivel){(blender.carroJogador??blender.sedan)(carro);modelos.shadow(carro,1.08,2.38)}
    if(pessoaVisivel){
     const mao=blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda,false,acoes);modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
     desenharCarga(mao)
@@ -511,7 +515,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    if(visivel<.01)continue;
    opacidade(visivel);modelos.escape(p);
    if(v.tipo==='autocarro')modelos.autocarro(p);
-   else if(v.tipo==='taxi'&&taxiModelo)taxiModelo(p,tempoMundo,1);
+   else if(v.tipo==='taxi'&&taxiModelo)taxiModelo(p);
    else if(v.tipo==='taxi')modelos.taxi(p);
    else modelos.car(p,[.13,.19,.23]);
    modelos.flush();
@@ -542,7 +546,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   viaturas(c){return frota.map(posicao).filter(p=>distancia(p,c)<55)},
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
   pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},
-  get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando}},
+  get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando,esterco:carro?.esterco,passoPe:ativo&&!conduz&&apoiado&&amplitudePasso>.22?passo:null}},
   get olhos(){return (pessoa?.y||0)+(acoes.agachado?1.13:1.65)},get cinematica(){return ativo&&!!cena},
   get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return ativo&&conduz},
   transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;soltar()},
