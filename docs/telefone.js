@@ -46,6 +46,7 @@ function criarTelemovel(abrirMapa,contactos,config){
  controlos.append(painelJogo);
  painelJogo.hidden=false;
  const corpo=dlg.querySelector('.telefone-corpo'),grelha=inicio.querySelector('nav');
+ const aplicacoes=new Map();
  let pedido=0,appEmCurso=null;
  function abrirApp(app){
   pedido++;appEmCurso?.abort();appEmCurso=null;
@@ -67,11 +68,15 @@ function criarTelemovel(abrirMapa,contactos,config){
   botao.type='button';botao.setAttribute('data-app-'+id,'');
   marca.className='app-'+id;marca.setAttribute('aria-hidden','true');marca.textContent=icone;
   botao.append(marca,nome);grelha.append(botao);
-  botao.onclick=()=>{
-   abrirApp(secao);appEmCurso=new AbortController();
-   abrir(secao,appEmCurso.signal);
-  };
+  aplicacoes.set(id,{secao,abrir});
+  botao.onclick=()=>abrirAplicacao(id);
   return secao;
+ }
+ function abrirAplicacao(id){
+  const app=aplicacoes.get(id);
+  if(!app)return;
+  abrirApp(app.secao);appEmCurso=new AbortController();
+  app.abrir(app.secao,appEmCurso.signal);
  }
  dlg.querySelector('[data-jogo]').onclick=()=>abrirApp(controlos);
  dlg.querySelector('[data-mapa]').onclick=()=>{dlg.close();abrirMapa()};
@@ -113,5 +118,5 @@ function criarTelemovel(abrirMapa,contactos,config){
    e.preventDefault();e.stopImmediatePropagation();abrir()
   }
  },true);
- return {dlg,registarAplicacao}
+ return {dlg,registarAplicacao,abrirAplicacao}
 }

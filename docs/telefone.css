@@ -88,3 +88,12 @@
 #telefone [data-penaltis] canvas { width: 100%; height: auto; border-radius: 12px }
 #telefone .penaltis-acoes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 10px 0 }
 #telefone .penaltis-acoes button { min-width: 0; padding-inline: 5px }
+
+#telefone .app-agenda { background: #d7bcf6 }
+#telefone .app-biscates { background: #93d6ad }
+#telefone :is([data-agenda],[data-biscates]) article { border-top: 1px solid #6b97896b; padding: 11px 0 }
+#telefone :is([data-agenda],[data-biscates]) h4 { margin: 3px 0 6px; font-size: 15px }
+#telefone :is([data-agenda],[data-biscates]) :is(p,small) { color: #b7d4cb; font-size: 13px }
+#telefone [data-biscates] output { color: #ffd26b }
+#telefone [data-biscates] button:disabled { opacity: .58; cursor: default }
+#telefone .tarefas-acoes { display: flex; flex-wrap: wrap; gap: 7px }

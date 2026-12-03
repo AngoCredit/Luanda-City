@@ -72,7 +72,7 @@ const editorTaxi=(()=>{
  function definir(ad){
   versaoImagem++;preparacao=ficheiro=null;entrada.value='';entrada.setCustomValidity('');
   imagem=ad?.imagem||'';ativo.checked=!!imagem&&ad?.ativo!==false;
-  mostrarImagem(imagem);estado.textContent=padrao;
+  mostrarImagem(imagem);estado.textContent=imagem?(ativo.checked?'Campanha publicada.':'Imagem guardada · campanha desativada.'):padrao;
  }
  el('taxi-retirar').onclick=()=>definir(null);
  return {mostrar:definir,async ler(){
@@ -189,6 +189,14 @@ el('login').onsubmit=e=>{
 el('atualizar').onclick=()=>executar(async()=>{mostrar(await painel())});
 el('definicoes').onsubmit=e=>{e.preventDefault();executar(async()=>{
  const valores={};for(const c of campos){const i=e.target.elements[c.key];valores[c.key]=c.type==='checkbox'?i.checked:c.type==='number'?i.valueAsNumber:i.value}
- mostrar(await painel({versao:revisao,mudancas:{...valores,...await editorMundo.ler()}}));return 'Alterações guardadas.'
+ const mundo=await editorMundo.ler(),resposta=await painel({versao:revisao,mudancas:{...valores,...mundo}});
+ if(Object.hasOwn(mundo,'mundo')){
+  const esperada=mundo.mundo.banners[publicidadeTaxi.chave],gravada=resposta.config?.mundo?.banners?.[publicidadeTaxi.chave];
+  if(esperada?.imagem!==gravada?.imagem||esperada?.ativo!==gravada?.ativo){
+   if(Number.isInteger(resposta.config?.revisao))revisao=resposta.config.revisao;
+   throw Error('A campanha do táxi ainda não foi publicada. Verifica a configuração e volta a guardar.');
+  }
+ }
+ mostrar(resposta);return 'Alterações guardadas.'
 })};
 el('sair').onclick=()=>executar(async()=>{try{await post('/auth/v1/logout?scope=local',{})}finally{sessao(null);el('painel').hidden=true;el('sair').hidden=true;el('login').hidden=false}});

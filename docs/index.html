@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
-<link rel="stylesheet" href="telefone.css?revisao=3">
+<link rel="stylesheet" href="telefone.css?revisao=4">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
   <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
@@ -86,11 +86,11 @@
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><aside id="painel-jogo" hidden><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="acesso.js"></script>
 <script src="cidadaos.js?revisao=2"></script>
-<script src="apps-cidade.js"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
+<script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js"></script>
 <script src="caes.js"></script>
-<script src="taxi-publicidade.js"></script>
-<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js?revisao=2"></script><script src="servicos.js?revisao=2"></script><script src="som-cidade.js"></script><script src="trafego-regional.js"></script><script src="telefone.js?revisao=4"></script><script src="gps.js?revisao=3"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="toque.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
+<script src="taxi-publicidade.js?revisao=2"></script>
+<script src="protagonista.js"></script><script src="blender.js"></script><script src="rua-modelos.js?revisao=2"></script><script src="servicos.js?revisao=2"></script><script src="som-cidade.js"></script><script src="trafego-regional.js"></script><script src="telefone.js?revisao=5"></script><script src="gps.js?revisao=3"></script><script src="radio.js"></script><script src="andamento.js"></script><script src="mundo.js"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js"></script><script src="toque.js"></script><script src="rua.js"></script><script src="piso.js"></script><script src="entrega.js"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -803,35 +803,48 @@ function drawPeople(ocultarJogador=false){
  const estabelecimentos=await (await fetch("estabelecimentos.json")).json();
  const publicidade=await criarPublicidade(gl,prog,pos,col,estabelecimentos);
  const gps=criarGPS(redeDados,locais,document.querySelector("#rua"),region.places);
- const {dlg:telefone,registarAplicacao}=criarTelemovel(()=>gps.abrirEm(x,z,yaw,!!rua?.ativo),async()=>{
+ const {dlg:telefone,registarAplicacao,abrirAplicacao}=criarTelemovel(()=>gps.abrirEm(x,z,yaw,!!rua?.ativo),async()=>{
   if(!session||mode==='local')return null;
   return cloudCall('/rest/v1/rpc/luanda_contactos',{},await tokenJogador())
  },definicoes);
  const marcarNaCidade=ponto=>{telefone.close();gps.abrirEm(x,z,yaw,!!rua?.ativo);gps.marcar(ponto)};
  const contextoApps={
-  catalogo:catalogoApps(locais,estabelecimentos),posicao:()=>({x,z}),marcar:marcarNaCidade,
+  catalogo:catalogoApps(locais,estabelecimentos),posicao:()=>({x,z}),marcar:marcarNaCidade,agora:clock,
   progresso:criarProgressoApps(()=>walking&&me?{id:me.id,online:mode==='online'}:null,
    async(path,dados,metodo)=>cloudCall(path,dados,await tokenJogador(),metodo))
  };
+ async function entrarNoModoVida(){
+  telefone.close();
+  try{if(!session||!await entrarNaVida())toggle('vida')}
+  catch(e){note(e.message);toggle('vida')}
+ }
+ async function acaoDaPersonagem(endpoint,acao,opcao,alterar){
+  if(!walking||!me)throw Error('Entra em Vida em Luanda.');
+  if(busy)throw Error('Aguarda a ação anterior.');
+  busy=true;stateVersion++;
+  try{
+   if(mode==='online'){
+    me=await cloudCall('/rest/v1/rpc/'+endpoint,{acao,opcao,px:x,pz:z},await tokenJogador());
+   }else{
+    me=alterar(me,acao,opcao,{x,z},clock());
+    save();
+   }
+  }finally{busy=false}
+ }
+ registarAplicacao({id:'agenda',nome:'Agenda',icone:'▦',abrir:criarAppAgenda({...contextoApps,abrirAplicacao})});
+ registarAplicacao({id:'biscates',nome:'Biscates',icone:'▣',abrir:criarAppBiscates({
+  ...contextoApps,jogador:()=>walking?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
+  agir:(acao,opcao)=>acaoDaPersonagem('luanda_biscate',acao,opcao,
+   (perfil,tipo,alvo,pos,agora)=>progredirBiscate(perfil,tipo,alvo,pos,agora,contextoApps.catalogo))
+ })});
  registarAplicacao({id:'roteiros',nome:'Roteiros',icone:'⌖',abrir:criarAppRoteiros(contextoApps)});
  registarAplicacao({id:'penaltis',nome:'Penáltis',icone:'⚽',abrir:criarAppPenaltis(contextoApps)});
- function atualizarRotina(secao){
+ function atualizarRotina(secao,sinal){
   mostrarRotina(secao,{jogador:walking?me:null,posicao:{x,z},agora:clock(),
-   entrar:async()=>{telefone.close();try{if(!session||!await entrarNaVida())toggle('vida')}catch(e){note(e.message);toggle('vida')}},
-   marcar:marcarNaCidade,
+   entrar:entrarNoModoVida,marcar:marcarNaCidade,
    acao:async (acao,opcao)=>{
-    if(!walking||busy)return;
-    busy=true;stateVersion++;
-    try{
-     if(mode==='online'){
-      const dados=await cloudCall('/rest/v1/rpc/luanda_rotina',{acao,opcao,px:x,pz:z},await tokenJogador());
-      me=dados;
-     }else{
-      me=progredirRotina(me,acao,opcao,{x,z},clock());
-      save();
-     }
-     if(telefone.open&&!secao.hidden)atualizarRotina(secao);
-    }finally{busy=false}
+    await acaoDaPersonagem('luanda_rotina',acao,opcao,progredirRotina);
+    if(!sinal.aborted)atualizarRotina(secao,sinal)
    }
   });
  }
@@ -847,10 +860,31 @@ function drawPeople(ocultarJogador=false){
  // O Hiace foi exportado com o eixo longitudinal invertido em relação ao
  // renderer; esta rotação alinha a frente com o sentido da estrada.
  const letreirosTaxi=modelosBlender?.taxi?criarLetreirosTaxi(gl,prog,pos,col):null;
+ if(letreirosTaxi){
+  letreirosTaxi.atualizar(configuracaoCidade.mundo.banners?.[publicidadeTaxi.chave]);
+  const consulta=new URLSearchParams({id:'eq.1',select:'campanha:mundo->banners->taxi-hiace'});
+  let pedidoBanner=false;
+  async function atualizarBannerTaxi(){
+   if(document.hidden||pedidoBanner)return;
+   pedidoBanner=true;
+   try{
+    const r=await fetch(luandaCloud.url+'/rest/v1/luanda_config?'+consulta,{
+     headers:{apikey:luandaCloud.key},cache:'no-store',signal:AbortSignal.timeout(6000)
+    });
+    if(r.ok){
+     const [config]=await r.json();
+     if(config&&Object.hasOwn(config,'campanha'))letreirosTaxi.atualizar(config.campanha);
+    }
+   }catch{}finally{pedidoBanner=false}
+  }
+  void atualizarBannerTaxi();
+  setInterval(atualizarBannerTaxi,25000);
+  document.addEventListener('visibilitychange',atualizarBannerTaxi);
+ }
  const taxiHiace=letreirosTaxi?((p,fase,intensidade)=>{
   const taxi={...p,angle:p.angle+Math.PI};
   modelosBlender.taxi(taxi,fase,intensidade);
-  if(Math.hypot(p.x-x,p.z-z)<145)letreirosTaxi(taxi);
+  if(Math.hypot(p.x-x,p.z-z)<145)letreirosTaxi.desenhar(taxi);
  }):null;
  let trafegoRegional;
  const viaturasRegionais=()=>trafegoRegional?.viaturas({x,z})||[];

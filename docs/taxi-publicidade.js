@@ -19,23 +19,36 @@ function criarLetreirosTaxi(gl,programa,pos,col){
  c.strokeText('TÁXI',256,65);
  c.fillStyle='#fff9e6';c.fillText('TÁXI',256,65);
  carregar(nome,simbolo);
- const ad=configuracaoCidade.mundo.banners?.[publicidadeTaxi.chave];
  const origem=luandaCloud.url+'/storage/v1/object/public/'+publicidadeTaxi.bucket+'/hiace/';
- let pronto=false;
- if(ad?.ativo&&ad.imagem?.startsWith(origem)){
+ let carregada='',emCurso='',versao=0;
+ function atualizar(ad){
+  const url=ad?.ativo&&typeof ad.imagem==='string'&&ad.imagem.startsWith(origem)?ad.imagem:'';
+  if(!url){carregada='';emCurso='';versao++;return}
+  if(url===emCurso)return;
+  if(url===carregada){if(emCurso){emCurso='';versao++}return}
+  const atual=++versao;
+  emCurso=url;
   const imagem=new Image();
   imagem.crossOrigin='anonymous';
-  imagem.onload=()=>{carregar(campanha,imagem);pronto=true};
-  imagem.src=ad.imagem;
+  imagem.onload=()=>{
+   if(atual!==versao)return;
+   carregar(campanha,imagem);carregada=url;emCurso='';
+  };
+  imagem.onerror=()=>{
+   if(atual===versao)emCurso='';
+  };
+  imagem.src=url;
  }
  const uv=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
  const lateral=[-1,1].flatMap(lado=>uv.map(([u,v])=>[lado*.826,.94-v*.32,lado*(.78-1.42*u),u,v]));
  const vidro=Array.from({length:8},(_,faixa)=>uv.map(([u,v])=>{
   const s=(faixa+u)/8,d=s*2-1;
-  return [d*.545,1.645-.410*v,2.156+.073*v-.041*d*d,s,v];
+  // Follow the tapered rear glass with a small outward offset to prevent depth overlap.
+  const x=d*(.510+.051*v),y=1.64-.40*v;
+  return [x,y,2.169+.173*(1.64-y)-.143*x*x,s,v];
  })).flat();
  const pontos=new Float32Array((lateral.length+vidro.length)*6);
- return function desenhar(p){
+ function desenhar(p){
   const cos=Math.cos(p.angle),sin=Math.sin(p.angle);
   let i=0;
   function transformar(malha){
@@ -47,7 +60,7 @@ function criarLetreirosTaxi(gl,programa,pos,col){
    }
   }
   transformar(lateral);
-  if(pronto)transformar(vidro);
+  if(carregada)transformar(vidro);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,pontos.subarray(0,i),gl.STREAM_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);
@@ -58,7 +71,7 @@ function criarLetreirosTaxi(gl,programa,pos,col){
   gl.uniform1f(modo,2);
   gl.bindTexture(gl.TEXTURE_2D,nome);
   gl.drawArrays(gl.TRIANGLES,0,lateral.length);
-  if(pronto){
+  if(carregada){
    gl.bindTexture(gl.TEXTURE_2D,campanha);
    gl.drawArrays(gl.TRIANGLES,lateral.length,vidro.length);
   }
@@ -66,4 +79,5 @@ function criarLetreirosTaxi(gl,programa,pos,col){
   gl.activeTexture(gl.TEXTURE0);
   gl.disable(gl.BLEND);
  }
+ return {desenhar,atualizar};
 }
