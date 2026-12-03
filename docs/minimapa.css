@@ -3,6 +3,8 @@
  --mapa-hud-largura: clamp(170px,20vw,226px);
  --mapa-hud-esquerda: max(18px,env(safe-area-inset-left));
  --mapa-hud-margem: max(18px,env(safe-area-inset-bottom));
+ --acao-hud-tamanho: 46px;
+ --acao-hud-direita: max(18px,env(safe-area-inset-right));
 }
 #minimapa {
  position: fixed; z-index: 3; left: var(--mapa-hud-esquerda); bottom: var(--mapa-hud-margem);
@@ -50,11 +52,31 @@
 body:not(:has(#minimapa:not([hidden]))) #territorio { visibility: hidden }
 #territorio small { display: block; color: #bdcfc9; font-size: 11px }
 #territorio strong { display: block; color: #f7d99b; font-size: 15px; margin-top: 2px }
+.acao-hud {
+ position: fixed; z-index: 4; bottom: max(84px,calc(env(safe-area-inset-bottom) + 64px)); right: var(--acao-hud-direita);
+ display: grid; place-items: center; width: var(--acao-hud-tamanho); height: var(--acao-hud-tamanho);
+ margin: 0; padding: 0; border: 1px solid #6f9c95; border-radius: 14px; color: #a7efdb;
+ background: linear-gradient(150deg,#244346,#102124); box-shadow: inset 0 1px #e6fffa1f, 0 4px 12px #08151966;
+ touch-action: manipulation;
+}
+.acao-hud[hidden] { display: none }
+.acao-hud:hover { border-color: #b7dad2; background: linear-gradient(150deg,#31575a,#183235) }
+.acao-hud:focus-visible { outline: 2px solid #f7d99b; outline-offset: 3px }
+#trocar-camera { right: calc(var(--acao-hud-direita) + var(--acao-hud-tamanho) + 7px); color: #f7d99b }
+.icone-camera, .icone-telefone { position: relative; display: block; border: 2px solid currentColor }
+.icone-camera { width: 23px; height: 15px; border-radius: 4px; margin-top: 3px }
+.icone-camera::before, .icone-camera::after, .icone-telefone::before, .icone-telefone::after { content: ''; position: absolute }
+.icone-camera::before { width: 8px; height: 8px; inset: 50% auto auto 50%; transform: translate(-50%,-50%); border: 1.5px solid currentColor; border-radius: 50% }
+.icone-camera::after { width: 8px; height: 4px; top: -6px; left: 3px; border: 2px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0 }
+.icone-telefone { width: 14px; height: 22px; border-radius: 4px }
+.icone-telefone::before, .icone-telefone::after { left: 50%; transform: translateX(-50%); height: 1.5px; background: currentColor; border-radius: 2px }
+.icone-telefone::before { top: 2px; width: 4px }
+.icone-telefone::after { bottom: 2px; width: 5px }
 .rua-nav { bottom: calc(var(--mapa-hud-margem) + var(--mapa-hud-altura) + 8px) }
 @media (pointer: coarse) {
  #viatura-proxima { bottom: calc(var(--toque-rodape) + 52px); max-width: 46vw }
  :root { --mapa-hud-altura: 111px; --mapa-hud-largura: clamp(123px,35vw,158px) }
- body { --mapa-hud-esquerda: var(--toque-esquerda) }
+ body { --mapa-hud-esquerda: var(--toque-esquerda); --acao-hud-direita: var(--toque-direita) }
  #minimapa { top: var(--toque-topo); bottom: auto }
  #hud-jogador {
   top: var(--toque-topo); right: var(--toque-direita); gap: 5px; padding: 5px 6px;
@@ -62,8 +84,7 @@ body:not(:has(#minimapa:not([hidden]))) #territorio { visibility: hidden }
  }
  #hud-jogador strong { font-size: 12px }
  #hud-jogador [data-online] { padding-inline: 5px; font-size: 11px }
- #abrir-telefone, #trocar-camera { top: calc(var(--toque-topo) + 39px); padding-inline: 8px; font-size: 12px }
- #trocar-camera { right: calc(var(--toque-direita) + 82px) }
+ .acao-hud { top: calc(var(--toque-topo) + 39px); bottom: auto }
  #territorio {
   top: calc(var(--toque-topo) + 91px); bottom: auto; padding: 5px 8px;
   max-width: min(42vw,calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 8px));

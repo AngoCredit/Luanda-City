@@ -19,11 +19,6 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
 #aviso-global{position:fixed;z-index:3;top:3px;left:50%;transform:translateX(-50%);max-width:45vw;background:#13382f;color:white;padding:5px 12px;border-radius:5px;overflow-wrap:anywhere;pointer-events:none}
 #telefone [data-lista] label,#telefone [data-lista] output,#telefone [data-bolsa]{display:block;margin:10px 0}#telefone [data-lista] label[hidden]{display:none}#telefone select{width:100%;padding:6px}#pedido-ativo{position:fixed;bottom:140px;right:12px;max-width:45vw;z-index:2;background:#16352f;color:white;border:1px solid #78b49e;border-radius:6px;padding:5px 9px}
 #ambiente-luanda{position:fixed;top:3px;left:8px;max-width:48vw;padding:2px 6px;border-radius:4px;background:#102026cc;color:#edf2f2;font:11px system-ui;z-index:2}#ambiente-luanda a{color:inherit}@media(max-width:600px){#ambiente-luanda{top:auto;bottom:2px;font-size:9px}}
-#trocar-camera {
- position: fixed; right: 16px; bottom: 140px; z-index: 4; min-height: 44px; margin: 0;
- padding: 8px 13px; border: 1px solid #59998b; border-radius: 22px;
- color: #f2fffc; background: #112725; font: 700 13px system-ui;
-}
 #aviso-camera {
  position: fixed; left: 50%; top: 62px; z-index: 5; transform: translateX(-50%);
  width: max-content; max-width: 62vw; pointer-events: none; padding: 6px 12px;
@@ -129,6 +124,5 @@ aside label+a{display:block}aside label+a[hidden]{display:none}
  #aviso-global { top: calc(var(--toque-topo) + 102px); left: auto; right: var(--toque-direita); transform: none; font-size: 11px }
  #pedido-ativo { bottom: auto; top: calc(var(--toque-topo) + 160px); right: var(--toque-direita); font-size: 11px; max-width: 40vw }
  #ambiente-luanda { position: static; display: block; max-width: none; margin: 0 0 8px; padding: 0; background: none; font-size: 12px }
- #trocar-camera { top: var(--toque-topo); right: calc(var(--toque-direita) + 99px); bottom: auto }
  #aviso-camera { top: auto; bottom: calc(var(--toque-rodape) + 165px) }
 }

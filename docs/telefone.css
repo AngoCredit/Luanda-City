@@ -1,7 +1,3 @@
-#abrir-telefone {
- position: fixed; bottom: 86px; right: 16px; z-index: 4; min-height: 42px; padding: 8px 14px; border-radius: 22px;
- color: #f2fffc; background: #112725; border: 1px solid #59998b; font-weight: 700;
-}
 #telefone {
  position: fixed; inset: auto max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;
  width: min(390px, calc(100vw - 32px)); max-height: min(690px, calc(100dvh - 32px));
@@ -57,7 +53,6 @@
 #telefone #painel-jogo select, #telefone #vida-status { display: block; width: 100%; max-width: none }
 #telefone #painel-jogo :is(a,small,#estado) { color: #bddbd3; font-size: 12px }
 @media (pointer: coarse) {
- #abrir-telefone { bottom: auto; top: var(--toque-topo); right: var(--toque-direita); min-height: 44px; margin: 0; font-size: 13px }
  #telefone { inset-inline: 0; margin-inline: auto }
 }
 #gps .gps-legenda { display: flex; gap: .45em; align-items: center; margin: 3px 4px 0 0; color: #b6c4c6 }

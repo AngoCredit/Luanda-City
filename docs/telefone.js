@@ -1,5 +1,12 @@
 function criarTelemovel(abrirMapa,config){
- const botao=document.createElement('button');botao.id='abrir-telefone';botao.textContent=modoToque.matches?'Telemóvel':'Telemóvel · T';
+ const botao=document.createElement('button');
+ botao.id='abrir-telefone';botao.type='button';botao.className='acao-hud';
+ botao.setAttribute('aria-label','Abrir telemóvel');
+ botao.setAttribute('aria-keyshortcuts','T');
+ botao.setAttribute('aria-controls','telefone');
+ botao.setAttribute('aria-haspopup','dialog');
+ botao.title='Abrir telemóvel · T';
+ botao.innerHTML='<span class="icone-telefone" aria-hidden="true"></span>';
  const dlg=document.createElement('dialog');dlg.id='telefone';dlg.setAttribute('aria-labelledby','telefone-titulo');
  dlg.innerHTML=`<header class="telefone-topo"><div><small data-hora></small><h2 id="telefone-titulo">Luanda Link</h2></div><button data-fechar aria-label="Fechar telemóvel">×</button></header>
  <div class="telefone-corpo"><section data-inicio><nav aria-label="Aplicações">
