@@ -1,8 +1,8 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Luanda City · Grande Luanda</title>
-<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=3"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
+<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=4"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=5">
-<link rel="stylesheet" href="minimapa.css">
+<link rel="stylesheet" href="minimapa.css?revisao=2">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
   <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
@@ -50,7 +50,11 @@
  </div>
  <audio id="acesso-audio" src="assets/interlude-luanda-city.mp3" preload="auto" loop></audio>
 </dialog>
-<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas><div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div>
+<canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas>
+<div id="hud-jogador" role="group" aria-label="Jogador e sessão" hidden>
+ <strong data-jogador></strong><span data-online role="status" aria-atomic="true">— online</span>
+</div>
+<div id="territorio" role="status" aria-atomic="true" hidden><small></small><strong></strong></div>
 <section id="rua" hidden>
  <div class="rua-job">
   <h2>Entrega na Marginal</h2><strong data-tarefa></strong><p data-leitura></p>
@@ -84,7 +88,7 @@
 <button id="viatura-proxima" type="button" aria-keyshortcuts="F" hidden></button>
 <button id="trocar-camera" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" hidden>Câmara</button>
 <div id="aviso-camera" role="status" hidden></div>
-<div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><aside id="painel-jogo" hidden><button id="jogar-rua">Entrar na rua</button><button id="iniciar-entrega" disabled>Jogar · Entrega na Marginal</button><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><button id="vida-abrir">Vida em Luanda</button><span id="vida-status"></span><a href="admin.html">Administração</a> · <label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
+<div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="acesso.js"></script>
 <script src="cidadaos.js?revisao=2"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=2"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
@@ -387,7 +391,7 @@ function mostrarTerritorio(t){
   x>=o&&x<=e&&z>=n&&z<=s&&contemPonto(aneis[0],x,z)&&!aneis.slice(1).some(anel=>contemPonto(anel,x,z)));
  const perto=(!zona||zona.tipo==='Município')?referenciaProxima(zona?.nome,x,z):null;
  const nome=perto?perto[2]:zona?.nome;
- const descricao=perto?perto[4]+' · Bairro e arredores':zona?.tipo;
+ const descricao=perto?perto[4]:zona?.tipo;
  const id=nome?descricao+' '+nome:'';
  if(id===territorioAtual)return;
  territorioAtual=id;aviso.hidden=!nome;if(!nome)return;
@@ -497,6 +501,38 @@ function toggle(page=''){
  if(page) renderPanel();else canvas.focus()
 }
 const cloud=window.luandaCloud;
+const hudJogador=document.querySelector('#hud-jogador');
+const nomeJogador=hudJogador.querySelector('[data-jogador]'),estadoOnline=hudJogador.querySelector('[data-online]');
+const formatoOnline=new Intl.NumberFormat('pt-AO');
+let consultaOnline=-Infinity,ultimaContagem=-Infinity,contagemEmCurso=false;
+async function atualizarTotalOnline(){
+ if(hudJogador.hidden||document.hidden||contagemEmCurso||performance.now()-consultaOnline<9500)return;
+ consultaOnline=performance.now();contagemEmCurso=true;
+ try{
+  const [linha]=await cloudCall('/rest/v1/luanda_online?select=total',undefined,undefined,'GET');
+  const total=linha?.total;
+  if(!Number.isSafeInteger(total)||total<0)throw Error('Contagem indisponível');
+  ultimaContagem=performance.now();
+  const rotulo=formatoOnline.format(total)+' online';
+  if(estadoOnline.textContent!==rotulo)estadoOnline.textContent=rotulo;
+  estadoOnline.classList.toggle('com-jogadores',total>0);
+ }catch{
+  if(performance.now()-ultimaContagem>30000){
+   estadoOnline.classList.remove('com-jogadores');
+   if(estadoOnline.textContent!=='— online')estadoOnline.textContent='— online';
+  }
+ }finally{contagemEmCurso=false}
+}
+setInterval(atualizarTotalOnline,10000);
+document.addEventListener('visibilitychange',atualizarTotalOnline);
+function atualizarHudJogador(mostrar){
+ const aparecer=mostrar&&hudJogador.hidden;
+ hudJogador.hidden=!mostrar;
+ if(!mostrar)return;
+ const nome=(temPersonagem()&&me.name)||'Visitante';
+ if(nomeJogador.textContent!==nome){nomeJogador.textContent=nome;nomeJogador.title=nome}
+ if(aparecer)void atualizarTotalOnline()
+}
 const sessionKey='luanda.cloud.session';
 let session=null,refreshing,lembrarSessao=false;
 try{
@@ -696,9 +732,6 @@ controls.onsubmit=async e=>{
    await criarPersonagemOnline(name,registo.nascimento,outfit);
   }
  }catch(err){note(err.message)}finally{busy=false}
-};
-document.querySelector('#vida-abrir').onclick=()=>{
- document.querySelector('#telefone')?.close();toggle(panel==='vida'?'':'vida')
 };
 setInterval(async()=>{
  if(busy)return;
@@ -1032,7 +1065,6 @@ function drawPeople(ocultarJogador=false){
   if(walking&&me){me.pos=[x,z];save();walking=false}
   telefone.close();toggle();setTop(false);keys.clear();rua.inicio();canvas.focus();
  }
- document.querySelector('#jogar-rua').onclick=entrarRua;
  function entrarViaturaLivre(){
   if(!walking||rua.ativo||entrega?.ativo||servicos.passageiro||acoesVida.salto>=0||panel||telefone.open||gps.aberto)return;
   if(rua.entrarLivre({x,z,angle:passadaVida.rumo})){
@@ -1062,6 +1094,7 @@ function drawPeople(ocultarJogador=false){
   const menu=acessoInicial.aberto||telefone.open||gps.aberto;
   const dt=menu||servicos.passageiro||panel?0:tempo;
   const emJogo=rua.ativo||!!entrega?.ativo||walking;
+  atualizarHudJogador(!menu&&!panel);
   botaoCamera.hidden=!emJogo||menu||!!panel||!!servicos.passageiro;
   if(!avisoCamera.hidden&&(t>=prazoCamera||botaoCamera.hidden))avisoCamera.hidden=true;
   if(menu){keys.clear();rua.soltar();entrega?.soltar()}

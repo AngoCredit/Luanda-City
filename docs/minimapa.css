@@ -1,10 +1,12 @@
 :root {
  --mapa-hud-altura: 156px;
+ --mapa-hud-largura: clamp(170px,20vw,226px);
+ --mapa-hud-esquerda: max(18px,env(safe-area-inset-left));
  --mapa-hud-margem: max(18px,env(safe-area-inset-bottom));
 }
 #minimapa {
- position: fixed; z-index: 3; left: max(18px,env(safe-area-inset-left)); bottom: var(--mapa-hud-margem);
- width: clamp(170px,20vw,226px); height: var(--mapa-hud-altura); padding: 0; margin: 0;
+ position: fixed; z-index: 3; left: var(--mapa-hud-esquerda); bottom: var(--mapa-hud-margem);
+ width: var(--mapa-hud-largura); height: var(--mapa-hud-altura); padding: 0; margin: 0;
  display: flex; flex-direction: column; overflow: hidden; border: 1px solid #9dbbb99c; border-radius: 12px;
  background: #10191e; color: #e9f5ee; box-shadow: 0 6px 24px #08151988; text-align: left;
 }
@@ -24,17 +26,57 @@
 }
 .minimapa-barra b { font-weight: inherit }
 .minimapa-barra small { color: #efdabc; font: inherit; font-variant-numeric: tabular-nums }
+#hud-jogador, #territorio {
+ position: fixed; z-index: 3; padding: 7px 10px; border: 1px solid #9dbbb966; border-radius: 9px;
+ background: #14262be8; box-shadow: 0 4px 16px #08151966; font: 650 12px/1.2 system-ui,sans-serif;
+ color: #e9f5ee;
+}
+#hud-jogador {
+ top: max(18px,env(safe-area-inset-top)); right: max(18px,env(safe-area-inset-right));
+ display: flex; align-items: center; gap: 8px; max-width: min(45vw,320px);
+}
+#hud-jogador[hidden] { display: none }
+#hud-jogador strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+#hud-jogador [data-online] {
+ display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 7px; border-radius: 6px;
+ color: #d3eadc; background: #203d40; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+#hud-jogador [data-online]::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #a7b6b3 }
+#hud-jogador .com-jogadores::before { background: #8de2af }
+#territorio {
+ left: calc(var(--mapa-hud-esquerda) + var(--mapa-hud-largura) + 8px); bottom: var(--mapa-hud-margem);
+ max-width: min(38vw,240px); pointer-events: none; overflow-wrap: anywhere;
+}
+body:not(:has(#minimapa:not([hidden]))) #territorio { visibility: hidden }
+#territorio small { display: block; color: #bdcfc9; font-size: 11px }
+#territorio strong { display: block; color: #f7d99b; font-size: 15px; margin-top: 2px }
 .rua-nav { bottom: calc(var(--mapa-hud-margem) + var(--mapa-hud-altura) + 8px) }
 @media (pointer: coarse) {
  #viatura-proxima { bottom: calc(var(--toque-rodape) + 52px); max-width: 46vw }
- :root { --mapa-hud-altura: 111px }
- #minimapa { top: var(--toque-topo); bottom: auto; left: var(--toque-esquerda); width: clamp(123px,35vw,158px) }
+ :root { --mapa-hud-altura: 111px; --mapa-hud-largura: clamp(123px,35vw,158px) }
+ body { --mapa-hud-esquerda: var(--toque-esquerda) }
+ #minimapa { top: var(--toque-topo); bottom: auto }
+ #hud-jogador {
+  top: var(--toque-topo); right: var(--toque-direita); gap: 5px; padding: 5px 6px;
+  max-width: calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 7px);
+ }
+ #hud-jogador strong { font-size: 12px }
+ #hud-jogador [data-online] { padding-inline: 5px; font-size: 11px }
+ #abrir-telefone, #trocar-camera { top: calc(var(--toque-topo) + 39px); padding-inline: 8px; font-size: 12px }
+ #trocar-camera { right: calc(var(--toque-direita) + 82px) }
+ #territorio {
+  top: calc(var(--toque-topo) + 91px); bottom: auto; padding: 5px 8px;
+  max-width: min(42vw,calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 8px));
+ }
+ #territorio small { font-size: 10px }
+ #territorio strong { font-size: 13px }
+ #aviso-global { top: calc(var(--toque-topo) + 154px) }
+ #pedido-ativo { top: calc(var(--toque-topo) + 202px) }
  .minimapa-barra { min-height: 27px; padding-inline: 8px; font-size: 11px }
  .rua-nav { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 6px); bottom: auto }
  .rua-job { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 64px) }
  #entrega-hud { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 8px) }
 }
 @media (pointer: coarse) and (max-height: 490px) {
- :root { --mapa-hud-altura: 87px }
- #minimapa { width: 128px }
+ :root { --mapa-hud-altura: 87px; --mapa-hud-largura: 128px }
 }
