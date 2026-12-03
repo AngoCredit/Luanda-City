@@ -21,8 +21,8 @@ function criarTelemovel(abrirMapa,contactos,config){
   <label>Resolução 3D <output for="telefone-qualidade"></output><input id="telefone-qualidade" name="qualidade" type="range" min="50" max="100" step="10"></label>
   <button data-restaurar>Restaurar predefinições</button>
   <details class="telefone-comando">
-   <summary>Comando Bluetooth <span data-comando-estado></span></summary>
-   <p>Emparelha o comando com o dispositivo e prime um botão para o navegador o reconhecer.</p>
+   <summary>Comando USB ou Bluetooth <span data-comando-estado></span></summary>
+   <p>Liga o comando com um cabo USB de dados ou emparelha-o por Bluetooth. Depois, prime um botão com o jogo aberto para o navegador o reconhecer.</p>
    <p>Analógico esquerdo: movimento ou direção. Direito: câmara. L3: alternar corrida. R3: recentrar.</p>
    <p>✕ saltar · ○ agachar ou travão de mão · □ interagir · △ entrar ou sair do carro.</p>
    <p>L2 travar ou recuar · R2 acelerar · L1 mapa · R1 telemóvel · Options pausa.</p>

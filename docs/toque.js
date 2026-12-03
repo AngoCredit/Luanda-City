@@ -56,14 +56,22 @@ function criarCorrida(botao) {
 
 function criarComando() {
  let indice = null, anteriores = 0, bloqueado = false;
- const vazio = { x: 0, y: 0, camX: 0, camY: 0, acelerar: 0, travar: 0, mao: false, novos: 0, ligado: false };
+ const vazio = { x: 0, y: 0, camX: 0, camY: 0, acelerar: 0, travar: 0, mao: false, novos: 0, estado: '' };
+ const indisponivel = { ...vazio, estado: 'Indisponível neste navegador' };
+ const semMapa = { ...vazio, estado: 'Detetado sem mapeamento compatível' };
  return function ler() {
-  if (bloqueado || !navigator.getGamepads || document.hidden) { indice = null; return vazio }
+  if (bloqueado || !navigator.getGamepads) return indisponivel;
+  if (document.hidden) { indice = null; return vazio }
   let lista;
   try { lista = navigator.getGamepads() }
-  catch { bloqueado = true; return vazio }
-  const pad = lista[indice] ?? Array.prototype.find.call(lista, atual => atual?.connected && atual.mapping === 'standard');
-  if (!pad?.connected || pad.mapping !== 'standard') { indice = null; return vazio }
+  catch { bloqueado = true; return indisponivel }
+  const anterior = lista[indice];
+  const pad = anterior?.connected && anterior.mapping === 'standard'
+   ? anterior : Array.prototype.find.call(lista, atual => atual?.connected && atual.mapping === 'standard');
+  if (!pad) {
+   indice = null;
+   return Array.prototype.some.call(lista, atual => atual?.connected) ? semMapa : vazio;
+  }
   const valor = n => pad.buttons[n]?.value || 0;
   let botoes = 0;
   for (let i = 0; i < 16; i++) if (pad.buttons[i]?.pressed) botoes |= 1 << i;
@@ -76,7 +84,7 @@ function criarComando() {
   return {
    x: x || y ? x : setaX, y: x || y ? y : setaY, camX, camY, novos,
    acelerar: valor(7), travar: valor(6),
-   mao: Boolean(botoes & (1 << 1)), ligado: true
+   mao: Boolean(botoes & (1 << 1)), estado: 'Ligado'
   };
  };
 }

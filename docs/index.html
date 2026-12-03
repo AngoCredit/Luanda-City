@@ -766,7 +766,7 @@ function drawPeople(){
  },definicoes);
  if(modoToque.matches)telefone.querySelector('[data-tempo]').append(document.querySelector('#ambiente-luanda'));
  const estadoComando=telefone.querySelector('[data-comando-estado]'),abrirTelefone=document.querySelector('#abrir-telefone');
- let comandoLigado=false;
+ let ultimoEstadoComando='';
  const modelosBlender=await carregarModelosBlender(gl,prog,pos,col).catch(e=>{console.warn(e);return null});
  // O Hiace foi exportado com o eixo longitudinal invertido em relação ao
  // renderer; esta rotação alinha a frente com o sentido da estrada.
@@ -805,9 +805,9 @@ function drawPeople(){
  function frame(t){
   const tempo=Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;
   const comando=lerComando(),premiu=n=>Boolean(comando.novos&(1<<n));
-  if(comandoLigado!==comando.ligado){
-   comandoLigado=comando.ligado;
-   estadoComando.textContent=comandoLigado?' · Ligado':'';
+  if(ultimoEstadoComando!==comando.estado){
+   ultimoEstadoComando=comando.estado;
+   estadoComando.textContent=comando.estado?' · '+comando.estado:'';
   }
   if(!acessoInicial.aberto){
    if(premiu(5)&&!gps.aberto){if(telefone.open)telefone.close();else abrirTelefone.click()}
