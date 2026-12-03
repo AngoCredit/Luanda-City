@@ -17,12 +17,12 @@ async function post(path,body){
  const r=await fetch(luandaCloud.url+path,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
  const v=await r.json();if(!r.ok)throw Error(v.message||v.msg||v.error_description||'Pedido recusado');return v
 }
-const editorTaxi=(()=>{
- const entrada=el('taxi-foto'),amostra=el('taxi-amostra'),estado=el('taxi-imagem-estado'),ativo=el('taxi-ativo');
- const {largura,altura,bucket}=publicidadeTaxi;
+function criarEditorBannerFrota(prefixo,{largura,altura,bucket,pasta}){
+ const campo=sufixo=>el(prefixo+'-'+sufixo);
+ const entrada=campo('foto'),amostra=campo('amostra'),estado=campo('imagem-estado'),ativo=campo('ativo');
  const padrao='Usa a dimensão recomendada para manter a imagem nítida.';
  let imagem='',urlLocal='',ficheiro=null,preparacao=null,versaoImagem=0;
- el('taxi-medida').textContent=largura+' × '+altura+' px';
+ campo('medida').textContent=largura+' × '+altura+' px';
  function mostrarImagem(url){
   if(urlLocal){URL.revokeObjectURL(urlLocal);urlLocal=''}
   amostra.hidden=!url;
@@ -74,7 +74,7 @@ const editorTaxi=(()=>{
   imagem=ad?.imagem||'';ativo.checked=!!imagem&&ad?.ativo!==false;
   mostrarImagem(imagem);estado.textContent=imagem?(ativo.checked?'Campanha publicada.':'Imagem guardada · campanha desativada.'):padrao;
  }
- el('taxi-retirar').onclick=()=>definir(null);
+ campo('retirar').onclick=()=>definir(null);
  return {mostrar:definir,async ler(){
   await preparacao;
   if(!entrada.validity.valid)throw Error(entrada.validationMessage);
@@ -83,7 +83,7 @@ const editorTaxi=(()=>{
    await confirmarSessao();
    const impres=await crypto.subtle.digest('SHA-256',await aEnviar.arrayBuffer());
    const hash=Array.from(new Uint8Array(impres),x=>x.toString(16).padStart(2,'0')).join('');
-   const caminho=bucket+'/hiace/'+hash+(aEnviar.type==='image/png'?'.png':'.jpg');
+   const caminho=bucket+'/'+pasta+'/'+hash+(aEnviar.type==='image/png'?'.png':'.jpg');
    const r=await fetch(luandaCloud.url+'/storage/v1/object/'+caminho,{
     method:'POST',headers:{apikey:luandaCloud.key,Authorization:'Bearer '+token,'Content-Type':aEnviar.type,'Cache-Control':'max-age=31536000','x-upsert':'false'},
     body:aEnviar,signal:AbortSignal.timeout(20000)
@@ -91,14 +91,18 @@ const editorTaxi=(()=>{
    const url=luandaCloud.url+'/storage/v1/object/public/'+caminho;
    if(!r.ok){
     const falha=await r.json().catch(()=>({}));
-    if(r.status!==409&&Number(falha.statusCode)!==409)throw Error(falha.message||'Não foi possível carregar a imagem do táxi.');
+    if(r.status!==409&&Number(falha.statusCode)!==409)throw Error(falha.message||'Não foi possível carregar a imagem da campanha.');
    }
    if(versao!==versaoImagem)throw Error('A imagem mudou durante o envio. Guarda novamente.');
    imagem=url;ficheiro=null;
   }
   return imagem?{ativo:ativo.checked,texto:'',cor:'#19282d',imagem}:null
  }}
-})();
+}
+const editoresFrota=[
+ [publicidadeTaxi.chave,criarEditorBannerFrota('taxi',publicidadeTaxi),'dos táxis'],
+ [publicidadeAutocarro.chave,criarEditorBannerFrota('autocarro',publicidadeAutocarro),'dos autocarros']
+];
 const cadastro=fetch('estabelecimentos.json').then(r=>r.json());
 const locaisDoMapa=fetch('locais.json').then(r=>r.json()).then(locais=>locais.map(p=>({
  ...p,x:(p.lon-13.2305)*110007.2,z:(-8.8085-p.lat)*111320
@@ -144,16 +148,18 @@ const editorMundo=(()=>{
  return {mostrar(cfg){
   disponivel=Object.hasOwn(cfg,'mundo');el('config-mundo').disabled=!disponivel;
   el('aviso-mundo').hidden=disponivel;banners=structuredClone(cfg.mundo?.banners||{});
-  editorTaxi.mostrar(banners[publicidadeTaxi.chave]);
+  for(const [chave,editor] of editoresFrota)editor.mostrar(banners[chave]);
   editorMissoes.mostrar(cfg.mundo?.missoes);
   for(const [id,input] of sons)input[id==='ativo'?'checked':'value']=cfg.mundo?.som?.[id]??somMundoPadrao[id];
   for(const [k,,v] of opcoesMundo){const i=inputs.get(k);i[typeof v==='boolean'?'checked':'value']=cfg.mundo?.[k]??v}ver()
  },async ler(){
   if(!disponivel)return {};
   const mundo={banners,missoes:editorMissoes.ler(),som:Object.fromEntries([...sons].map(([id,i])=>[id,id==='ativo'?i.checked:i.valueAsNumber]))};
-  const campanha=await editorTaxi.ler();
-  if(campanha)banners[publicidadeTaxi.chave]=campanha;
-  else delete banners[publicidadeTaxi.chave];
+  for(const [chave,editor] of editoresFrota){
+   const campanha=await editor.ler();
+   if(campanha)banners[chave]=campanha;
+   else delete banners[chave];
+  }
   for(const [k,,v] of opcoesMundo){const i=inputs.get(k);mundo[k]=typeof v==='boolean'?i.checked:i.valueAsNumber}
   return {mundo}
  }}
@@ -204,11 +210,11 @@ el('atualizar').onclick=()=>executar(async()=>{mostrar(await painel())});
 el('definicoes').onsubmit=e=>{e.preventDefault();executar(async()=>{
  const valores={};for(const c of campos){const i=e.target.elements[c.key];valores[c.key]=c.type==='checkbox'?i.checked:c.type==='number'?i.valueAsNumber:i.value}
  const mundo=await editorMundo.ler(),resposta=await painel({versao:revisao,mudancas:{...valores,...mundo}});
- if(Object.hasOwn(mundo,'mundo')){
-  const esperada=mundo.mundo.banners[publicidadeTaxi.chave],gravada=resposta.config?.mundo?.banners?.[publicidadeTaxi.chave];
+ if(Object.hasOwn(mundo,'mundo'))for(const [chave,,frota] of editoresFrota){
+  const esperada=mundo.mundo.banners[chave],gravada=resposta.config?.mundo?.banners?.[chave];
   if(esperada?.imagem!==gravada?.imagem||esperada?.ativo!==gravada?.ativo){
    if(Number.isInteger(resposta.config?.revisao))revisao=resposta.config.revisao;
-   throw Error('A campanha do táxi ainda não foi publicada. Verifica a configuração e volta a guardar.');
+   throw Error('A campanha '+frota+' ainda não foi publicada. Verifica a configuração e volta a guardar.');
   }
  }
  mostrar(resposta);return 'Alterações guardadas.'

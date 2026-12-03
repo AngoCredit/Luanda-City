@@ -9,7 +9,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
  function posicao(e,orientacao=e.angulo){
   const [x,z]=coord(e.a),[u,v]=coord(e.b);
   const d=e.t/e.comprimento, c=Math.cos(orientacao),s=Math.sin(orientacao);
-  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo,rodagem:e.rodagem,esterco:e.esterco};
+  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo,rodagem:e.rodagem,esterco:e.esterco,idViatura:e.id,cor:e.cor};
  }
  function criar(i,j,peao,n){
   const lista=nos(i,j), candidatos=[];
@@ -98,7 +98,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
   consulta-=dt;
   const mover=consulta<=0, parte=mover?Math.max(.06,.06-consulta):0;
   if(mover)consulta=.06;
-  const perto=ativos.filter(e=>distancia(e.pos,c)<920);
+  const perto=ativos.filter(e=>!e.retirado&&distancia(e.pos,c)<920);
   const carros=perto.filter(e=>e.tipo!=='peao');
   for(const e of perto){
    const d=distancia(e.pos,c);
@@ -110,7 +110,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
  }
  function desenhar(c,modelos,taxi,opacidade,cidadao){
   for(const e of ativos){
-   if(e.opacidade<.02||distancia(c,e.pos)>925)continue;
+   if(e.retirado||e.opacidade<.02||distancia(c,e.pos)>925)continue;
    opacidade(e.opacidade);
    if(e.tipo==='peao'){
     if(cidadao(e.pos,e.passo,e.id,e.vel>.12))modelos.shadow(e.pos,.30,.23);
@@ -123,7 +123,11 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal}){
   }
   opacidade(1);
  }
- return {passo,desenhar,get proximidade(){return Math.min(1,proximidade)},viaturas(c){
-  return ativos.filter(e=>e.tipo!=='peao'&&e.opacidade>.55&&distancia(e.pos,c)<55).map(e=>e.pos)
+ return {passo,desenhar,retirar(id){
+  const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao');
+  if(!e)return false;
+  e.retirado=true;return true
+ },get proximidade(){return Math.min(1,proximidade)},viaturas(c){
+  return ativos.filter(e=>!e.retirado&&e.tipo!=='peao'&&e.opacidade>.55&&distancia(e.pos,c)<55).map(e=>e.pos)
  }};
 }

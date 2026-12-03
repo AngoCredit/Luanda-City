@@ -1,10 +1,10 @@
 ﻿<!doctype html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css?revisao=2"></head>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css?revisao=3"></head>
 <body><header><a href="./">Luanda City</a><span>Administração</span><button id="sair" hidden>Sair</button></header>
 <main><form id="login"><h1>Acesso à gestão</h1><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Palavra-passe<input name="senha" type="password" autocomplete="current-password" required></label><div class="acoes"><button value="login">Entrar</button><button class="sec" value="registo">Criar conta</button></div></form>
 <p id="estado" role="status"></p><section id="painel" hidden><div class="titulo"><h1>Gestão do jogo</h1><button id="atualizar" class="sec">Atualizar</button></div>
 <div class="resumo"><div>Personagens online registadas<b id="personagens"></b></div><div>Ativas nos últimos 5 min<b id="recentes"></b></div><div>Mensagens no jogo<b id="mensagens"></b></div></div>
-<form id="definicoes"><h2>Configuração da cidade</h2><p>As definições gerais aplicam-se ao recarregar o jogo. O banner dos táxis é atualizado durante a partida.</p><div id="campos"></div><p id="aviso-mundo" hidden>A configura??o ampliada aguarda ativa??o na base de dados do jogo.</p>
+<form id="definicoes"><h2>Configuração da cidade</h2><p>As definições gerais aplicam-se ao recarregar o jogo. Os banners das viaturas são atualizados durante a partida.</p><div id="campos"></div><p id="aviso-mundo" hidden>A configura??o ampliada aguarda ativa??o na base de dados do jogo.</p>
 <fieldset id="config-mundo"><legend>Ambiente e jogabilidade</legend><div id="mundo"></div>
 <h2>Publicidade nos locais</h2><label>Categoria<select id="categoria"></select></label><label>Procurar estabelecimento<input id="procurar" type="search"></label><label>Aplicar a<select id="estabelecimento"></select></label>
 <label>Mostrar painel<input type="checkbox" id="banner-ativo"></label><label>Mensagem do banner<input id="banner-texto" maxlength="120"></label><label>Cor de fundo<input id="banner-cor" type="color"></label><label>Imagem HTTPS (opcional)<input id="banner-imagem" type="url" pattern="https://.*" maxlength="1500"></label>
@@ -18,6 +18,15 @@
  <img id="taxi-amostra" alt="Pré-visualização da publicidade no vidro traseiro" hidden>
  <label>Mostrar publicidade na frota<input id="taxi-ativo" type="checkbox"></label>
  <button type="button" class="sec" id="taxi-retirar">Retirar imagem da campanha</button>
+</section>
+<section class="config-taxi" aria-labelledby="autocarro-titulo">
+ <h2 id="autocarro-titulo">Publicidade nos autocarros</h2>
+ <p>Vidro traseiro · <strong id="autocarro-medida"></strong> · JPG ou PNG. Usa Guardar alterações para publicar.</p>
+ <label>Imagem da campanha<input id="autocarro-foto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="autocarro-medida autocarro-imagem-estado"></label>
+ <p id="autocarro-imagem-estado" role="status">Usa a dimensão recomendada para manter a imagem nítida.</p>
+ <img id="autocarro-amostra" alt="Pré-visualização da publicidade no vidro traseiro" hidden>
+ <label>Mostrar publicidade na frota<input id="autocarro-ativo" type="checkbox"></label>
+ <button type="button" class="sec" id="autocarro-retirar">Retirar imagem da campanha</button>
 </section>
 <section class="config-taxi"><h2>Som do jogo</h2><div id="gestao-som"></div></section>
 <section class="config-taxi"><h2>Missões da cidade</h2><p id="estado-catalogo-missao">Escolhe no catálogo os dois locais de cada missão.</p>
@@ -34,4 +43,4 @@
 <label>Disponível para compra<input name="ativo" type="checkbox" checked></label>
 <p id="estado-catalogo-carros" role="status"></p><button>Guardar carro</button></form></details>
 <section class="historico"><h2>Histórico de alterações</h2><ol id="lista"></ol></section></section></main>
-<script src="supabase-config.js"></script><script src="mundo.js?revisao=2"></script><script src="apps-cidade.js"></script><script src="admin-missoes.js"></script><script src="carro-glb.js"></script><script src="admin-carros.js"></script><script src="admin.js?revisao=4"></script></body></html>
+<script src="supabase-config.js"></script><script src="mundo.js?revisao=3"></script><script src="apps-cidade.js"></script><script src="admin-missoes.js"></script><script src="carro-glb.js"></script><script src="admin-carros.js"></script><script src="admin.js?revisao=5"></script></body></html>

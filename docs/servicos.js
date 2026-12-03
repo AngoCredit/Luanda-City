@@ -166,5 +166,14 @@
   else modelos.servico(p.pos,p.tipo);
   modelos.escape({...p.pos,tipo:p.tipo==='candongueiro'?'taxi':p.tipo});modelos.flush()
  }
- configurarDestinos();atualizar();return {passo,desenhar,get veiculo(){return pedido?{...pedido.pos,tipo:pedido.tipo==='candongueiro'?'taxi':pedido.tipo}:null},get passageiro(){return pedido?.fase==='viagem'}}
+ function veiculo(){return pedido?{...pedido.pos,tipo:viagem(pedido.tipo)?'taxi':pedido.tipo}:null}
+ configurarDestinos();atualizar();return {passo,desenhar,
+  get veiculo(){return veiculo()},
+  get disponivel(){return pedido?.fase==='espera'?veiculo():null},
+  retirar(){
+   if(pedido?.fase!=='espera')return false;
+   pedido=null;mensagem='Tomaste a condução da viatura.';gps.marcarServico(null);atualizar();return true
+  },
+  get passageiro(){return pedido?.fase==='viagem'}
+ }
 }

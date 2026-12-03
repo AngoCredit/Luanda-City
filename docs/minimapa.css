@@ -1,0 +1,40 @@
+:root {
+ --mapa-hud-altura: 156px;
+ --mapa-hud-margem: max(18px,env(safe-area-inset-bottom));
+}
+#minimapa {
+ position: fixed; z-index: 3; left: max(18px,env(safe-area-inset-left)); bottom: var(--mapa-hud-margem);
+ width: clamp(170px,20vw,226px); height: var(--mapa-hud-altura); padding: 0; margin: 0;
+ display: flex; flex-direction: column; overflow: hidden; border: 1px solid #9dbbb99c; border-radius: 12px;
+ background: #10191e; color: #e9f5ee; box-shadow: 0 6px 24px #08151988; text-align: left;
+}
+#minimapa[hidden], #viatura-proxima[hidden] { display: none }
+#viatura-proxima {
+ position: fixed; z-index: 3; left: 50%; bottom: max(28px,env(safe-area-inset-bottom)); transform: translateX(-50%);
+ width: max-content; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid #e8ca85;
+ border-radius: 12px; color: #24211a; background: #ffe0a2; font: 700 13px system-ui,sans-serif;
+}
+#minimapa:hover { border-color: #e2d6ae }
+#minimapa:focus-visible { outline: 2px solid #f7d99b; outline-offset: 3px }
+#minimapa canvas { width: 100%; height: 0; flex: 1; pointer-events: none }
+.minimapa-barra {
+ width: 100%; min-height: 32px; display: flex; align-items: center; justify-content: space-between;
+ gap: 6px; padding: 4px 10px; border-top: 1px solid #91b1ad48;
+ background: #14262be8; font: 650 12px/1.1 system-ui,sans-serif;
+}
+.minimapa-barra b { font-weight: inherit }
+.minimapa-barra small { color: #efdabc; font: inherit; font-variant-numeric: tabular-nums }
+.rua-nav { bottom: calc(var(--mapa-hud-margem) + var(--mapa-hud-altura) + 8px) }
+@media (pointer: coarse) {
+ #viatura-proxima { bottom: calc(var(--toque-rodape) + 52px); max-width: 46vw }
+ :root { --mapa-hud-altura: 111px }
+ #minimapa { top: var(--toque-topo); bottom: auto; left: var(--toque-esquerda); width: clamp(123px,35vw,158px) }
+ .minimapa-barra { min-height: 27px; padding-inline: 8px; font-size: 11px }
+ .rua-nav { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 6px); bottom: auto }
+ .rua-job { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 64px) }
+ #entrega-hud { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 8px) }
+}
+@media (pointer: coarse) and (max-height: 490px) {
+ :root { --mapa-hud-altura: 87px }
+ #minimapa { width: 128px }
+}

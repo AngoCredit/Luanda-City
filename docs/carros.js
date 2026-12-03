@@ -1,5 +1,6 @@
 // Vehicle footprints and contact response in metres.
 function dimensoesCarro(p){
+ if(p.tipo==='peao')return [.22,.22,1.66];
  if(p.tipo==='autocarro')return [1.16,3.46,2.69];
  if(p.tipo==='agua'||p.tipo==='bombeiros')return [1.17,3.1,2.42];
  return [1.02,2.26,1.54]

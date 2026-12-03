@@ -8,7 +8,7 @@ button{cursor:pointer;background:#235447;color:white;border:0;border-radius:6px;
 #estado{color:#5d4213}.historico{margin-top:20px}.historico li{margin:.5em 0;overflow-wrap:anywhere}
 fieldset{border:1px solid #879990;padding:1rem;margin:1rem 0}#mundo{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:.5rem}#amostra{padding:.75rem;color:white}#config-mundo select{max-width:100%;padding:.4rem}
 .config-taxi { margin-top: 24px; padding-top: 18px; border-top: 1px solid #cfd7cb }
-#taxi-amostra { display: block; width: min(100%, 512px); aspect-ratio: 8 / 3; object-fit: contain; border-radius: 8px; background: #253538 }
-#taxi-amostra[hidden] { display: none }
+:is(#taxi-amostra,#autocarro-amostra) { display: block; width: min(100%, 512px); aspect-ratio: 8 / 3; object-fit: contain; border-radius: 8px; background: #253538 }
+:is(#taxi-amostra,#autocarro-amostra)[hidden] { display: none }
 #gestao-som,.campos-missao{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
 #lista-missoes fieldset{margin-top:12px;border-radius:8px}

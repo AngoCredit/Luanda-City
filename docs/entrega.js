@@ -17,6 +17,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
   const dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
   return {x:a[0]+(b[0]-a[0])*t-dz*l,z:a[1]+(b[1]-a[1])*t+dx*l,angle:Math.atan2(dx,dz)};
  }
+ const pontosGPS={recolher:{...trecho(recolha,1.4),name:'Recolher encomenda'},entregar:{...trecho(fim-6,1.4),name:'Entregar encomenda'}};
  function inicio(){
   solto=null;pneus.rodagem=pneus.esterco=0;titulo.textContent='Entrega na Marginal';alternativa.textContent='Condução livre';ativo=true;fase='recolher';distancia=0;faixa=1.6;tempo=0;danos=0;velocidade=0;protecao=0;avisoAte=0;pausado=false;soltar();angulo=trecho(0).angle;
   recentrar();hud.hidden=false;hud.querySelector('[data-pausa]').hidden=false;hud.querySelector('[data-pausa]').textContent='Pausa';hud.querySelector('[data-reiniciar]').hidden=true;atualizar()
@@ -136,7 +137,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  hud.querySelector('[data-sair]').onclick=()=>{ativo=false;hud.hidden=true;soltar();aoSair()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
- return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get som(){
+ return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get mapa(){return {rumo:(solto?.angle??angulo)+Math.PI,alvo:pontosGPS[fase]}},get som(){
   return {velocidade,motorLigado:ativo&&!pausado,acelerar:acelerando,esterco:pneus.esterco};
  }}
 }
