@@ -15,7 +15,10 @@ function criarMovimentoOnline(){
    ator.vel=Math.min(13,d*1000/Math.max(200,agora-ator.tempo));
    const ataque=p.pvp?.ataqueEm??0;
    if(ataque!==ator.ataqueEm&&ataque&&Date.now()-ataque<2400)ator.inicioGolpe=agora;
-   ator.ataqueEm=ataque;ator.pvp=p.pvp;
+   const ferida=p.pvp?.feridoEm??0;
+   if(ferida!==ator.feridoEm&&ferida&&Date.now()-ferida<2500)ator.inicioFerida=agora;
+   ator.feridoEm=ferida;
+   ator.ataqueEm=ataque;ator.pvp=p.pvp;ator.viatura=p.viatura;
    ator.nome=p.name;ator.roupa=p.outfit;ator.aceno=p.gestureUntil;
    ator.visual=visualJogador({id:p.id,outfit:p.outfit,visual:p.visual});
    ator.rumo=Number.isFinite(p.rumo)?p.rumo:d>.03?Math.atan2(x-ator.alvoX,z-ator.alvoZ):ator.angle;
@@ -27,8 +30,10 @@ function criarMovimentoOnline(){
   const fator=1-Math.exp(-dt*5.7);
   for(const a of atores.values()){
    const dx=(a.alvoX-a.x)*fator,dz=(a.alvoZ-a.z)*fator;
+   const anterior=a.viatura?{x:a.x,z:a.z,angle:a.angle}:null;
    a.x+=dx;a.z+=dz;a.fase+=Math.hypot(dx,dz)*5.3;
    a.angle+=anguloCircular(a.rumo-a.angle)*fator;
+   if(anterior&&dt>0)pneusDoTrajeto(a,anterior,a,dt);
   }
  }
  return {receber,passo,limpar:()=>atores.clear(),jogadores:()=>[...atores.values()]};

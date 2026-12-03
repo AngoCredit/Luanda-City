@@ -188,6 +188,17 @@ function streetModels(gl,pos,col){
    block(p,x,y+.095,z+.015,.107,.041,.013,[.23,.20,.16]);
   }
  }
+ function sangue(p,idade){
+  const t=idade/1000;
+  if(t<0||t>=.48)return;
+  const cor=[.43,.027,.039],f=1-t/.48;
+  for(let i=0;i<6;i++){
+   const a=i*2.39,x=Math.cos(a)*t*(1+i*.12),z=Math.sin(a)*t*(1+i*.10);
+   const y=Math.max(.055,.94+t*(i*.24-.32)-3.4*t*t);
+   const r=.034*f;
+   block(p,x,y,z,r,.038*f,r,cor);
+  }
+ }
  function faca(p,a,b){
   const d=b.map((v,i)=>v-a[i]),l=Math.hypot(...d)||1;
   const ponto=t=>a.map((v,i)=>v+t*d[i]/l);
@@ -263,5 +274,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {chapeu,botas,faca,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {chapeu,botas,faca,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

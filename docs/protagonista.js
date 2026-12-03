@@ -21,7 +21,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);
  const cor=gl.getAttribLocation(programa,'col');
- const altura=gl.getUniformLocation(programa,'alturaModelo');
+ const altura=gl.getUniformLocation(programa,'alturaModelo'),postura=gl.getUniformLocation(programa,'posturaNpc');
  const textura=gl.getUniformLocation(programa,'roupa');gl.uniform1i(textura,1);
  const ativo=gl.getUniformLocation(programa,'v1Ativo'),mistura=gl.getUniformLocation(programa,'v1Mistura'),pose=gl.getUniformLocation(programa,'poseModelo');
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
@@ -98,7 +98,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const tintas=visual&&tintasAvatar[visual.roupa],forca=tintas&&mascara?1:0;
   gl.uniform4f(corCamisa,...(tintas?.[0]??[0,0,0]),forca);
   gl.uniform4f(corCalcas,...(tintas?.[1]??[0,0,0]),forca);
-  gl.uniform1f(altura,p.y||0);
+  gl.uniform1f(altura,(p.y||0)+(Math.abs(p.caida||0)>1?.06:0));gl.uniform1f(postura,p.caida||0);
   gl.uniform2f(transicao,origem.t,blend);
   gl.uniform1f(ativo,1);gl.uniform1f(mistura,alvo.t);
   gl.uniform4f(pose,p.x,p.z,Math.cos(p.angle),Math.sin(p.angle));
@@ -114,7 +114,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
   if(mascara)gl.disableVertexAttribArray(marcaRoupa);
   gl.uniform4f(corCamisa,0,0,0,0);gl.uniform4f(corCalcas,0,0,0,0);
-  gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);
+  gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);gl.uniform1f(postura,0);
   historico.set(id,{ultimo,anterior,inicio});
   const chapeu=visual?.chapeu&&visual.chapeu!=='nenhum',botas=visual?.botas&&visual.botas!=='originais';
   if(ancoras&&(chapeu||botas||acoes?.faca)){

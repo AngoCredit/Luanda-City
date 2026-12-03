@@ -1,4 +1,23 @@
 
+function idadeDaFerida(pvp){return Date.now()-(pvp?.feridoEm??-Infinity)}
+function quedaJogador(pvp,t=idadeDaFerida(pvp)){
+ if(t<0)return 0;
+ const deitado=pvp?.vida===0;
+ if(t>=1000)return deitado?-Math.PI/2:0;
+ const peso=Math.max(0,Math.min(t/200,1,deitado?1:(1000-t)/340));
+ return -Math.PI/2*peso*peso*(3-2*peso)
+}
+function bloqueiaPeao(origem,destino,peoes){
+ const raio=.70,dx=destino.x-origem.x,dz=destino.z-origem.z,segmento=dx*dx+dz*dz;
+ if(!segmento)return false;
+ return peoes.some(p=>{
+  const x=p.x-origem.x,z=p.z-origem.z,antes=x*x+z*z;
+  const depois=(x-dx)**2+(z-dz)**2;
+  if(antes<raio*raio)return depois<=antes;
+  const t=Math.max(0,Math.min(1,(x*dx+z*dz)/segmento));
+  return (x-dx*t)**2+(z-dz*t)**2<raio*raio;
+ })
+}
 const catalogoVisual={
  roupa:{original:'Original',rua:'Urbana',trabalho:'Trabalho',desporto:'Desportiva',noite:'Noite'},
  botas:{originais:'Calçado original',pretas:'Botas pretas',areia:'Botas cor de areia'},
@@ -51,11 +70,12 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
  document.body.append(painel);painel.oncancel=e=>e.preventDefault();
  const contagem=painel.querySelector('p'),reaparecer=painel.querySelector('button'),erro=painel.querySelector('output');
  const vidaHud=document.querySelector('#vida-jogador');
- let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0;
+ let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0,inicioDano=-Infinity;
  const info=()=>perfil()?.pvp;
  const vida=()=>info()?.vida??100;
  const armado=()=>sessao()&&!!info()?.armado&&vida()>0;
  const derrotado=()=>sessao()&&vida()===0;
+ const idadeDano=()=>performance.now()-inicioDano;
  function aviso(texto){estado.textContent=texto;estado.hidden=false;ateAviso=performance.now()+2800}
  async function alternar(){
   if(!sessao()||emCurso||derrotado()||!emPe())return;
@@ -105,7 +125,10 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
   const ferida=info()?.feridoEm??0;
   if(ferida!==ultimoDano){
    ultimoDano=ferida;
-   if(ferida&&Date.now()-ferida<2500&&!derrotado())aviso('Sofreste um golpe. Vida '+hp+'%.');
+   if(ferida&&Date.now()-ferida<2500){
+    inicioDano=performance.now();
+    if(!derrotado())aviso('Sofreste um golpe. Vida '+hp+'%.');
+   }
   }
   if(golpe&&golpe.progresso<=agora){
    const hit=golpe;golpe=null;
@@ -121,5 +144,5 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
   if(contagem.textContent!==mensagem)contagem.textContent=mensagem;
   reaparecer.disabled=!!segundos||emCurso;
  }
- return {alternar,atacar,armado,derrotado,passo};
+ return {alternar,atacar,armado,derrotado,passo,idadeDano,emQueda:()=>sessao()&&(idadeDaFerida(info())<1000||idadeDano()<1000)};
 }

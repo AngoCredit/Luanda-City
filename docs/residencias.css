@@ -1,0 +1,6 @@
+#telefone .app-residencias { background:#e9cb9b }
+#telefone [data-residencias] label { display:grid; gap:5px; margin:9px 0 }
+.residencias-lista article { border-top:1px solid #6b97896b; padding:9px 0 }
+.residencias-lista :is(h4,p) { margin:2px 0 6px }
+.confirmar-residencia { padding:8px 0 1px }
+.confirmar-residencia button { margin-right:6px!important }

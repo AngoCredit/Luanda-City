@@ -467,7 +467,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     acoes.avancar(dt,!!(side||forward));
     const c=Math.cos(camera),s=Math.sin(camera);
     andamento.avancar(pessoa,acoes.soco>=0?0:side*c-forward*s,acoes.soco>=0?0:-side*s-forward*c,k('ShiftLeft','ShiftRight')||corrida.ativa(),dt,
-     (x,z)=>caminhavel(x,z,pessoa.y||0),acoes.agachado,intensidade,analogico);
+     (x,z)=>caminhavel(x,z,pessoa.y||0)&&!frotaExterna.bloqueiaPeao?.(pessoa,{x,z}),acoes.agachado,intensidade,analogico);
     moverVertical(dt);pessoa.angle=andamento.rumo;passo=andamento.fase;amplitudePasso=Math.min(1,andamento.velocidade);
 
    }
@@ -564,7 +564,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(carroVisivel){desenharViatura(carro);modelos.escape(carro)}
   if(blender){
    if(pessoaVisivel){
-    const mao=blender.morador(pessoa,passo,amplitudePasso,andamento.corrida,roda,false,{...acoes,faca:frotaExterna.armado?.()},frotaExterna.visual?.());modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
+    const mao=blender.morador({...pessoa,caida:frotaExterna.caida?.()},passo,amplitudePasso,andamento.corrida,roda,false,{...acoes,faca:frotaExterna.armado?.()},frotaExterna.visual?.());modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
     desenharCarga(mao)
    }
   }else{

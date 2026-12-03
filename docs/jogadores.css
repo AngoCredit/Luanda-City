@@ -42,3 +42,9 @@
  #faca { right:auto; left:calc(var(--toque-esquerda) + var(--tamanho-joystick) + 10px); bottom:calc(var(--toque-rodape) + 49px); padding:6px 8px; font-size:12px }
  #pvp-aviso { top:auto; bottom:calc(var(--toque-rodape) + var(--tamanho-joystick) + 44px) }
 }
+
+#nomes-online .nomes-viatura {
+ position:absolute; transform:translate(-50%,-100%); max-width:min(235px,43vw);
+ padding:2px 6px; border:1px solid #c3dedf61; border-radius:5px; background:#142429bf;
+ color:#f1faf9; font:650 10px/1.27 system-ui,sans-serif; text-align:center; overflow-wrap:anywhere;
+}

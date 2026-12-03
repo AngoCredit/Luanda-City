@@ -15,7 +15,11 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,tipoParti
  document.body.append(sair);
  const carros=new Map();
  let tarifa=300,motorista=null,passageiro=null,emCurso=null,ultima=-Infinity,menu=null,versao=0,veiculoPublicado=null;
- const nomeTipo=tipo=>tipo==='autocarro'?'Autocarro':'Táxi';
+ const nomeTipo=tipo=>tipo==='autocarro'?'Autocarro':'Hiace';
+ const lotacao=v=>v.lotacao??(v.tipo==='autocarro'?12:6);
+ const aBordo=v=>1+(v?.passageiros?.length??0);
+ const ocupacao=v=>aBordo(v)+'/'+lotacao(v)+' a bordo';
+ const lotada=v=>aBordo(v)>=lotacao(v);
  function terminarViagem(veiculo){
   passageiro=null;sair.hidden=true;delete document.body.dataset.corridaPassageiro;
   sairDaViatura(veiculo);
@@ -110,16 +114,16 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,tipoParti
    }
    if(motorista){
     const viagem=carros.get(motorista);
-    msg.textContent=(viagem?.modo==='passeio'?'Passeio gratuito':'Serviço ativo · '+kwanza(tarifa)+' por pessoa')+' · '+(viagem?.passageiros?.length??0)+' a bordo';
+    msg.textContent=(viagem?.modo==='passeio'?'Passeio gratuito':'Serviço ativo · '+kwanza(tarifa)+' por pessoa')+' · '+(viagem?ocupacao(viagem):'1 a bordo');
     botao(lista,'Encerrar serviço',acao('encerrar'));return
    }
    if(!ordenadas.length)msg.textContent='Ainda não há táxis ou autocarros de jogadores disponíveis.';
    for(const v of ordenadas){
     const cartao=document.createElement('article'),rotulo=document.createElement('h4'),preco=document.createElement('p');
-    rotulo.textContent=nomeTipo(v.tipo)+' · '+v.nome;preco.textContent=v.modo==='passeio'?'Passeio gratuito':kwanza(tarifa);
+    rotulo.textContent=nomeTipo(v.tipo)+' · '+v.nome;preco.textContent=(v.modo==='passeio'?'Passeio gratuito':kwanza(tarifa))+' · '+ocupacao(v);
     cartao.append(rotulo,preco);lista.append(cartao);
     if(distanciaCidade(p,v)<=45){
-     const b=botao(cartao,'Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa)),acao('embarcar',v.id));b.disabled=!podeEmbarcar();
+     const b=botao(cartao,lotada(v)?'Viatura lotada':'Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa)),acao('embarcar',v.id));b.disabled=lotada(v)||!podeEmbarcar();
     }else botao(cartao,'Ver no mapa',()=>marcar({...v,name:rotulo.textContent}));
    }
   }
@@ -136,6 +140,7 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,tipoParti
  function embarcarProximo(){
   const v=proximo();
   if(!v)return false;
+  if(lotada(v))return true;
   embarcar.disabled=true;
   void executar('embarcar',v.id).catch(e=>{dica.textContent=e.message;dica.hidden=false;fimDica=performance.now()+2400})
    .finally(()=>embarcar.disabled=false);
@@ -146,7 +151,8 @@ function criarCorridas({sessao,pedido,entrar,marcar,posicao,carroAtual,tipoParti
   mostrarEmbarque=mostrar;
   const v=proximo();embarcar.hidden=!v;
   if(v){
-   const texto='Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa));
+   const texto=lotada(v)?'Viatura lotada':'Embarcar · '+(v.modo==='passeio'?'Grátis':kwanza(tarifa));
+   embarcar.disabled=lotada(v)||!!emCurso;
    if(embarcar.textContent!==texto)embarcar.textContent=texto;
   }
   if(!mostrar||performance.now()>=fimDica)dica.hidden=true;

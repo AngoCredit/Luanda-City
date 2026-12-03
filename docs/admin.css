@@ -12,3 +12,10 @@ fieldset{border:1px solid #879990;padding:1rem;margin:1rem 0}#mundo{display:grid
 :is(#taxi-amostra,#autocarro-amostra)[hidden] { display: none }
 #gestao-som,.campos-missao{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
 #lista-missoes fieldset{margin-top:12px;border-radius:8px}
+#gestao-residencias form { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(120px,1fr) minmax(120px,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-top:1px solid #ccd9d5 }
+#gestao-residencias form label { margin:0 }
+#gestao-residencias form button { justify-self:start }
+@media(max-width:750px){
+ #gestao-residencias form { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+ #gestao-residencias form strong { grid-column:1/-1 }
+}

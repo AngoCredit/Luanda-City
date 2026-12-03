@@ -1,5 +1,5 @@
-﻿<!doctype html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css?revisao=3"></head>
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração · Luanda City</title><link rel="stylesheet" href="admin.css?revisao=4"></head>
 <body><header><a href="./">Luanda City</a><span>Administração</span><button id="sair" hidden>Sair</button></header>
 <main><form id="login"><h1>Acesso à gestão</h1><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Palavra-passe<input name="senha" type="password" autocomplete="current-password" required></label><div class="acoes"><button value="login">Entrar</button><button class="sec" value="registo">Criar conta</button></div></form>
 <p id="estado" role="status"></p><section id="painel" hidden><div class="titulo"><h1>Gestão do jogo</h1><button id="atualizar" class="sec">Atualizar</button></div>
@@ -42,5 +42,7 @@
 <label>Modelo para o jogo (.glb)<input name="glb" type="file" accept=".glb"></label>
 <label>Disponível para compra<input name="ativo" type="checkbox" checked></label>
 <p id="estado-catalogo-carros" role="status"></p><button>Guardar carro</button></form></details>
+<details id="gestao-residencias" class="historico"><summary>Residências</summary>
+<output role="status"></output><div data-residencias></div></details>
 <section class="historico"><h2>Histórico de alterações</h2><ol id="lista"></ol></section></section></main>
-<script src="supabase-config.js"></script><script src="mundo.js?revisao=3"></script><script src="apps-cidade.js"></script><script src="admin-missoes.js?revisao=2"></script><script src="carro-glb.js"></script><script src="admin-carros.js"></script><script src="admin.js?revisao=5"></script></body></html>
+<script src="supabase-config.js"></script><script src="mundo.js?revisao=3"></script><script src="apps-cidade.js"></script><script src="admin-missoes.js?revisao=2"></script><script src="carro-glb.js"></script><script src="admin-carros.js"></script><script src="admin-residencias.js"></script><script src="admin.js?revisao=6"></script></body></html>

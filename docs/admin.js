@@ -245,3 +245,7 @@ criarAdminCarros({
   return caminho;
  }
 });
+criarAdminResidencias({
+ executar,
+ async pedido(dados){await confirmarSessao();return post('/rest/v1/rpc/luanda_admin_residencias',{dados})}
+});
