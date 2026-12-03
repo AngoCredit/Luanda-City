@@ -16,10 +16,10 @@ function progredirBiscate(jogador,acao,opcao,posicao,agora,catalogo,rotas=biscat
  if(acao==='cancelar'){
   ativo=null;
  }else if(!rota){
-  throw Error('Biscate indisponível.');
+  throw Error(campo==='missoes'?'Missão indisponível.':'Biscate indisponível.');
  }else if(acao==='aceitar'){
-  if(ativo)throw Error('Conclui ou cancela o biscate atual.');
-  if(feitos[opcao])throw Error('Já concluíste este biscate hoje.');
+  if(ativo)throw Error(campo==='missoes'?'Conclui ou cancela a missão atual.':'Conclui ou cancela o biscate atual.');
+  if(feitos[opcao])throw Error(campo==='missoes'?'Já concluíste esta missão hoje.':'Já concluíste este biscate hoje.');
   ativo={id:opcao,desde:null};
  }else if(acao==='recolher'){
   if(ativo.desde!==null)throw Error('Já recolheste a encomenda.');
@@ -36,7 +36,7 @@ function progredirBiscate(jogador,acao,opcao,posicao,agora,catalogo,rotas=biscat
 }
 
 function criarAppBiscates({catalogo,posicao,marcar,jogador,agir,entrar,limparGps,agora,
- rotas=()=>biscatesCidade,campo='biscates',tituloApp='Biscates'}){
+ rotas=()=>biscatesCidade,campo='biscates',tituloApp='Biscates',guiar}){
  const missao=campo==='missoes',tarefa=missao?'missão':'biscate';
  const resolver=p=>typeof p==='string'?catalogo.get(p):p;
  return function abrir(secao,sinal){
@@ -55,18 +55,21 @@ function criarAppBiscates({catalogo,posicao,marcar,jogador,agir,entrar,limparGps
   const progressos=perfil[campo]??{},ativo=progressos.ativo;
   const feitos=progressos.dia===tempoLuanda(agora()).dia?progressos.feitos:{};
   const saldo=document.createElement('p');saldo.textContent=kwanza(perfil.balance)+' disponíveis';secao.append(saldo);
-  async function executar(acao,opcao,mensagem,limpar){
+  async function executar(acao,opcao,mensagem,limpar,seguir){
    const botoes=[...secao.querySelectorAll('button:not(:disabled)')];
    botoes.forEach(b=>b.disabled=true);
    try{
     await agir(acao,opcao);
     if(limpar)limparGps(limpar);
+    if(seguir)guiar?.(seguir.ponto,seguir.nome);
     if(!sinal.aborted){abrir(secao,sinal);secao.querySelector('output').textContent=mensagem}
    }catch(e){
     if(!sinal.aborted){estado.textContent=e.message;botoes.forEach(b=>b.disabled=false)}
    }
   }
-  const tarefas=rotas();
+  const tarefas=[...rotas()];
+  const jogadorAgora=posicao();
+  if(missao)tarefas.sort((a,b)=>distanciaCidade(jogadorAgora,a.inicio)-distanciaCidade(jogadorAgora,b.inicio));
   if(ativo&&!tarefas.some(t=>t.id===ativo.id)){
    estado.textContent='A tarefa foi retirada. Podes cancelá-la para escolher outra.';
    botao(secao,'Cancelar tarefa',()=>executar('cancelar','','Tarefa cancelada.'));
@@ -79,20 +82,29 @@ function criarAppBiscates({catalogo,posicao,marcar,jogador,agir,entrar,limparGps
    if(!inicio||!fim)continue;
    const cartao=document.createElement('article'),titulo=document.createElement('h4'),resumo=document.createElement('p'),acoes=document.createElement('div');
    titulo.textContent=rota.nome;
-   resumo.textContent=inicio.name+' → '+fim.name+' · '+kwanza(rota.premio);
+   const visita=missao&&rota.tipo==='visita';
+   const metros=Math.round(distanciaCidade(jogadorAgora,inicio));
+   const distancia=metros>=1000?(metros/1000).toFixed(1).replace('.',',')+' km':metros+' m';
+   resumo.textContent=inicio.name+' → '+fim.name+' · '+kwanza(rota.premio)+(missao?' · '+distancia+' até ao início':'');
    acoes.className='tarefas-acoes';cartao.append(titulo,resumo,acoes);secao.append(cartao);
    if(!ativo){
     if(feitos?.[rota.id])botao(acoes,'Concluído hoje',null).disabled=true;
-    else botao(acoes,'Aceitar',()=>executar('aceitar',rota.id,'Tarefa aceite. Segue para o ponto de recolha.'));
+    else{
+     botao(acoes,'Aceitar',()=>executar('aceitar',rota.id,visita?'Missão aceite. Segue para o primeiro local.':'Tarefa aceite. Segue para o ponto de recolha.',
+      null,missao?{ponto:inicio,nome:rota.nome}:null));
+     if(missao)botao(acoes,'Ver início no mapa',()=>marcar({...inicio,name:rota.nome+' · '+inicio.name}));
+    }
     continue;
    }
    const recolhido=ativo.desde!==null,ponto=recolhido?fim:inicio;
    const objetivo=document.createElement('p');
-   objetivo.textContent=(recolhido?'Entrega em ':'Recolhe em ')+ponto.name+' · '+rota.artigo;
+   objetivo.textContent=(visita?(recolhido?'Visita ':'Começa em '):(recolhido?'Entrega em ':'Recolhe em '))+ponto.name+(rota.artigo?' · '+rota.artigo:'');
    resumo.after(objetivo);
    if(distanciaCidade(posicao(),ponto)>(missao?100:90))botao(acoes,'Marcar no GPS',()=>marcar(ponto));
-   else if(recolhido)botao(acoes,'Entregar',()=>executar('entregar','',kwanza(rota.premio)+' recebidos.',fim));
-   else botao(acoes,'Recolher',()=>executar('recolher','','Encomenda recolhida. Segue para a entrega.',inicio));
+   else if(recolhido)botao(acoes,visita?'Concluir visita':'Entregar',()=>executar('entregar','',kwanza(rota.premio)+' recebidos.',fim));
+   else botao(acoes,visita?'Iniciar percurso':'Recolher',()=>executar('recolher','',
+    visita?'Percurso iniciado. Segue para o próximo local.':'Encomenda recolhida. Segue para a entrega.',inicio,
+    missao?{ponto:fim,nome:rota.nome}:null));
    botao(acoes,'Cancelar '+tarefa,()=>executar('cancelar','', 'Tarefa cancelada.',ponto));
   }
  }

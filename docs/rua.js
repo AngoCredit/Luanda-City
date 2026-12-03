@@ -49,7 +49,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  }
  function entrarCabine(){
   conduz=true;pessoa.y=0;plataforma=null;heading=carro.angle;soltar();
-  radio.mostrar(ui.querySelector('.rua-job'));hud()
+  radio.mostrar(ui.querySelector('.rua-job'));hud();frotaExterna.aoEntrar?.(carro)
  }
  function filmar(dt){
   const c=cena;
@@ -623,6 +623,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   get som(){return {velocidade:vel,motorLigado:ativo&&conduz,acelerar:acelerando,esterco:carro?.esterco,passoPe:ativo&&!conduz&&apoiado&&amplitudePasso>.22?passo:null}},
   get olhos(){return (pessoa?.y||0)+(acoes.agachado?1.13:1.65)},get cinematica(){return ativo&&!!cena},
   get submerso(){return nadando&&profundidade>.36},get altura(){return conduz?0:pessoa.y||0},get conduzindo(){return ativo&&conduz},
+  get veiculoConduzido(){return ativo&&conduz?carro:null},
   transportar(p){intro=null;cena=null;carro.tampa=carro.porta=0;reiniciarPe();acoes.carga=!!artigoNaMao;acoes.limpar();pessoa={...p};andamento.parar(p.angle);heading=p.angle;camera=heading+Math.PI;soltar()},
   get ativo(){return ativo}
  };

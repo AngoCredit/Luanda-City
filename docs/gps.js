@@ -61,7 +61,7 @@ function criarGPS(bytes,locais,regioes={}){
   }return []
  }
  const dlg=document.createElement('dialog');dlg.id='gps';
- dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa <i></i> Jogador online</small></div><button data-close>Voltar ao jogo</button></header><canvas aria-label="Mapa de ruas de Luanda"></canvas><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-overview>Vista geral</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
+ dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa <i></i> Jogador online <em>◆</em> Missão</small></div><button data-close>Voltar ao jogo</button></header><canvas aria-label="Mapa de ruas de Luanda"></canvas><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-overview>Vista geral</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
  document.body.append(dlg);
  const canvas=dlg.querySelector('canvas'),select=dlg.querySelector('select'),status=dlg.querySelector('output');
  locais.forEach((v,i)=>select.add(new Option(v.name,i)));
@@ -90,7 +90,7 @@ function criarGPS(bytes,locais,regioes={}){
   path=ahead>=0?path.slice(ahead):route(start,nearest(dest.x,dest.z));
   status.textContent=(dest.name||'Objetivo da missão')+(path.length?'':' · Sem ligação rodoviária')
  }
- let viatura=null,encontro=null,linhaServico=null,jogadoresMapa=[];
+ let viatura=null,encontro=null,linhaServico=null,jogadoresMapa=[],missoesMapa=[];
  function draw(c,w,h,cx,cz,s,angle,full,dpi){
   c.setTransform(dpi,0,0,dpi,0,0);c.fillStyle='#11191e';c.fillRect(0,0,w,h);
   const centroY=h*(full?.5:.62);
@@ -112,6 +112,12 @@ function criarGPS(bytes,locais,regioes={}){
   }
   function dot(p,color,r){if(!p)return;c.fillStyle=color;c.beginPath();c.arc(p.x,p.z,r/s,0,Math.PI*2);c.fill()}
   if(full&&s>=.075)for(const l of locais)if(Math.hypot(l.x-cx,l.z-cz)<reach)dot(l,'#80caca',3);
+  for(const p of missoesMapa){
+   if(Math.hypot(p.x-cx,p.z-cz)>reach)continue;
+   const r=(full?5:3.7)/s;
+   c.beginPath();c.moveTo(p.x,p.z-r);c.lineTo(p.x+r,p.z);c.lineTo(p.x,p.z+r);c.lineTo(p.x-r,p.z);
+   c.closePath();c.fillStyle='#ffd267';c.fill();c.strokeStyle='#282021';c.lineWidth=1.5/s;c.stroke();
+  }
   dot(encontro,'#9bffe5',4);dot(viatura,'#27d3ac',6);
   dot(mission,'#ffd267',4);dot(car,'#ff8154',3);dot(target,target?.osm?.startsWith('missao:')?'#ffd267':'#df9ff2',5);
   for(const p of jogadoresMapa){
@@ -173,10 +179,23 @@ function criarGPS(bytes,locais,regioes={}){
  canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.4:1/1.4)};
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...center]};
  canvas.onpointermove=e=>{if(!drag)return;center=[drag[2]-(e.clientX-drag[0])/scale,drag[3]-(e.clientY-drag[1])/scale];paint()};
- canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const r=canvas.getBoundingClientRect();select.value='';choose({x:center[0]+(e.clientX-r.left-r.width/2)/scale,z:center[1]+(e.clientY-r.top-r.height/2)/scale,name:'Ponto marcado'})}drag=null};canvas.onpointercancel=()=>drag=null;
+ canvas.onpointerup=e=>{
+  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){
+   const r=canvas.getBoundingClientRect();
+   const x=center[0]+(e.clientX-r.left-r.width/2)/scale,z=center[1]+(e.clientY-r.top-r.height/2)/scale;
+   let destino=null,dist=12/scale;
+   for(const p of missoesMapa){
+    const d=Math.hypot(p.x-x,p.z-z);
+    if(d<dist){dist=d;destino=p}
+   }
+   select.value='';choose(destino||{x,z,name:'Ponto marcado'});
+  }
+  drag=null
+ };
+ canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.querySelector('body>canvas').focus()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,pontoRodoviario,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
+ return {toggle,pontoRodoviario,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,missoes(pontos){missoesMapa=pontos;paint()},jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
  marcarServico(v,e=null,linha=null){
   viatura=v;encontro=e;linhaServico=linha;
   paint()

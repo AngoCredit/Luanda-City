@@ -1,0 +1,21 @@
+#modo-transporte {
+ width: min(390px,calc(100vw - 32px)); padding: 18px; border: 1px solid #84a59e; border-radius: 14px;
+ background: #14262b; color: #e9f5ee; font: 14px/1.35 system-ui,sans-serif;
+}
+#modo-transporte::backdrop { background: #0a161caa }
+#modo-transporte h2 { margin: 0 0 6px; color: #f7d99b }
+#modo-transporte p { margin: 0 0 12px }
+#modo-transporte div { display: flex; flex-wrap: wrap; gap: 7px }
+#modo-transporte button, #sair-corrida {
+ min-height: 44px; margin: 0; padding: 7px 12px; border: 1px solid #8da49e; border-radius: 8px;
+ background: #254347; color: #f2fbf6; font: 700 13px system-ui,sans-serif;
+}
+#modo-transporte button[data-servico]:not(:disabled) { background: #f7d99b; color: #253029; border-color: #f7d99b }
+#modo-transporte button:disabled { opacity: .58 }
+#modo-transporte output { display: block; color: #ffceac }
+#modo-transporte output:not(:empty) { margin-top: 9px }
+#sair-corrida { position: fixed; left: 50%; bottom: max(24px,env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4 }
+body[data-corrida-passageiro] #rua { visibility: hidden }
+#telefone [data-corridas] article { border-top: 1px solid #6b97896b; padding: 9px 0 }
+#telefone [data-corridas] :is(h4,p) { margin: 2px 0 6px }
+#telefone .app-corridas { background: #f7d99b }

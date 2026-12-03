@@ -1,4 +1,4 @@
-function criarTelemovel(abrirMapa,config){
+function criarTelemovel(abrirMapa,config,reiniciarGuia){
  const botao=document.createElement('button');
  botao.id='abrir-telefone';botao.type='button';botao.className='acao-hud';
  botao.setAttribute('aria-label','Abrir telemóvel');
@@ -28,6 +28,7 @@ function criarTelemovel(abrirMapa,config){
   <label>Sensibilidade da câmara <output for="telefone-camera"></output><input id="telefone-camera" name="camera" type="range" min="50" max="200"></label>
   <label>Resolução 3D <output for="telefone-qualidade"></output><input id="telefone-qualidade" name="qualidade" type="range" min="50" max="100" step="10"></label>
   <button data-restaurar>Restaurar predefinições</button>
+  <button data-guia>Rever guia do jogo</button>
   <details class="telefone-comando">
    <summary>Comando USB ou Bluetooth <span data-comando-estado></span></summary>
    <p>Liga o comando com um cabo USB de dados ou emparelha-o por Bluetooth. Depois, prime um botão com o jogo aberto para o navegador o reconhecer.</p>
@@ -103,6 +104,7 @@ function criarTelemovel(abrirMapa,config){
   sincronizar();
  };
  ajustes.querySelector('[data-restaurar]').onclick=()=>{config.restaurar();sincronizar()};
+ ajustes.querySelector('[data-guia]').onclick=()=>{dlg.close();reiniciarGuia()};
  dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyT'&&!e.repeat&&!e.target.closest('input,textarea,[contenteditable=true]')){e.preventDefault();dlg.close()}});
  dlg.onclose=()=>{
   if(dlg.open)return;

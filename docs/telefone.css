@@ -56,6 +56,8 @@
  #telefone { inset-inline: 0; margin-inline: auto }
 }
 #gps .gps-legenda { display: flex; gap: .45em; align-items: center; margin: 3px 4px 0 0; color: #b6c4c6 }
+#gps .gps-legenda { flex-wrap: wrap }
+.gps-legenda em { color: #ffd267; font-style: normal }
 .gps-legenda b { width: .9em; height: 2px; background: #e3d8b8 }
 .gps-legenda b:nth-of-type(2) { background: #6c8886 }
 .gps-legenda b:nth-of-type(3) { background: #66c7c0 }

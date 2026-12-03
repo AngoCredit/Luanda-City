@@ -1,0 +1,22 @@
+#guia-jogo {
+ position: fixed; z-index: 4; left: 50%; top: max(66px,calc(env(safe-area-inset-top) + 52px)); transform: translateX(-50%);
+ width: min(386px,calc(100vw - 32px)); padding: 11px 13px 10px;
+ background: #14262bf5; color: #e9f5ee; border: 1px solid #86b5aa; border-left: 3px solid #f6d38d;
+ border-radius: 12px; box-shadow: 0 5px 16px #08151980; font: 13px/1.35 system-ui,sans-serif;
+}
+#guia-jogo strong { color: #f7d99b; font-size: 15px }
+#guia-jogo p { margin: 4px 0 8px }
+.guia-acoes { display: flex; justify-content: space-between; gap: 6px }
+#guia-jogo button {
+ min-height: 36px; margin: 0; padding: 5px 10px; border: 1px solid #82a69c; border-radius: 7px;
+ background: #203d40; color: #f4fcf6; font: 700 12px system-ui,sans-serif;
+}
+#guia-jogo button[data-seguir] { background: #f7d99b; color: #202725; border-color: #f7d99b }
+#guia-jogo button:focus-visible { outline: 2px solid white; outline-offset: 2px }
+@media (pointer: coarse) {
+ #guia-jogo { top: auto; bottom: calc(var(--toque-rodape) + var(--tamanho-joystick) + 72px); width: min(360px,calc(100vw - 24px)) }
+ #guia-jogo button { min-height: 44px }
+}
+@media (pointer: coarse) and (max-height: 490px) {
+ #guia-jogo { width: min(340px,50vw); bottom: calc(var(--toque-rodape) + 10px) }
+}

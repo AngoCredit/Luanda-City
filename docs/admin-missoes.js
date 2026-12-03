@@ -34,13 +34,17 @@ function criarEditorMissoes(catalogoPedido){
    }
    return {input:entrada,anterior};
   }
-  const inicio=local('Local de recolha',m.inicio),fim=local('Local de entrega',m.fim);
+  const rotuloTipo=document.createElement('label'),tipo=document.createElement('select');
+  rotuloTipo.textContent='Tipo de missão';
+  tipo.add(new Option('Entrega','entrega'));tipo.add(new Option('Percurso de visita','visita'));
+  tipo.value=m.tipo==='visita'?'visita':'entrega';rotuloTipo.append(tipo);campos.append(rotuloTipo);
+  const inicio=local('Ponto de partida',m.inicio),fim=local('Destino',m.fim);
   const ganho=campo(campos,'Prémio (AOA)','number',m.ganho),tempo=campo(campos,'Tempo mínimo (segundos)','number',m.tempo);
   ganho.min=1;ganho.max=50000;tempo.min=5;tempo.max=900;
   const ativo=campo(campos,'Ativa no jogo','checkbox',m.ativo);
   const retirar=document.createElement('button');retirar.type='button';retirar.className='sec';retirar.textContent='Remover missão';
   retirar.onclick=()=>{linhas.delete(m.id);item.remove()};item.append(retirar);
-  linhas.set(m.id,{nome,inicio,fim,ganho,tempo,ativo});
+  linhas.set(m.id,{nome,tipo,inicio,fim,ganho,tempo,ativo});
  }
  adicionar.disabled=true;
  adicionar.onclick=()=>{if(catalogoPronto&&linhas.size<36)linha({id:'missao-'+crypto.randomUUID(),ganho:200,tempo:30,ativo:true})};
@@ -55,7 +59,7 @@ function criarEditorMissoes(catalogoPedido){
    if(c.anterior&&c.input.value===c.anterior.name)return c.anterior;
    throw Error('Escolhe o ponto de recolha e de entrega na lista de locais.');
   }
-  return [...linhas].map(([id,f])=>({id,nome:f.nome.value.trim(),inicio:ponto(f.inicio),fim:ponto(f.fim),
+  return [...linhas].map(([id,f])=>({id,nome:f.nome.value.trim(),tipo:f.tipo.value,inicio:ponto(f.inicio),fim:ponto(f.fim),
    ganho:f.ganho.valueAsNumber,tempo:f.tempo.valueAsNumber,ativo:f.ativo.checked}));
  }
  return {mostrar,ler};
