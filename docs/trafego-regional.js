@@ -1,4 +1,4 @@
-function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,poseNpc,morto,ocupada}){
+function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,poseNpc,morto,ocupada,aoMoverViatura}){
  const memoria=new Map();
  let ativos=[], setAtual='', proximidade=0, consulta=0;
  const {size,coord,nos,vizinhos}=rede;
@@ -82,6 +82,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
    else{
     pneusDoTrajeto(e,anterior,novo,dt);
     novo.rodagem=e.rodagem;novo.esterco=e.esterco;
+    if(e.opacidade>.55)aoMoverViatura?.(anterior,novo,distancia(anterior,novo)/dt);
    }
    e.pos=novo;
   }else{

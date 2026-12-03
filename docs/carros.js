@@ -11,6 +11,18 @@ function tocaCarros(a,b){
  const A=axes(a),B=axes(b),dot=(u,v)=>u[0]*v[0]+u[1]*v[1],delta=[a.x-b.x,a.z-b.z];
  return [...A,...B].every(n=>Math.abs(dot(n,delta))<wa*Math.abs(dot(n,A[0]))+la*Math.abs(dot(n,A[1]))+wb*Math.abs(dot(n,B[0]))+lb*Math.abs(dot(n,B[1])))
 }
+function danoDeAtropelamento(peao,antes,depois,velocidade){
+ if(!(velocidade>=3.2&&velocidade<=36)||depois.virado||depois.giro)return 0;
+ const dx=depois.x-antes.x,dz=depois.z-antes.z,distancia=Math.hypot(dx,dz);
+ if(distancia<.002||distancia>3||tocaCarros(peao,antes))return 0;
+ const amostras=Math.ceil(distancia/.16);
+ for(let i=1;i<=amostras;i++){
+  const t=i/amostras;
+  const pose={...depois,x:antes.x+dx*t,z:antes.z+dz*t,angle:antes.angle+anguloCircular(depois.angle-antes.angle)*t};
+  if(tocaCarros(peao,pose))return velocidade>=7?100:velocidade>=4.8?48:26;
+ }
+ return 0
+}
 function iniciarCapotamento(p,impacto,lado){
  if(configuracaoCidade.mundo?.capotar===false||p.giro||impacto<15)return;
  p.giro={t:0,duracao:1.55,sign:lado<0?-1:1};p.rolagem=0

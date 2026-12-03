@@ -1,3 +1,6 @@
+function comprimentoDaPassada(velocidade){
+ return 2.18+.62*Math.min(1,Math.max(0,(velocidade-2.45)/4));
+}
 function criarAndamento(){
  const movimento={rumo:0,fase:0,velocidade:0,corrida:false,alvo:0};
  function parar(rumo=movimento.rumo){
@@ -5,27 +8,34 @@ function criarAndamento(){
  }
  function avancar(p,dx,dz,correr,dt,livre,agachado=false,intensidade=1,analogico=false){
   if(dt<=0)return;
-  let alvo=0;
+  const anterior=movimento.velocidade;
+  let alvo=0,velocidade=anterior;
   if(dx||dz){
    const delta=Math.atan2(dx,dz)-movimento.rumo;
    const viragem=Math.atan2(Math.sin(delta),Math.cos(delta));
-   const limite=(movimento.velocidade<.35?18:movimento.corrida?9.5:12)*(analogico?1.35:1)*dt;
-   const rodado=Math.max(-limite,Math.min(limite,viragem));
+   const taxa=(anterior<.35?24:movimento.corrida?12:16)*(analogico?1.15:1);
+   const rodado=Math.sign(viragem)*Math.min(taxa*dt,Math.abs(viragem)*(1-Math.exp(-dt*24)));
    movimento.rumo+=rodado;
    const alinhamento=Math.max(0,Math.cos(viragem-rodado));
-   alvo=(agachado?1.35:correr?6.2:2.15)*alinhamento*alinhamento*intensidade;
+   alvo=(agachado?1.45:correr?6.45:2.45)*alinhamento*intensidade;
+   // Travar numa meia-volta evita arrastar os pés na direcção anterior.
+   velocidade*=1-(1-alinhamento)*(1-Math.exp(-dt*22));
   }
   movimento.alvo=alvo;
-  const aceleracao=alvo>movimento.velocidade?20:26;
-  const v=movimento.velocidade+Math.max(-aceleracao*dt,Math.min(20*dt,alvo-movimento.velocidade));
+  const aceleracao=alvo>velocidade?11:16;
+  const suavizado=velocidade+(alvo-velocidade)*(1-Math.exp(-dt*aceleracao));
+  const v=suavizado<.045&&!alvo?0:suavizado;
   const x=p.x,z=p.z;
   const nx=x+Math.sin(movimento.rumo)*v*dt,nz=z+Math.cos(movimento.rumo)*v*dt;
-  if(livre(nx,z))p.x=nx;
-  if(livre(p.x,nz))p.z=nz;
+  if(livre(nx,nz)){p.x=nx;p.z=nz}
+  else{
+   if(livre(nx,z))p.x=nx;
+   if(livre(p.x,nz))p.z=nz;
+  }
   const distancia=Math.hypot(p.x-x,p.z-z),real=distancia/dt;
   movimento.velocidade=real;
-  movimento.corrida=Boolean(correr&&real>4.05);
-  const passada=agachado?1.45:movimento.corrida?2.55:2.18;
+  movimento.corrida=!agachado&&real>(movimento.corrida?3.5:3.85);
+  const passada=agachado?1.45:comprimentoDaPassada(real);
   movimento.fase+=distancia*2*Math.PI/passada;
  }
  return Object.assign(movimento,{avancar,parar})

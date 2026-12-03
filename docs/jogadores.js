@@ -1,5 +1,10 @@
 
 function idadeDaFerida(pvp){return Date.now()-(pvp?.feridoEm??-Infinity)}
+const duracaoMorte=3.9;
+function idadeDaMorte(pvp){
+ if(pvp?.vida!==0)return -1;
+ return Math.min(duracaoMorte,Math.max(0,(Date.now()-(pvp.morteEm??pvp.feridoEm??0))/1000))
+}
 function quedaJogador(pvp,t=idadeDaFerida(pvp)){
  if(t<0)return 0;
  const deitado=pvp?.vida===0;
@@ -59,10 +64,10 @@ function criarGuardaRoupa({perfil,guardar}){
   };
  }
 }
-function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenus}){
+function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenus,aoCair}){
  const botao=document.createElement('button');
- botao.id='faca';botao.type='button';botao.hidden=true;botao.setAttribute('aria-keyshortcuts','N');
- botao.setAttribute('aria-pressed','false');botao.textContent='Empunhar faca';document.body.append(botao);
+ botao.id='foice';botao.type='button';botao.hidden=true;botao.setAttribute('aria-keyshortcuts','N');
+ botao.setAttribute('aria-pressed','false');botao.textContent='Empunhar foice';document.body.append(botao);
  const estado=document.createElement('p');estado.id='pvp-aviso';estado.hidden=true;estado.setAttribute('role','status');document.body.append(estado);
  const painel=document.createElement('dialog');
  painel.id='pvp-derrota';painel.setAttribute('aria-labelledby','pvp-derrota-titulo');
@@ -70,11 +75,12 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
  document.body.append(painel);painel.oncancel=e=>e.preventDefault();
  const contagem=painel.querySelector('p'),reaparecer=painel.querySelector('button'),erro=painel.querySelector('output');
  const vidaHud=document.querySelector('#vida-jogador');
- let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0,inicioDano=-Infinity;
- const info=()=>perfil()?.pvp;
+ let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0,inicioDano=-Infinity,emDerrota=false;
+ let condicaoLocal=null;
+ const info=()=>sessao()?perfil()?.pvp:condicaoLocal;
  const vida=()=>info()?.vida??100;
  const armado=()=>sessao()&&!!info()?.armado&&vida()>0;
- const derrotado=()=>sessao()&&vida()===0;
+ const derrotado=()=>vida()===0;
  const idadeDano=()=>performance.now()-inicioDano;
  function aviso(texto){estado.textContent=texto;estado.hidden=false;ateAviso=performance.now()+2800}
  async function alternar(){
@@ -83,7 +89,7 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
   try{
    const guardar=armado();
    await agir(guardar?'guardar':'empunhar');
-   if(!guardar)aviso('Combate online ativo entre jogadores com a faca empunhada.');
+   if(!guardar)aviso('Combate online activo entre jogadores com a foice empunhada.');
   }catch(e){aviso(e.message)}finally{emCurso=false}
  }
  botao.onclick=alternar;
@@ -104,22 +110,35 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
   catch(e){aviso(e.message)}
   finally{emCurso=false}
  }
+ async function atropelar(dano){
+  if(emCurso||derrotado()||idadeDaFerida(info())<1350)return;
+  emCurso=true;
+  try{
+   if(sessao())await agir('atropelamento',null,crypto.randomUUID(),{dano});
+   else{
+    const agora=Date.now(),hp=Math.max(0,vida()-dano);
+    condicaoLocal={vida:hp,feridoEm:agora,causa:'atropelamento',
+     ...(hp===0?{morteEm:agora,reapareceEm:agora+8000}:{})};
+   }
+  }catch(e){aviso(e.message)}finally{emCurso=false}
+ }
  reaparecer.onclick=async()=>{
   if(emCurso||!derrotado())return;
   emCurso=true;reaparecer.disabled=true;erro.textContent='';
   try{
-   const dados=await agir('reaparecer');
-   aparecer(dados.pos);painel.close();
+   if(sessao())aparecer((await agir('reaparecer')).pos);
+   else{condicaoLocal=null;aparecer(perfil()?.home??null)}
+   painel.close();
   }catch(e){erro.textContent=e.message}
   finally{emCurso=false}
  };
  function passo(agora,mostrar){
   const pronto=mostrar&&sessao()&&emPe()&&!derrotado();
   botao.hidden=!pronto;botao.disabled=emCurso;
-  const texto=armado()?'Guardar faca':'Empunhar faca';
+  const texto=armado()?'Guardar foice':'Empunhar foice';
   if(botao.textContent!==texto){botao.textContent=texto;botao.setAttribute('aria-pressed',String(armado()))}
   const hp=vida();
-  vidaHud.hidden=!mostrar||!sessao();
+  vidaHud.hidden=!mostrar||(!sessao()&&!condicaoLocal);
   if(vidaHud.value!==hp)vidaHud.value=hp;
   if(agora>=ateAviso||!mostrar)estado.hidden=true;
   const ferida=info()?.feridoEm??0;
@@ -127,7 +146,7 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
    ultimoDano=ferida;
    if(ferida&&Date.now()-ferida<2500){
     inicioDano=performance.now();
-    if(!derrotado())aviso('Sofreste um golpe. Vida '+hp+'%.');
+    if(!derrotado())aviso((info()?.causa==='atropelamento'?'Foste atropelado.':'Sofreste um golpe.')+' Vida '+hp+'%.');
    }
   }
   if(golpe&&golpe.progresso<=agora){
@@ -135,14 +154,22 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
    if(armado()&&emPe()&&perfil()?.id===hit.dono)void atingir(hit);
   }
   if(!derrotado()){
+   emDerrota=false;
    if(painel.open)painel.close();
    return
   }
-  if(!painel.open){fecharMenus();erro.textContent='';painel.showModal()}
+  if(!emDerrota){emDerrota=true;golpe=null;fecharMenus();aoCair()}
+  if(idadeDaMorte(info())<duracaoMorte)return;
+  if(!painel.open){
+   painel.firstElementChild.textContent=info()?.causa==='atropelamento'?'Foste atropelado':'Foste derrotado';
+   erro.textContent='';painel.showModal()
+  }
   const segundos=Math.max(0,Math.ceil(((info().reapareceEm??0)-Date.now())/1000));
   const mensagem=segundos?'Voltas a jogar em '+segundos+' s.':'Já podes voltar ao teu bairro.';
   if(contagem.textContent!==mensagem)contagem.textContent=mensagem;
   reaparecer.disabled=!!segundos||emCurso;
  }
- return {alternar,atacar,armado,derrotado,passo,idadeDano,emQueda:()=>sessao()&&(idadeDaFerida(info())<1000||idadeDano()<1000)};
+ return {alternar,atacar,armado,derrotado,passo,idadeDano,atropelar,
+  idadeMorte:()=>idadeDaMorte(info()),caida:()=>quedaJogador(info(),idadeDano()),
+  emQueda:()=>idadeDaFerida(info())<1000||idadeDano()<1000};
 }

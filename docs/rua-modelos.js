@@ -199,16 +199,6 @@ function streetModels(gl,pos,col){
    block(p,x,y,z,r,.038*f,r,cor);
   }
  }
- function faca(p,a,b){
-  const d=b.map((v,i)=>v-a[i]),l=Math.hypot(...d)||1;
-  const ponto=t=>a.map((v,i)=>v+t*d[i]/l);
-  limb(p,ponto(-.05),ponto(.045),.020,.019,[.11,.095,.085]);
-  const v=ponto(.045),s=ponto(.178),t=ponto(.222),k=[.64,.72,.75];
-  const g=[0,.023,.007];
-  const borda=(q,m)=>q.map((n,i)=>n+m*g[i]);
-  quad(p,borda(v,1),borda(v,-1),borda(s,-.55),borda(s,.72),k);
-  face(p,borda(s,.72),borda(s,-.55),t,[.83,.87,.88]);
- }
  function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1){
   const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
@@ -274,5 +264,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {chapeu,botas,faca,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
 }

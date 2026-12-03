@@ -39,6 +39,7 @@ def exportar(destino):
     cabeca = np.flatnonzero(y >= np.quantile(y[y > 1.60], .79))
     palma = np.flatnonzero(grupo(('RightHand',)))
     dedos = np.flatnonzero(grupo(('RightHandMiddle2', 'RightHandMiddle3', 'RightHandRing2')))
+    polegar = np.flatnonzero(grupo(('RightHandThumb1', 'RightHandThumb2')))
     pes = []
     for lado in ('Left', 'Right'):
         pe = grupo((lado + 'Foot', lado + 'ToeBase'))
@@ -53,7 +54,7 @@ def exportar(destino):
     calcas *= np.clip((.32 - np.abs(x)) / .09, 0, 1)
     mascara = (np.column_stack((camisa, calcas)) * 255).round().astype(np.uint8)
     (destino / 'vestuario-luanda.bin').write_bytes(mascara.tobytes())
-    ancoras = dict(cabeca=amostrar(cabeca), palma=amostrar(palma), dedos=amostrar(dedos),
+    ancoras = dict(cabeca=amostrar(cabeca), palma=amostrar(palma), dedos=amostrar(dedos), polegar=amostrar(polegar),
                    peE=pes[0], peD=pes[1])
     (destino / 'acessorios-luanda.json').write_text(json.dumps(ancoras, separators=(',', ':')), encoding='utf-8')
     print(f'Vestuário exportado para {len(vertices)} vértices.')

@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=5"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=9">
-<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=2"><link rel="stylesheet" href="residencias.css">
+<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=3"><link rel="stylesheet" href="residencias.css">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
   <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
@@ -90,14 +90,14 @@
 <button id="trocar-camera" class="acao-hud" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" title="Mudar plano da câmara · V" hidden><span class="icone-camera" aria-hidden="true"></span></button>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js"></script><script src="jogadores.js?revisao=2"></script><script src="residencias.js"></script>
+<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js"></script><script src="jogadores.js?revisao=3"></script><script src="residencias.js"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
-<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=3"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
+<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=4"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=4"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=6"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=5"></script><script src="telefone.js?revisao=9"></script><script src="gps.js?revisao=8"></script><script src="radio.js"></script><script src="andamento.js?revisao=2"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=2"></script><script src="toque.js"></script><script src="rua.js?revisao=8"></script><script src="piso.js"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=5"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=7"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=6"></script><script src="telefone.js?revisao=9"></script><script src="gps.js?revisao=8"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=3"></script><script src="toque.js"></script><script src="rua.js?revisao=9"></script><script src="piso.js"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -121,6 +121,7 @@ async function abrir(){
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas,v1Proximo,v1AnteriorA,v1AnteriorB;uniform vec2 v1Transicao;attribute vec2 v1UV,marcaRoupa;varying vec2 roupaUV,pesosRoupa;uniform float v1Ativo,v1Mistura,posturaNpc;
  uniform vec2 abertura; uniform float rolagem,vapor,escalaVapor; varying vec3 localCarro;
  uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
+ uniform mat3 eixosEquipamento;uniform vec3 origemEquipamento;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect,planoProximo,projecao;
  uniform float sombra,altura,alturaModelo; varying vec3 color,world; varying float haze;
  void main(){
@@ -128,6 +129,7 @@ async function abrir(){
    if(v1Ativo>.5){
     vec3 atual=mix(pos,v1Proximo,v1Mistura);
     vec3 local=(v1Ativo>1.5 ? atual : mix(mix(v1AnteriorA,v1AnteriorB,v1Transicao.x),atual,v1Transicao.y))*.001;
+    if(v1Ativo>2.5)local=eixosEquipamento*local+origemEquipamento;
     if(abs(posturaNpc)>.001){
      float c=cos(posturaNpc),s=sin(posturaNpc);
      local=vec3(local.x,local.y*c-local.z*s,local.y*s+local.z*c);
@@ -648,8 +650,9 @@ const fachadasResidencias=new Map();
  async function startLife(retomar=false){
  rua?.suspender();
  if(estaOnline()||mode==='online')for(const c of Object.values(me.residencias??{}))fachadasResidencias.set(c.id,c);
- const ponto=retomar?pontoRetoma(me,ultimoPonto(),municipioEm):{pos:me.pos};
+ const ponto=retomar&&me.pvp?.vida!==0?pontoRetoma(me,ultimoPonto(),municipioEm):{pos:me.pos};
  go(ponto.pos);h=8.5;pitch=.21;setTop(false);
+ if(me.pvp?.vida===0)passadaVida.parar(Number(me.rumo)||0);
  if(ponto.casa){yaw=ponto.angle+Math.PI;passadaVida.parar(ponto.angle)}
  await updateTiles(true);
  if(!passagemLivre(x,z)){
@@ -839,7 +842,7 @@ async function comunicarPresenca(){
  const rumo=rua?.ativo?rua.mapa.rumo-Math.PI:walking?passadaVida.rumo:yaw+Math.PI;
  const carro=rua?.veiculoConduzido;
  const viatura=carro?{modelo:carro.tipo??(garagemHiace?'taxi':'sedan'),origem:carro.origemRede??null}:null;
- return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',{px:x,pz:z,rumo:anguloCircular(rumo),em_pe:podeFaca(),viatura},await tokenJogador())
+ return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',{px:x,pz:z,rumo:anguloCircular(rumo),em_pe:podeArma(),viatura},await tokenJogador())
 }
 window.addEventListener('pagehide',()=>guardarSaida(true));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)guardarSaida()});
@@ -867,7 +870,10 @@ function drawPeople(ocultarJogador=false){
   cube(px,y+1.69,pz,.30,.27,.09,cloth.hair)
  }
  if(!ocultarJogador&&modelosBlender){
-  modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo,caida:quedaJogador(me.pvp,pvp?.idadeDano())},passadaVida.fase,passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),{...acoesVida,faca:pvp?.armado()},visualJogador(me));
+  const morte=pvp.idadeMorte(),caida=pvp.caida();
+  modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo,caida},
+   passadaVida.fase,caida||morte>=0?0:passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),
+   {...acoesVida,morte,arma:pvp.armado()},visualJogador(me));
  }else if(!ocultarJogador)avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
@@ -1145,7 +1151,7 @@ function drawPeople(ocultarJogador=false){
   servico:()=>servicos?.disponivel,retirarServico:()=>servicos?.retirar(),
   retirarRegional:id=>trafegoRegional?.retirar(id),aoEntrar:corridas.escolher,
   poseNpc:(id,p)=>sic?.pose(id,p)??p,bloqueios:p=>patrulhas.viaturas(p),ocupada:ocupadaOrigem,
-  bloqueiaPeao:bloqueiaOutroPeao,caida:()=>quedaJogador(me?.pvp,pvp?.idadeDano()),
+  bloqueiaPeao:bloqueiaOutroPeao,caida:()=>pvp?.caida(),morte:()=>pvp?.idadeMorte(),aoMoverViatura,
   visual:()=>visualJogador(temPersonagem()?me:{visual:visualVisitante}),armado:()=>pvp?.armado(),
   aoSair(p){
    ({x,z}=p);yaw=p.angle+Math.PI;pitch=.25;h=8;passadaVida.parar(p.angle);
@@ -1185,6 +1191,10 @@ function drawPeople(ocultarJogador=false){
   if(!estaOnline())return false;
   const atores=movimentoOnline.jogadores().filter(p=>!p.viatura&&!corridas.ocupa(p.id)&&Math.abs(p.x-origem.x)<4&&Math.abs(p.z-origem.z)<4);
   const corpos=atores.flatMap(p=>{
+   if(idadeDaMorte(p.pvp)>2.9){
+    const s=Math.sin(p.angle),c=Math.cos(p.angle);
+    return [p,...[.68,1.3].map(d=>({x:p.x+d*s-.22*c,z:p.z+d*c+.22*s}))];
+   }
    const caida=quedaJogador(p.pvp,performance.now()-(p.inicioFerida??-Infinity));
    return caida<-.9?[p,{x:p.x-Math.sin(p.angle)*.86,z:p.z-Math.cos(p.angle)*.86}]:[p]
   });
@@ -1212,8 +1222,7 @@ function drawPeople(ocultarJogador=false){
   else if(v.tipo==='car'||v.tipo==='sedan'){modelosCorridas.car(v,outfits[p.roupa]);modelosCorridas.flush()}
   else{modelosCorridas.servico(v,v.tipo);modelosCorridas.flush()}
  }
- function desenharJogadores(dt,distancia,altura,a,abertura,w,alturaTela){
-  movimentoOnline.passo(dt);
+ function desenharJogadores(distancia,altura,a,abertura,w,alturaTela){
   const vistos=new Set(),viaturasVistas=new Set(),ca=Math.cos(a),sa=Math.sin(a),cy=Math.cos(yaw),sy=Math.sin(yaw);
   function projetar(p,nivel){
    const dx=p.x-x,dz=p.z-z;
@@ -1235,7 +1244,7 @@ function drawPeople(ocultarJogador=false){
    if(!minhaPartilhada&&rua.veiculoConduzido)nomeSobreViatura('a-minha',rua.veiculoConduzido,[me.name],projetar,viaturasVistas)
   }
   const feridaJogador=pvp.idadeDano();
-  if(estaOnline()&&feridaJogador<480){modelosRegionais.sangue({x,z,angle:yaw+Math.PI},feridaJogador);modelosRegionais.flush()}
+  if(feridaJogador<480){modelosRegionais.sangue({x,z,angle:yaw+Math.PI},feridaJogador);modelosRegionais.flush()}
   for(const p of estaOnline()?movimentoOnline.jogadores():[]){
    if(corridas.ocupa(p.id))continue;
    const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);
@@ -1250,8 +1259,9 @@ function drawPeople(ocultarJogador=false){
    const ferida=performance.now()-(p.inicioFerida??-Infinity),caida=quedaJogador(p.pvp,ferida);
    if(modelosBlender&&d<(modoToque.matches?33:56)){
     const t=(performance.now()-(p.inicioGolpe??-Infinity))/1000;
-    modelosBlender.morador({...p,caida},p.fase,caida?0:Math.min(1,p.vel),!caida&&p.vel>4.05,performance.now()/1000,
-     p.aceno>clock(),{soco:!caida&&t<.58?t:-1,faca:!!p.pvp?.armado},p.visual);
+    const morte=idadeDaMorte(p.pvp);
+    modelosBlender.morador({...p,caida},p.fase,caida||morte>=0?0:Math.min(1,p.vel),!caida&&p.vel>3.85,performance.now()/1000,
+     p.aceno>clock(),{morte,soco:!caida&&t<.58?t:-1,arma:!!p.pvp?.armado},p.visual);
     modelosRegionais.shadow(p,.29,.23);
    }else modelosRegionais.person({...p,caida},p.fase,tintasAvatar[p.visual?.roupa]?.[0]??outfits[p.roupa]??cloth.peer);
    modelosRegionais.sangue(p,ferida);
@@ -1321,7 +1331,7 @@ function drawPeople(ocultarJogador=false){
   if(busy)throw Error('Aguarda a operação anterior.');
   busy=true;stateVersion++;
   try{
-   if(acao==='empunhar'||acao==='golpear')await comunicarPresenca();
+   if(acao==='empunhar'||acao==='golpear'||acao==='atropelamento')await comunicarPresenca();
    const v=await cloudCall('/rest/v1/rpc/luanda_combate_online',{acao,alvo,pedido,visual},await tokenJogador());
    me={...me,pvp:v.pvp,visual:v.visual,pos:v.pos??me.pos};
    return v
@@ -1335,21 +1345,42 @@ function drawPeople(ocultarJogador=false){
    else{visualVisitante=visual;localStorage.setItem(chaveVisual,JSON.stringify(visual))}
   }
  })});
- function podeFaca(){
+ function podeArma(){
   return !acessoInicial.aberto&&!sic.detido()&&!pvp?.derrotado()&&!pvp?.emQueda()&&!entrega?.ativo&&!servicos?.passageiro&&!corridas.passageiro&&
    (rua.ativo?rua.emPe:walking&&acoesVida.salto<0&&passagemLivre(x,z))
  }
  pvp=criarCombateJogadores({
-  perfil:()=>me,sessao:estaOnline,emPe:podeFaca,agir:acaoPvp,
+  perfil:()=>me,sessao:estaOnline,emPe:podeArma,agir:acaoPvp,
   alvo(p){
    return movimentoOnline.jogadores()
     .filter(n=>n.pvp?.armado&&(n.pvp.vida??100)>0&&!corridas.ocupa(n.id)&&Math.hypot(n.x-p.x,n.z-p.z)<2.45&&vistaLivre(p,n))
     .sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]
   },
-  aparecer(pos){if(pos){if(rua.ativo)rua.transportar({x:pos[0],z:pos[1],angle:yaw+Math.PI});else go(pos)}},
-  fecharMenus(){telefone.close();if(gps.aberto)gps.toggle();if(panel)toggle();keys.clear();rua.soltar();joystickCidade.parar()}
+  aparecer(pos){
+   rua.pararPersonagem(false);
+   const casa=rua.definirCasa()?.saida,ponto=pos??(casa&&[casa.x,casa.z])??rota[0];
+   if(rua.ativo)rua.transportar({x:ponto[0],z:ponto[1],angle:yaw+Math.PI});
+   else{go(ponto);h=8.5;pitch=.25}
+   canvas.focus();
+  },
+  fecharMenus(){
+   telefone.close();if(gps.aberto)gps.toggle();document.querySelector('#modo-transporte[open]')?.close();
+   if(panel)toggle();keys.clear();rua.soltar();joystickCidade.parar()
+  },
+  aoCair(){
+   setTop(false);planoAtual=0;h=8.5;pitch=.25;
+   acoesVida.limpar();passadaVida.parar();
+   rua.pararPersonagem(true);if(rua.ativo)rua.recentrar();
+  }
  });
- trafegoRegional=criarTrafegoRegional(gps.rede,{livre:passagemLivre,distanciaAoVermelho,pertoDaMarginal:rua.perto,poseNpc:sic.pose,morto:sic.morto,ocupada:ocupadaOrigem});
+ function aoMoverViatura(antes,depois,velocidade){
+  if(Math.abs(depois.x-x)>7||Math.abs(depois.z-z)>7||acessoInicial.aberto||sic.detido()||pvp.derrotado()||
+   servicos.passageiro||corridas.passageiro||
+   (rua.ativo?!rua.expostoAoTrafego:!walking||acoesVida.salto>=0||!passagemLivre(x,z)))return;
+  const dano=danoDeAtropelamento({x,z,angle:0,tipo:'peao'},antes,depois,velocidade);
+  if(dano)void pvp.atropelar(dano);
+ }
+ trafegoRegional=criarTrafegoRegional(gps.rede,{livre:passagemLivre,distanciaAoVermelho,pertoDaMarginal:rua.perto,poseNpc:sic.pose,morto:sic.morto,ocupada:ocupadaOrigem,aoMoverViatura});
  const botaoGolpe=document.querySelector('#golpear');
  botaoGolpe.textContent=modoToque.matches?'Golpear':'B · Golpear';
  botaoGolpe.onclick=golpear;
@@ -1499,6 +1530,7 @@ function drawPeople(ocultarJogador=false){
  gps.radar({x,z},navegacao?.rumo??(walking&&!emPassageiro?passadaVida.rumo+Math.PI:yaw),
   navegacao?.alvo??null,navegacao?.carro??null,!menu&&!panel,t,(rua.conduzindo||entrega?.ativo||emPassageiro)?435:Math.max(300,h*2.35));
  const posMundo={x,z},margem=costa(x,z);
+ movimentoOnline.passo(tempo,aoMoverViatura);
  rua.vida(tempo,posMundo);
  trafegoRegional.passo(tempo,posMundo,[posMundo,servicos.veiculo,...rua.obstaculos()].filter(Boolean));
  let motor={velocidade:0,motorLigado:false,acelerar:false};
@@ -1538,7 +1570,7 @@ function drawPeople(ocultarJogador=false){
  luzes.atualizar(x,z);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
  drawSea(t,margem);
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
- desenharJogadores(tempo,distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
+ desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
  desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent=modoToque.matches?'Joystick para andar · Arrasta o cenário para controlar a câmara':'Arrasta para rodar · WASD para andar · C para agachar · H para capoeira · Enter para falar';requestAnimationFrame(frame);

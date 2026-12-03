@@ -7,7 +7,8 @@ function criarMovimentoOnline(){
    if(!Number.isFinite(x)||!Number.isFinite(z))continue;
    vistos.add(p.id);
    let ator=atores.get(p.id);
-   if(!ator||Math.hypot(x-ator.x,z-ator.z)>45){
+   const viaturaMudou=p.viatura?.modelo!==ator?.viatura?.modelo||p.viatura?.origem!==ator?.viatura?.origem;
+   if(!ator||viaturaMudou||Math.hypot(x-ator.x,z-ator.z)>45){
     ator={id:p.id,x,z,alvoX:x,alvoZ:z,angle:Number(p.rumo)||0,fase:0,tempo:agora,vel:0};
     atores.set(p.id,ator);
    }
@@ -26,14 +27,17 @@ function criarMovimentoOnline(){
   }
   for(const id of atores.keys())if(!vistos.has(id))atores.delete(id);
  }
- function passo(dt){
+ function passo(dt,aoMoverViatura){
   const fator=1-Math.exp(-dt*5.7);
   for(const a of atores.values()){
    const dx=(a.alvoX-a.x)*fator,dz=(a.alvoZ-a.z)*fator;
-   const anterior=a.viatura?{x:a.x,z:a.z,angle:a.angle}:null;
-   a.x+=dx;a.z+=dz;a.fase+=Math.hypot(dx,dz)*5.3;
+   const anterior=a.viatura?{x:a.x,z:a.z,angle:a.angle,tipo:a.viatura.modelo}:null;
+   a.x+=dx;a.z+=dz;a.fase+=Math.hypot(dx,dz)*2*Math.PI/comprimentoDaPassada(a.vel);
    a.angle+=anguloCircular(a.rumo-a.angle)*fator;
-   if(anterior&&dt>0)pneusDoTrajeto(a,anterior,a,dt);
+   if(anterior&&dt>0){
+    pneusDoTrajeto(a,anterior,a,dt);
+    if(a.vel>=3.2)aoMoverViatura?.(anterior,{...anterior,x:a.x,z:a.z,angle:a.angle},a.vel);
+   }
   }
  }
  return {receber,passo,limpar:()=>atores.clear(),jogadores:()=>[...atores.values()]};

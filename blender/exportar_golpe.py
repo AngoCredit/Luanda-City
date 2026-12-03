@@ -28,7 +28,7 @@ def orientar(rig, osso, alvo):
     bpy.context.view_layer.update()
 
 
-def braco(rig, lado, peso, extensao, escala):
+def braco(rig, lado, peso, extensao, escala, arco_foice=None):
     nomes = (('mixamorig:' + lado + n) for n in ('Arm', 'ForeArm', 'Hand'))
     ombro, antebraco, mao = (rig.pose.bones[n] for n in nomes)
     inicio, cotovelo, punho = (rig.matrix_world @ b.head for b in (ombro, antebraco, mao))
@@ -36,6 +36,10 @@ def braco(rig, lado, peso, extensao, escala):
     lado_x = math.copysign(1, inicio.x)
     guarda = inicio + Vector((-lado_x * .10, -.23, -.09)) / escala
     impacto = inicio + Vector((-lado_x * .14, -(a + b) * escala * .97, .035)) / escala
+    if arco_foice is not None:
+        guarda = inicio + Vector((lado_x * .28, -.16, -.09)) / escala
+        impacto = inicio + Vector((-lado_x * .32, -.47, -.16)) / escala
+        extensao = arco_foice
     alvo = punho.lerp(guarda.lerp(impacto, extensao), peso)
     delta = alvo - inicio
     rumo = delta.normalized()
@@ -48,9 +52,14 @@ def braco(rig, lado, peso, extensao, escala):
     cotovelo = inicio + rumo * junto + arco.normalized() * math.sqrt(max(0, a * a - junto * junto))
     orientar(rig, ombro, cotovelo)
     orientar(rig, antebraco, inicio + rumo * d)
+    if arco_foice is not None:
+        matriz = rig.matrix_world @ mao.matrix
+        eixo = matriz.to_3x3() @ Vector((0, 1, 0))
+        direcao = Vector((lado_x * (.42 - .95 * arco_foice), -.74, .22)).normalized()
+        orientar(rig, mao, matriz.translation + eixo.normalized().lerp(direcao, peso))
 
 
-def exportar(destino):
+def exportar(destino, foice=False):
     cena = bpy.context.scene
     rig, = (o for o in cena.objects if o.type == 'ARMATURE')
     obj, = (o for o in cena.objects if o.type == 'MESH' and o.find_armature() == rig)
@@ -79,12 +88,14 @@ def exportar(destino):
         bpy.context.view_layer.update()
         coluna = rig.pose.bones['mixamorig:Spine']
         matriz = rig.matrix_world @ coluna.matrix
-        rodada = Quaternion((0, 0, 1), (.31 * extensao - .14) * peso).to_matrix().to_4x4() @ matriz
+        arco = suave(max(0, min((t - .12) / .32, 1))) if foice else None
+        giro = (.84 * arco - .38) if foice else (.31 * extensao - .14)
+        rodada = Quaternion((0, 0, 1), giro * peso).to_matrix().to_4x4() @ matriz
         rodada.translation = matriz.translation
         coluna.matrix = rig.matrix_world.inverted() @ rodada
         bpy.context.view_layer.update()
         braco(rig, 'Left', peso, 0, escala)
-        braco(rig, 'Right', peso, extensao, escala)
+        braco(rig, 'Right', peso, extensao, escala, arco)
         coords = coordenadas(obj)
         coords[:, 2] -= coords[:, 2].min()
         pos = coords[verts][:, [0, 2, 1]] * escala * 1000
@@ -98,4 +109,5 @@ def exportar(destino):
 
 
 if __name__ == '__main__':
-    exportar(Path(sys.argv[sys.argv.index('--') + 1]).resolve())
+    argumentos = sys.argv[sys.argv.index('--') + 1:]
+    exportar(Path(argumentos[0]).resolve(), '--foice' in argumentos[1:])

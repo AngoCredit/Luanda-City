@@ -523,14 +523,18 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    }
    const pos=posicao(v),dirX=Math.sin(pos.angle),dirZ=Math.cos(pos.angle);
    espaco=Math.min(espaco,Math.max(0,distanciaAoVermelho(pos)-(v.tipo==='autocarro'?3.45:2.3)-.8));
+   let espacoPeao=Infinity;
    for(const obst of (ativo?(conduz?[carro]:[pessoa,carro]):[observador])){
     const dx=obst.x-pos.x,dz=obst.z-pos.z,frente=dx*dirX+dz*dirZ;
-    if(!(obst===pessoa&&plataforma===v)&&frente>0&&Math.abs(dx*dirZ-dz*dirX)<(obst===carro?1.95:1.45))
-     espaco=Math.min(espaco,Math.max(0,frente-(v.tipo==='autocarro'?3.45:2.3)-(obst===carro?2.45:.65)))
+    if(!(obst===pessoa&&plataforma===v)&&frente>0&&Math.abs(dx*dirZ-dz*dirX)<(obst===carro?1.95:1.45)){
+     const folga=Math.max(0,frente-(v.tipo==='autocarro'?3.45:2.3)-(obst===carro?2.45:.65));
+     if(obst===carro)espaco=Math.min(espaco,folga);
+     else espacoPeao=folga;
+    }
    }
    const parar=v.tipo==='autocarro'&&v.sentido===1&&!v.atendeu&&v.d<=paragem;
    const limite=parar?Math.min(espaco,paragem-v.d):espaco;
-   const alvo=Math.min(v.tipo==='autocarro'?7:9,Math.sqrt(6*limite));
+   const alvo=Math.min(v.tipo==='autocarro'?7:9,Math.sqrt(6*Math.min(limite,espacoPeao)));
    v.vel+=Math.max(-5*dt,Math.min(2*dt,alvo-v.vel));
    const anteriorD=v.d;
    v.d=Math.max(0,Math.min(percurso,v.d+v.sentido*Math.min(limite,v.vel*dt)));
@@ -540,6 +544,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
    }
    if(parar&&paragem-v.d<.08){v.d=paragem;v.vel=0;v.espera=5;v.atendeu=true}
    pneusDoTrajeto(v,pos,posicao(v),dt);
+   if(dt>0)frotaExterna.aoMoverViatura?.(pos,proximo,distancia(pos,proximo)/dt);
    if((v.sentido<0&&v.d===0)||(v.sentido>0&&v.d===percurso))v.viragem=0;
   }
  }
@@ -564,8 +569,11 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(carroVisivel){desenharViatura(carro);modelos.escape(carro)}
   if(blender){
    if(pessoaVisivel){
-    const mao=blender.morador({...pessoa,caida:frotaExterna.caida?.()},passo,amplitudePasso,andamento.corrida,roda,false,{...acoes,faca:frotaExterna.armado?.()},frotaExterna.visual?.());modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
-    desenharCarga(mao)
+    const morte=frotaExterna.morte?.()??-1,caida=frotaExterna.caida?.();
+    const mao=blender.morador({...pessoa,caida},passo,caida||morte>=0?0:amplitudePasso,andamento.corrida,roda,false,
+     {...acoes,morte,arma:frotaExterna.armado?.()},frotaExterna.visual?.());
+    modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
+    if(morte<0)desenharCarga(mao)
    }
   }else{
    if(pessoaVisivel){modelos.person(pessoa,passo,[.13,.37,.31],false,acoes.soco);desenharCarga(null)}
@@ -620,7 +628,12 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
  window.addEventListener('blur',soltar);
  return {inicio,step,draw,input,olhar,peoes,
   get emPe(){return ativo&&!conduz&&!pausa&&!cena&&!recolha&&!nadando&&apoiado&&!artigoNaMao},
+  get expostoAoTrafego(){return ativo&&!conduz&&!cena&&!intro&&!nadando&&(pessoa.y||0)<.42},
   get pe(){return this.emPe&&acoes.soco<0?pessoa:null},
+  pararPersonagem(derrotado){
+   ui.inert=derrotado;
+   if(derrotado){acoes.limpar();andamento.parar(pessoa?.angle);amplitudePasso=0;soltar()}
+  },
   golpear(angulo){if(!this.pe)return false;pessoa.angle=angulo;andamento.parar(angulo);acoes.tecla("KeyB");return true},recentrar,pausar,vida,desenharVida,definirCasa,suspender,retomar,soltar,
   interagir(){acao.click()}, alternarCarro(){entrar()},entrarLivre,
   viaturaProxima(p){const item=aoPe(p);return item?nomeViatura(item.p):null}, gesto(code){if(!conduz&&!pausa)gesto(code)},
