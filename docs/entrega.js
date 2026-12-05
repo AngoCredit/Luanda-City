@@ -137,7 +137,7 @@ function criarEntrega(gl, pos, col, pontos, aoSair, livre=()=>true, viaturasMund
  hud.querySelector('[data-sair]').onclick=()=>{ativo=false;hud.hidden=true;soltar();aoSair()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ativo&&!pausado&&!terminou())alternar()});
  window.addEventListener('blur',()=>{if(ativo&&!pausado&&!terminou())alternar()});
- return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get mapa(){return {rumo:(solto?.angle??angulo)+Math.PI,alvo:pontosGPS[fase]}},get som(){
+ return {inicio,passo,desenhar,tecla,soltar,olhar,recentrar,pausar:alternar,interagir:acao,get ativo(){return ativo},get veiculo(){return ativo?{...(solto||trecho(distancia,faixa)),tipo:'car'}:null},get mapa(){return {rumo:(solto?.angle??angulo)+Math.PI,alvo:pontosGPS[fase]}},get som(){
   return {velocidade,motorLigado:ativo&&!pausado,acelerar:acelerando,esterco:pneus.esterco};
  }}
 }

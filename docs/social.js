@@ -48,7 +48,7 @@ function criarMovimentoOnline(){
  return {receber,passo,limpar:()=>atores.clear(),jogadores:()=>[...atores.values()]};
 }
 
-function criarAppSocial({sessao,pedido,marcar,entrar},area){
+function criarAppSocial({sessao,pedido,marcar,entrar,voz},area){
  return function abrir(secao,sinal){
   secao.innerHTML='<h3></h3><output role="status"></output><div class="social-lista"></div>';
   const titulo=secao.querySelector('h3'),estado=secao.querySelector('output'),lista=secao.querySelector('.social-lista');
@@ -100,7 +100,13 @@ function criarAppSocial({sessao,pedido,marcar,entrar},area){
     if(!dados.relacoes.length){linha('Ainda não tens amigos','Podes enviar pedidos em Online.');return}
     for(const r of dados.relacoes){
      const acoes=linha(r.nome,r.estado?(r.online?'Online':'Offline'):r.enviado?'Pedido enviado':'Pedido recebido');
-     if(r.estado)botao(acoes,'Mensagem',()=>abrirConversa(r));
+     if(r.estado){
+      botao(acoes,'Mensagem',()=>abrirConversa(r));
+      if(r.online&&voz?.suportado())botao(acoes,'Convidar para voz',async()=>{
+       try{await voz.convidar(r.id)}
+       catch(e){if(!sinal.aborted)estado.textContent=e.message}
+      });
+     }
      else if(!r.enviado&&r.convite==='amizade'){
       botao(acoes,'Aceitar',()=>agir('aceitar',r.id));botao(acoes,'Recusar',()=>agir('recusar',r.id));
      }

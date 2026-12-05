@@ -12,6 +12,12 @@ function tocaCarros(a,b){
  const A=axes(a),B=axes(b),dot=(u,v)=>u[0]*v[0]+u[1]*v[1],delta=[a.x-b.x,a.z-b.z];
  return [...A,...B].every(n=>Math.abs(dot(n,delta))<wa*Math.abs(dot(n,A[0]))+la*Math.abs(dot(n,A[1]))+wb*Math.abs(dot(n,B[0]))+lb*Math.abs(dot(n,B[1])))
 }
+function bloqueiaViatura(antes,depois,obstaculo){
+ if(!tocaCarros(depois,obstaculo))return false;
+ if(!tocaCarros(antes,obstaculo))return true;
+ const distancia=p=>(p.x-obstaculo.x)**2+(p.z-obstaculo.z)**2;
+ return distancia(depois)<=distancia(antes);
+}
 function grelhaViaturas(tamanho=12){
  const celulas=new Map();
  const indice=(x,z)=>Math.floor(x/tamanho)+','+Math.floor(z/tamanho);

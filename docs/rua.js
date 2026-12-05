@@ -303,7 +303,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   let saida;
   for(const lado of [-1,1,-1.7,1.7]){
    const p=relativo(carro,Math.sign(lado)*largura+lado*.62,0);
-   if(!aguaEm(p.x,p.z)&&caminhavel(p.x,p.z,0)){saida=p;break}
+   if(!aguaEm(p.x,p.z)&&caminhavel(p.x,p.z,0)&&!frotaExterna.bloqueiaPeao?.(p,p)){saida=p;break}
   }
   if(!saida){dizer('Estaciona com espaço junto à porta.');return}
   pessoa=saida;andamento.parar(carro.angle);conduz=false;vel=0;radio.ocultar();soltar();
@@ -317,7 +317,7 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   if(viaturaEntrada&&estacionadas.includes(viaturaEntrada))estacionadas.splice(estacionadas.indexOf(viaturaEntrada),1);
   viaturaEntrada=null;
   const direcao=via?.angle??pe.angle;
-  const obstaculos=[...estacionadas,...frotaVisivel().map(posicao),...viaturasRegionais(),...frotaExterna.bloqueios?.(pe)??[],servicoAtual(),carro].filter(Boolean);
+  const obstaculos=[...estacionadas,...frotaVisivel().map(posicao),...viaturasRegionais(),...frotaExterna.bloqueios?.(pe)??[],...peoes().filter(p=>!frotaExterna.mortoNpc?.(p.id)),...frotaExterna.peoes?.(pe)??[],servicoAtual(),carro].filter(Boolean);
   for(const dist of [3.4,3.8])for(let i=0;i<8;i++){
    const rumo=direcao+i*Math.PI/4,angle=i%2?direcao:rumo;
    const novo={x:pe.x+dist*Math.cos(rumo),z:pe.z+dist*Math.sin(rumo),angle,tipo:'sedan',cor:[.16,.31,.40]};
@@ -445,8 +445,8 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
     for(let i=1;i<=amostras;i++){
      const f=i/amostras,teste={tipo:carro.tipo,x:carro.x+(nx-carro.x)*f,z:carro.z+(nz-carro.z)*f,angle:carro.angle+(a-carro.angle)*f};
      passavel=pisoLivre(teste);
-     colidido=frotaVisivel().find(v=>tocaCarros(teste,posicao(v)));
-     impactoServico=obstaculos.some(v=>tocaCarros(teste,v));
+     colidido=frotaVisivel().find(v=>bloqueiaViatura(carro,teste,posicao(v)));
+     impactoServico=obstaculos.some(v=>bloqueiaViatura(carro,teste,v));
      if(!passavel||colidido||impactoServico)break
     }
     const avancou=passavel&&!colidido&&!impactoServico;
@@ -610,14 +610,32 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   modelos.flush();modelos.desenharVapor(particulas)
  }
  let tempoMundo=0;
- function vida(dt,c){tempoMundo+=dt;moverTrafego(dt,c)}
- function peoes(){
-  return Array.from({length:configuracaoCidade.peoes},(_,i)=>{
-   const f=tempoMundo*.093+i,p=ponto(19+i*67+15*Math.sin(f),5.2);
+ let peoesMarginal=[];
+ const percursoPeoes=new Map();
+ function vida(dt,c){
+  tempoMundo+=dt;moverTrafego(dt,c);
+  const veiculos=[...frotaVisivel().map(posicao),...estacionadas.filter(visivelRede),carro,servicoAtual(),...viaturasRegionais(),...frotaExterna.bloqueios?.(c)??[]].filter(Boolean);
+  const externos=frotaExterna.peoes?.(c)??[];
+  const anteriores=new Map(peoesMarginal.map(p=>[p.id,p]));
+  peoesMarginal=[];
+  for(let i=0;i<configuracaoCidade.peoes;i++){
+   const id='marginal:'+i,f=tempoMundo*.093+i,p=ponto(19+i*67+15*Math.sin(f),5.2);
    if(Math.cos(f)<0)p.angle+=Math.PI;
-   return {...p,id:'marginal:'+i,variante:i,movendo:Math.abs(Math.cos(f))>.14};
-  })
+   const base={...p,id,tipo:'peao',variante:i};
+   const anterior=anteriores.get(id);
+   if(frotaExterna.mortoNpc?.(id)){peoesMarginal.push(anterior??base);continue}
+   const origem=anterior??base,referencia=percursoPeoes.get(id)??base;
+   percursoPeoes.set(id,base);
+   const corpos=[...peoesMarginal,...anteriores.values()].filter(n=>n.id!==id&&!frotaExterna.mortoNpc?.(n.id));
+   const bloqueios=[...veiculos,...externos,...corpos];
+   const destino={...base,x:origem.x+base.x-referencia.x+(referencia.x-origem.x)*Math.min(1,dt*.8),
+    z:origem.z+base.z-referencia.z+(referencia.z-origem.z)*Math.min(1,dt*.8)};
+   const candidato=peaoLivre(origem,destino,bloqueios,livre)?destino:origem;
+   const separado=separarPeao(candidato,bloqueios,livre);
+   if(separado)peoesMarginal.push({...separado,movendo:distancia(separado,origem)>.005});
+  }
  }
+ function peoes(){return peoesMarginal}
  function desenharVida(c,opacidade){
   const alpha=p=>Math.max(0,Math.min(1,(740-distancia(p,c))/180));
   if(moradia&&alpha(moradia.base)>.01){
