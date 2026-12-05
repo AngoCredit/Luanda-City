@@ -54,3 +54,11 @@
 #voz-amigos output { font: 600 .85rem system-ui; padding: .3rem }
 #voz-amigos button { min-height: 2.5rem; touch-action: manipulation }
 #voz-amigos audio { display: none }
+
+#aviso-missao {
+ position: fixed; z-index: 4; left: 50%; top: 19%; transform: translateX(-50%);
+ width: max-content; max-width: 88vw; padding: 8px 13px;
+ border: 1px solid #efc96b; border-radius: 6px; background: #17292d;
+ color: #ffe5a0; text-align: center; font: 700 14px/1.35 system-ui,sans-serif;
+ pointer-events: none;
+}

@@ -1,11 +1,42 @@
 function pontosLuzMissoes(missoes,progresso,dia){
  const atual=progresso?.ativo,feitas=progresso?.dia===dia?progresso?.feitos:null;
  return missoes.flatMap(missao=>{
-  if(atual?.id===missao.id){
-   return [{ponto:atual.desde!=null?missao.fim:missao.inicio,objetivo:true}];
+  if(atual){
+   if(atual.id!==missao.id)return [];
+   const recolhida=atual.desde!=null;
+   return [{missao,ponto:recolhida?missao.fim:missao.inicio,acao:recolhida?'entregar':'recolher',objetivo:true}];
   }
-  return feitas?.[missao.id]?[]:[{ponto:missao.inicio,objetivo:false}];
+  return feitas?.[missao.id]?[]:[{missao,ponto:missao.inicio,acao:'iniciar',objetivo:false}];
  });
+}
+
+const raioEntradaMissao=2.5;
+const raioSaidaMissao=3.25;
+
+function criarEntradaMissoes(localizar,iniciar,avisar){
+ let contacto=null,conta=null,esperaAvisada=false;
+ return function passo({marcadores,perfil,identidade,x,z,agora,ativo,ocupado}){
+  if(conta!==identidade){conta=identidade;contacto=null;esperaAvisada=false}
+  if(!ativo)return;
+  let maisPerto=null,distancia=raioSaidaMissao;
+  for(const marcador of marcadores){
+   const {ponto}=marcador;
+   if(!ponto||Math.hypot(ponto.x-x,ponto.z-z)>24+raioSaidaMissao)continue;
+   const local=localizar(ponto);
+   if(!local)continue;
+   const d=Math.hypot(local.x-x,local.z-z);
+   if(d<distancia){maisPerto=marcador;distancia=d}
+  }
+  if(!maisPerto){contacto=null;esperaAvisada=false;return}
+  const chave=maisPerto.ponto.osm;
+  if(contacto===chave||distancia>raioEntradaMissao||ocupado)return;
+  if(maisPerto.acao==='entregar'&&agora-perfil.missoes.ativo.desde<maisPerto.missao.tempo){
+   if(!esperaAvisada){avisar('Aguarda o tempo mínimo do percurso.');esperaAvisada=true}
+   return
+  }
+  contacto=chave;esperaAvisada=false;
+  void iniciar(maisPerto,{x,z}).catch(e=>{if(conta===identidade)avisar(e.message)});
+ };
 }
 
 function criarLuzesMissoes(gl,loc,pos,col,livre){
@@ -41,6 +72,7 @@ function criarLuzesMissoes(gl,loc,pos,col,livre){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
  const locais=new WeakMap();
  function encontrar(p){
+  if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))return null;
   if(locais.has(p))return locais.get(p);
   for(const [dx,dz] of deslocamentos){
    const x=p.x+dx,z=p.z+dz;
@@ -69,5 +101,5 @@ function criarLuzesMissoes(gl,loc,pos,col,livre){
   }
   gl.uniform3f(modo,0,0,0);gl.depthMask(true);gl.disable(gl.BLEND);
  }
- return desenhar
+ return {desenhar,localizar:encontrar}
 }
