@@ -47,7 +47,8 @@ function criarGPS(bytes,locais,regioes={}){
   const id=nearest(x,z);
   if(id<0)return null;
   const [px,pz]=coord(id);
-  return {x:px,z:pz};
+  const seguinte=adj[id]?.[0],angle=seguinte===undefined?undefined:Math.atan2(xy[2*seguinte]-px,xy[2*seguinte+1]-pz);
+  return {x:px,z:pz,angle};
  }
  function route(a,b){
   if(a<0||b<0)return [];

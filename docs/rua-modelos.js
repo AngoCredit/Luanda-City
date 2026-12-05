@@ -200,7 +200,7 @@ function streetModels(gl,pos,col){
   }
  }
  function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1){
-  const skin=[.35,.17,.095],pants=[.045,.068,.094];shadow(p,.31,.23);
+  const skin=[.35,.17,.095],pants=[.045,.068,.094];if(!p.y)shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
   limb(p,[0,1.38,0],[0,1.48,0],.073,.08,skin);
   limb(p,[0,1.48,.01],[0,1.70,.015],.10,.137,skin);
@@ -216,6 +216,12 @@ function streetModels(gl,pos,col){
    limb(p,elbow,[s*.23,carrying?1.04:.88+golpe*.47,carrying?.22:-swing+golpe*.62],.061,.049,skin)
   }
   if(carrying)block(p,0,.91,.23,.43,.28,.34,[.68,.37,.14])
+ }
+ function avaria(p){
+  const vermelho=[.96,.28,.05],escuro=[.27,.20,.14];
+  block(p,0,.03,-2.61,.49,.07,.27,escuro);
+  const a=[-.22,.08,-2.61],b=[.22,.08,-2.61],c=[0,.47,-2.61];
+  face(p,a,c,b,vermelho);face(p,a,b,c,vermelho);
  }
  function parcel(p){block(p,0,.02,0,.61,.43,.48,[.70,.38,.16]);block(p,0,.445,0,.095,.012,.48,[.9,.72,.44])}
  function beacon(p,t){const r=1.35+.10*Math.sin(t*3);for(let i=0;i<32;i++){
@@ -264,5 +270,5 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,beacon,flush,casa}
+ return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,avaria,beacon,flush,casa}
 }

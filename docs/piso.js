@@ -21,6 +21,7 @@
    const b=off+i*stride,y=view.getFloat32(b+4,true);
    if(roof&&(y<1||view.getFloat32(b+stride+4,true)!==y||view.getFloat32(b+2*stride+4,true)!==y))continue;
    const t=[];for(let j=0;j<3;j++){t.push(view.getFloat32(b+j*stride,true),view.getFloat32(b+j*stride+8,true))}
+   t.push(y);
    if(Math.abs((t[2]-t[0])*(t[5]-t[1])-(t[4]-t[0])*(t[3]-t[1]))>.001)tris.push(t)
   }
  }
@@ -32,8 +33,18 @@
   for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++)if(perto(porSetor.get(i+'_'+j)?.casas,x,z))return true;
   return false
  }
+ function telhado(x,z){
+  const ix=Math.floor(x/2000),iz=Math.floor(z/2000),chave=Math.floor(x/cell)+'_'+Math.floor(z/cell);
+  let altura=0;
+  function medir(grid){
+   for(const t of grid?.get(chave)??[])if(t[6]>altura&&dentro(t,x,z))altura=t[6];
+  }
+  medir(central);
+  for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++)medir(porSetor.get(i+'_'+j)?.casas);
+  return altura
+ }
  return {
-  edificio,
+  edificio,telhado,
   centro(file,start,model){
    const tris=[],view=new DataView(file);
    const node=model.nodes.find(n=>n.name==='Edificios');if(!node)return;

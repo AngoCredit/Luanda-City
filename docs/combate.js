@@ -21,7 +21,7 @@ function aplicarSicLocal(perfil,acao,ocorrencia,agora){
  return {...perfil,balance:saldo,sic:ficha}
 }
 
-function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus}){
+function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,recolher,registarGolpe}){
  const painel=document.createElement('dialog');
  painel.id='sic-detencao';painel.setAttribute('aria-labelledby','sic-titulo');
  painel.innerHTML='<h2 id="sic-titulo">Foi detido pelo SIC</h2><p data-ficha></p><p data-contagem></p><p data-saldo></p><div class="sic-acoes"><button type="button" data-pagar>Pagar caução</button><button type="button" data-cumprir>Sair com registo</button></div><output role="status"></output>';
@@ -43,11 +43,19 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus}){
  function atingir(inicio,id,p){
   const vizinhos=peoes(inicio);
   const alvo=vizinhos.find(n=>n.id===id);
-  if(!alvo||distancia(p,alvo)>2.12||!linha(p,alvo))return;
+  if(!alvo||morto(id)||distancia(p,alvo)>2.12||!linha(p,alvo))return;
   const caso=feridos.get(id)??{vida:100,incidente:crypto.randomUUID(),reportado:false,aDenunciar:false};
   caso.vida=Math.max(0,caso.vida-34);caso.impacto=tempo;
+  const numero=caso.vida===0?3:(100-caso.vida)/34;
+  if(registarGolpe){
+   caso.confirmacao=(caso.confirmacao??Promise.resolve()).then(async()=>{
+    try{await registarGolpe(id,caso.incidente,numero,alvo)}
+    catch(e){caso.erro=e}
+   });
+  }
   caso.base=caso.vida===0?{...alvo,angle:p.angle+Math.PI}:null;
   feridos.set(id,caso);
+  if(caso.vida===0)notificar('Aproxima-te para recolher o dinheiro.');
   if(caso.reportado)return;
   if(patrulhas.viu(p)){caso.reportado=true;revelar(caso.incidente,'A polícia viu a agressão.');return}
   if(caso.aDenunciar)return;
@@ -74,6 +82,29 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus}){
   if(!animar(angulo))return false;
   proximo=tempo+.58;golpe=n?{id:n.id,origem:{...p},atinge:tempo+.22}:null;
   return true
+ }
+ function saqueProximo(p){
+  let melhor=null,alcance=2.2;
+  for(const [id,caso] of feridos){
+   if(caso.vida!==0||caso.recolhido||caso.recolhendo||tempo-caso.impacto>120)continue;
+   const d=distancia(p,caso.base);
+   if(d<alcance&&linha(p,caso.base)){melhor={id,caso};alcance=d}
+  }
+  return melhor
+ }
+ async function saquear(p){
+  const alvo=saqueProximo(p);
+  if(!alvo||detido())return;
+  const {id,caso}=alvo;
+  caso.recolhendo=true;
+  try{
+   await caso.confirmacao;
+   if(caso.erro)throw caso.erro;
+   const valor=await recolher(id,caso);
+   caso.recolhido=true;
+   notificar(valor?'Recolheste '+kwanza(valor)+'.':'O cidadão não tinha dinheiro.');
+  }catch(e){notificar(e.message)}
+  finally{caso.recolhendo=false}
  }
  function procurado(){return estado().sic?.estado==='procurado'||fila.some(n=>n.acao==='registar')}
  function detido(){return captura||estado().sic?.estado==='detido'}
@@ -149,5 +180,5 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus}){
   botao.onclick=async()=>{await libertar('pagar');if(!sinal.aborted)atualizar()};
   atualizar();
  }
- return {passo,atacar,pose,morto,detido,procurado,montar};
+ return {passo,atacar,pose,morto,detido,procurado,montar,saqueProximo,saquear};
 }
