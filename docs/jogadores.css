@@ -1,12 +1,12 @@
-#hud-jogador { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px }
-#hud-jogador[hidden], #vida-jogador[hidden] { display:none }
 #vida-jogador, #nomes-online progress {
  appearance:none; border:0; border-radius:4px; background:#344650; color:#7dd8ac; overflow:hidden;
 }
-#vida-jogador { grid-column:1/-1; width:100%; height:5px }
+#vida-jogador { grid-column:1/-1; width:100%; height:4px }
 #vida-jogador::-webkit-progress-bar, #nomes-online progress::-webkit-progress-bar { background:#344650 }
-#vida-jogador::-webkit-progress-value, #nomes-online progress::-webkit-progress-value { background:#7dd8ac }
-#vida-jogador::-moz-progress-bar, #nomes-online progress::-moz-progress-bar { background:#7dd8ac }
+#vida-jogador::-webkit-progress-value { background:#ff8f7d }
+#nomes-online progress::-webkit-progress-value { background:#7dd8ac }
+#vida-jogador::-moz-progress-bar { background:#ff8f7d }
+#nomes-online progress::-moz-progress-bar { background:#7dd8ac }
 #nomes-online .nome-jogador {
  position:absolute; transform:translate(-50%,-100%); background:#142429dc; color:#fff1cf;
  border:1px solid #ffc47091; border-radius:6px; padding:3px 6px; font-size:11px; max-width:160px;

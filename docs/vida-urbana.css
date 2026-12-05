@@ -14,9 +14,15 @@
 .acoes-cidade button {
  pointer-events: auto;
  min-height: 2.75rem;
+ padding: 6px 12px; border: 1px solid #8eaa9b; border-radius: 6px 12px 6px 12px;
+ background: #19333a; color: #fff1d2;
+ font: 700 13px/1.2 system-ui,sans-serif;
  touch-action: none;
 }
 .acoes-cidade button[hidden] { display: none }
+.acoes-cidade button:enabled:hover, .acoes-cidade button[aria-pressed="true"] { border-color: #efbe7b; background: #2f4d49 }
+.acoes-cidade button:focus-visible { outline: 2px solid #ffd58a; outline-offset: 3px }
+.acoes-cidade button:disabled { opacity: .8; color: #d3ded7 }
 #interior-residencia {
  color: #fff;
  background: #18262b;

@@ -1,6 +1,6 @@
 :root {
- --mapa-hud-altura: 156px;
- --mapa-hud-largura: clamp(170px,20vw,226px);
+ --mapa-hud-altura: clamp(136px, 17vw, 184px);
+ --mapa-hud-largura: var(--mapa-hud-altura);
  --mapa-hud-esquerda: max(18px,env(safe-area-inset-left));
  --mapa-hud-margem: max(18px,env(safe-area-inset-bottom));
  --acao-hud-tamanho: 46px;
@@ -9,8 +9,8 @@
 #minimapa {
  position: fixed; z-index: 3; left: var(--mapa-hud-esquerda); bottom: var(--mapa-hud-margem);
  width: var(--mapa-hud-largura); height: var(--mapa-hud-altura); padding: 0; margin: 0;
- display: flex; flex-direction: column; overflow: hidden; border: 1px solid #9dbbb99c; border-radius: 12px;
- background: #10191e; color: #e9f5ee; box-shadow: 0 6px 24px #08151988; text-align: left;
+ display: block; overflow: hidden; isolation: isolate; border: 3px solid #e8ad62; border-radius: 50%;
+ background: #10191e; color: #fff3dc; box-shadow: 0 0 0 2px #172b2e, 0 4px 18px #091a21a0;
 }
 #minimapa[hidden], #viatura-proxima[hidden] { display: none }
 #viatura-proxima {
@@ -20,14 +20,15 @@
 }
 #minimapa:hover { border-color: #e2d6ae }
 #minimapa:focus-visible { outline: 2px solid #f7d99b; outline-offset: 3px }
-#minimapa canvas { width: 100%; height: 0; flex: 1; pointer-events: none }
+#minimapa .sic-estrela { right: 15%; top: 13% }
+#minimapa canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .minimapa-barra {
- width: 100%; min-height: 32px; display: flex; align-items: center; justify-content: space-between;
- gap: 6px; padding: 4px 10px; border-top: 1px solid #91b1ad48;
- background: #14262be8; font: 650 12px/1.1 system-ui,sans-serif;
+ position: absolute; inset: auto 0 9px; display: flex; justify-content: center; gap: 5px;
+ pointer-events: none; font: 750 11px/1 system-ui,sans-serif;
 }
-.minimapa-barra b { font-weight: inherit }
-.minimapa-barra small { color: #efdabc; font: inherit; font-variant-numeric: tabular-nums }
+.minimapa-barra b, .minimapa-barra small { padding: .3em .55em; border-radius: 4px; background: #102124df; color: #fff2d6 }
+.minimapa-barra small:empty { display: none }
+#minimapa:not(:hover):not(:focus-visible) .minimapa-barra b { display: none }
 #hud-jogador, #territorio {
  position: fixed; z-index: 3; padding: 7px 10px; border: 1px solid #9dbbb966; border-radius: 9px;
  background: #14262be8; box-shadow: 0 4px 16px #08151966; font: 650 12px/1.2 system-ui,sans-serif;
@@ -35,16 +36,38 @@
 }
 #hud-jogador {
  top: max(18px,env(safe-area-inset-top)); right: max(18px,env(safe-area-inset-right));
- display: flex; align-items: center; gap: 8px; max-width: min(45vw,320px);
+ display: grid; grid-template-columns: minmax(0,1fr) 4.1em; gap: 6px 8px;
+ width: clamp(176px,20vw,234px); padding: 9px; border-color: #709b90;
+ border-radius: 7px 17px 7px 17px; background: #10242bef;
 }
-#hud-jogador[hidden] { display: none }
-#hud-jogador strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+#hud-jogador[hidden], #hud-jogador [hidden] { display: none }
+.hud-identidade { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 6px }
+#hud-jogador strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px }
 #hud-jogador [data-online] {
- display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 7px; border-radius: 6px;
- color: #d3eadc; background: #203d40; white-space: nowrap; font-variant-numeric: tabular-nums;
+ display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 4px;
+ color: #c1e9dc; background: #203d40; white-space: nowrap; font-size: 10px;
 }
-#hud-jogador [data-online]::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #a7b6b3 }
+#hud-jogador [data-online]::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #a7b6b3 }
 #hud-jogador .com-jogadores::before { background: #8de2af }
+.hud-contadores {
+ display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; align-items: baseline;
+ font: 750 clamp(14px,1.5vw,19px)/1.12 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums;
+}
+.hud-contadores time { color: #a9e3ea }
+.hud-vida { color: #ff9a89; white-space: nowrap }
+.hud-vida > span { font-size: .86em }
+#hud-jogador [data-saldo-hud] { grid-column: 1 / -1; color: #ffd58a; overflow-wrap: anywhere }
+.hud-modo {
+ display: grid; place-items: center; align-content: center; gap: 4px; padding: 4px 2px; min-height: 47px;
+ border: 1px solid #b4814c; border-radius: 4px 11px 4px 11px; background: #263d3d; color: #ffd58a; text-align: center;
+}
+.hud-modo span { width: 12px; height: 12px; background: currentColor; transform: rotate(45deg); border-radius: 2px }
+.hud-modo b { font-size: 9px; white-space: nowrap }
+.hud-modo[data-modo-hud="voo"] span { clip-path: polygon(0 100%, 100% 0, 100% 100%); transform: rotate(-45deg) }
+.hud-modo[data-modo-hud="viatura"] span { width: 16px; height: 8px; transform: none }
+.hud-modo[data-modo-hud="foice"] span { width: 5px; height: 14px; border-radius: 1px 5px 1px 1px }
+.hud-alerta-sic { grid-column: 1 / -1; color: #ffd19a; font-size: 11px }
+.hud-alerta-sic span { color: #ff9a89; padding: 0 2px; font-weight: 900 }
 #territorio {
  left: calc(var(--mapa-hud-esquerda) + var(--mapa-hud-largura) + 8px); bottom: var(--mapa-hud-margem);
  max-width: min(38vw,240px); pointer-events: none; overflow-wrap: anywhere;
@@ -75,29 +98,29 @@ body:not(:has(#minimapa:not([hidden]))) #territorio { visibility: hidden }
 .rua-nav { bottom: calc(var(--mapa-hud-margem) + var(--mapa-hud-altura) + 8px) }
 @media (pointer: coarse) {
  #viatura-proxima { bottom: calc(var(--toque-rodape) + 52px); max-width: 46vw }
- :root { --mapa-hud-altura: 111px; --mapa-hud-largura: clamp(123px,35vw,158px) }
+ :root { --mapa-hud-altura: clamp(92px,27vw,122px) }
  body { --mapa-hud-esquerda: var(--toque-esquerda); --acao-hud-direita: var(--toque-direita) }
  #minimapa { top: var(--toque-topo); bottom: auto }
  #hud-jogador {
-  top: var(--toque-topo); right: var(--toque-direita); gap: 5px; padding: 5px 6px;
+  top: var(--toque-topo); right: var(--toque-direita); gap: 4px; padding: 6px;
   max-width: calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 7px);
  }
  #hud-jogador strong { font-size: 12px }
- #hud-jogador [data-online] { padding-inline: 5px; font-size: 11px }
- .acao-hud { top: calc(var(--toque-topo) + 39px); bottom: auto }
+ #hud-jogador [data-online] { padding-inline: 4px; font-size: 10px }
+ .acao-hud { top: calc(var(--toque-topo) + 112px); bottom: auto }
  #territorio {
-  top: calc(var(--toque-topo) + 91px); bottom: auto; padding: 5px 8px;
-  max-width: min(42vw,calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 8px));
+  top: calc(var(--toque-topo) + 106px); bottom: auto; padding: 5px 8px;
+  max-width: min(33vw,calc(100vw - var(--mapa-hud-esquerda) - var(--mapa-hud-largura) - var(--toque-direita) - 112px));
  }
  #territorio small { font-size: 10px }
  #territorio strong { font-size: 13px }
- #aviso-global { top: calc(var(--toque-topo) + 154px) }
- #pedido-ativo { top: calc(var(--toque-topo) + 202px) }
- .minimapa-barra { min-height: 27px; padding-inline: 8px; font-size: 11px }
- .rua-nav { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 6px); bottom: auto }
- .rua-job { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 64px) }
+ #aviso-global { top: calc(var(--toque-topo) + 170px) }
+ #pedido-ativo { top: calc(var(--toque-topo) + 216px) }
+ .minimapa-barra { bottom: 6px; font-size: 9px }
+ .rua-nav { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 48px); bottom: auto }
+ .rua-job { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 92px) }
  #entrega-hud { top: calc(var(--toque-topo) + var(--mapa-hud-altura) + 8px) }
 }
 @media (pointer: coarse) and (max-height: 490px) {
- :root { --mapa-hud-altura: 87px; --mapa-hud-largura: 128px }
+ :root { --mapa-hud-altura: 82px }
 }

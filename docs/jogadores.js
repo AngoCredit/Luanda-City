@@ -92,7 +92,7 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
  painel.innerHTML='<h2 id="pvp-derrota-titulo">Foste derrotado</h2><p></p><button type="button" disabled>Reaparecer</button><output role="status"></output>';
  document.body.append(painel);painel.oncancel=e=>e.preventDefault();
  const contagem=painel.querySelector('p'),reaparecer=painel.querySelector('button'),erro=painel.querySelector('output');
- const vidaHud=document.querySelector('#vida-jogador');
+ const vidaHud=document.querySelector('#vida-jogador'),numeroVida=document.querySelector('[data-vida-hud]');
  let emCurso=false,ateAviso=0,proximo=0,golpe=null,ultimoDano=0,inicioDano=-Infinity,emDerrota=false;
  let condicaoLocal=null;
  const info=()=>sessao()?perfil()?.pvp:condicaoLocal;
@@ -156,8 +156,7 @@ function criarCombateJogadores({perfil,sessao,emPe,alvo,agir,aparecer,fecharMenu
   const texto=armado()?'Guardar foice':'Empunhar foice';
   if(botao.textContent!==texto){botao.textContent=texto;botao.setAttribute('aria-pressed',String(armado()))}
   const hp=vida();
-  vidaHud.hidden=!mostrar||(!sessao()&&!condicaoLocal);
-  if(vidaHud.value!==hp)vidaHud.value=hp;
+  if(vidaHud.value!==hp){vidaHud.value=hp;numeroVida.textContent=String(hp)}
   if(agora>=ateAviso||!mostrar)estado.hidden=true;
   const ferida=info()?.feridoEm??0;
   if(ferida!==ultimoDano){
