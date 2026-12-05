@@ -1,6 +1,10 @@
 const altitudeVistaCidade=20000;
 const tetoVoo=80000;
 
+function velocidadeAterragem(alturaLivre){
+ return Math.max(3,Math.min(7500,alturaLivre*.5));
+}
+
 function movimentoVoo(dx,dz,referencia,altitude,dt){
  const velocidade=(26+Math.min(420,altitude*.046))*dt/Math.max(1,Math.hypot(dx,dz));
  const c=Math.cos(referencia),s=Math.sin(referencia);

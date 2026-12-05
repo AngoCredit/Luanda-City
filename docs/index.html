@@ -112,7 +112,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=3"></script><script src="jetpack.js"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -278,7 +278,7 @@ async function abrir(){
  document.addEventListener('keydown',somCidade.desbloquear,{capture:true});
  let yaw=2.78,pitch=.43,topView=false,pointer=null;
  let referenciaVoo=null,olharVooEm=-Infinity;
- let vistaVoo=null,destinoAltitude=null,quadroPanorama=0,impulsoVoo=0;
+ let vistaVoo=null,destinoAltitude=null,quadroPanorama=0,impulsoVoo=0,aterragemBloqueada=false;
  const modeButton=document.querySelector('#camera-mode');
  const planos=[
   {nome:'Terceira pessoa',fator:1,abertura:1.55,angulo:0},
@@ -1613,22 +1613,24 @@ function drawPeople(ocultarJogador=false){
  }
  function alternarVoo(){
   if(!podeVoar())return;
-  if(voo&&(altitudeVoo>2.5||!pontoAterrar(x,z))){note('Desce para uma zona livre antes de pousar.');return}
-  voo=!voo;
-  const limite=limiteAltitudeVoo();
-  altitudeVoo=voo?Math.min(limite,Math.max(7,piso.telhado(x,z)+1)):0;
-  referenciaVoo=null;olharVooEm=-Infinity;vistaVoo=null;destinoAltitude=null;quadroPanorama=0;
   if(voo){
-   panoramaVoo.carregar();void jetpack.carregar();
-   passadaVida.parar(yaw+Math.PI);
-  }else passadaVida.parar();
+   destinoAltitude=destinoAltitude===0?null:0;
+   aterragemBloqueada=false;
+   if(destinoAltitude===0){vistaVoo=null;setTop(false)}
+   canvas.focus();return
+  }
+  voo=true;
+  altitudeVoo=Math.min(limiteAltitudeVoo(),Math.max(7,piso.telhado(x,z)+1));
+  referenciaVoo=null;olharVooEm=-Infinity;vistaVoo=null;destinoAltitude=null;quadroPanorama=0;aterragemBloqueada=false;
+  panoramaVoo.carregar();void jetpack.carregar();
+  passadaVida.parar(yaw+Math.PI);
   acoesVida.limpar();setTop(false);canvas.focus();
  }
  function vistaCidadeAtiva(){return vistaVoo??(altitudeVoo>=6000)}
  function alternarVistaVoo(){
   if(!voo||!podeVoar())return;
   vistaVoo=!vistaCidadeAtiva();
-  destinoAltitude=vistaVoo&&altitudeVoo<altitudeVistaCidade?Math.min(limiteAltitudeVoo(),altitudeVistaCidade):null;
+  if(destinoAltitude!==0)destinoAltitude=vistaVoo&&altitudeVoo<altitudeVistaCidade?Math.min(limiteAltitudeVoo(),altitudeVistaCidade):null;
   setTop(false);canvas.focus();
  }
  function limiteAltitudeVoo(){return estaOnline()?limiteVooOnline:tetoVoo}
@@ -1649,7 +1651,7 @@ function drawPeople(ocultarJogador=false){
   botaoVoo.disabled=estaOnline()&&presencaUrbana!==true;
   const rotuloVoo=botaoVoo.disabled
    ?(presencaUrbana===false?'Voo online indisponível':'A verificar o voo online…')
-   :(modoToque.matches?'':'J · ')+(voo?'Pousar':'Voar');
+   :(modoToque.matches?'':'J · ')+(voo?destinoAltitude===0?'Cancelar aterragem':'Pousar':'Voar');
   if(botaoVoo.textContent!==rotuloVoo)botaoVoo.textContent=rotuloVoo;
   if(botaoVoo.getAttribute('aria-pressed')!==String(voo))botaoVoo.setAttribute('aria-pressed',String(voo));
   botaoVistaVoo.hidden=!ativo||!voo;
@@ -1808,19 +1810,30 @@ function drawPeople(ocultarJogador=false){
   const vertical=Number(keys.has('Space')||pedaisVoo.has('subir'))-Number(keys.has('KeyQ')||pedaisVoo.has('descer'));
   panoramaVoo.carregar();
   const limite=limiteAltitudeVoo();
-  if(vertical!==0||altitudeVoo>=Math.min(destinoAltitude??limite,limite))destinoAltitude=null;
+  if(vertical!==0||(destinoAltitude>0&&altitudeVoo>=Math.min(destinoAltitude,limite)))destinoAltitude=null;
+  const aterrar=destinoAltitude===0,telhado=piso.telhado(x,z);
   const velocidadeVertical=36+Math.min(1900,altitudeVoo*.29);
-  // A subida panorâmica usa tempo real limitado para não depender da taxa de renderização.
+  // A subida e a aterragem automáticas usam tempo real limitado.
   const passoCeu=dt>0?Math.min(.25,Math.max(0,(t-instanteVooAnterior)/1000)):0;
-  const deslocamento=destinoAltitude===null?vertical*velocidadeVertical*dt:
-   Math.max(velocidadeVertical,destinoAltitude/12)*passoCeu;
-  const alvo=Math.max(0,Math.min(limite,destinoAltitude??limite,altitudeVoo+deslocamento));
-  impulsoVoo=destinoAltitude!==null||vertical>0?1:((dx||dz) ? .55 : 0);
-  const telhado=piso.telhado(x,z);
-  if(alvo>0||pontoAterrar(x,z)){altitudeVoo=alvo;if(alvo===0)voo=false}
-  else altitudeVoo=Math.max(1,telhado+.65);
-  if(telhado>0)altitudeVoo=Math.min(limite,Math.max(altitudeVoo,telhado+.65));
-  if(dx||dz){
+  const deslocamento=aterrar?-velocidadeAterragem(altitudeVoo-telhado)*passoCeu:
+   destinoAltitude===null?vertical*velocidadeVertical*dt:Math.max(velocidadeVertical,destinoAltitude/12)*passoCeu;
+  const teto=destinoAltitude>0?Math.min(limite,destinoAltitude):limite;
+  let alvo=Math.max(0,Math.min(teto,altitudeVoo+deslocamento));
+  impulsoVoo=destinoAltitude>0||vertical>0?1:((dx||dz) ? .55 : 0);
+  if(aterrar&&alvo<=Math.max(3,telhado+1)){
+   const bloqueada=telhado>0||!pontoAterrar(x,z);
+   if(bloqueada){
+    alvo=Math.max(alvo,Math.min(altitudeVoo,Math.max(3,telhado+1)));
+    if(!aterragemBloqueada){note('Aterragem em espera. Move-te para uma zona livre.');aterragemBloqueada=true}
+   }else aterragemBloqueada=false;
+  }
+  if(alvo===0){
+   if(pontoAterrar(x,z)){
+    voo=false;destinoAltitude=null;setTop(false);
+   }else alvo=Math.max(1,telhado+.65);
+  }
+  altitudeVoo=Math.min(limite,Math.max(alvo,telhado>0?telhado+.65:0));
+  if(voo&&(dx||dz)){
    // Keep the controls' axes stable while a direction is held, even as the camera turns.
    referenciaVoo??=yaw;
    const passo=movimentoVoo(dx,dz,referenciaVoo,altitudeVoo,dt);
