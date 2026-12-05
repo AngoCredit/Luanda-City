@@ -14,7 +14,7 @@ function quedaJogador(pvp,t=idadeDaFerida(pvp)){
 }
 function bloqueiaPeao(origem,destino,peoes){
  const raio=.70,dx=destino.x-origem.x,dz=destino.z-origem.z,segmento=dx*dx+dz*dz;
- if(!segmento)return false;
+ if(!segmento)return peoes.some(p=>(p.x-origem.x)**2+(p.z-origem.z)**2<raio*raio);
  return peoes.some(p=>{
   const x=p.x-origem.x,z=p.z-origem.z,antes=x*x+z*z;
   const depois=(x-dx)**2+(z-dz)**2;
@@ -22,6 +22,24 @@ function bloqueiaPeao(origem,destino,peoes){
   const t=Math.max(0,Math.min(1,(x*dx+z*dz)/segmento));
   return (x-dx*t)**2+(z-dz*t)**2<raio*raio;
  })
+}
+function peaoLivre(origem,destino,obstaculos,livre){
+ if(!livre(destino.x,destino.z))return false;
+ const peoes=obstaculos.filter(p=>p.tipo==='peao');
+ if(bloqueiaPeao(origem,destino,peoes))return false;
+ const a={...origem,tipo:'peao',angle:0},b={...destino,tipo:'peao',angle:0};
+ return !obstaculos.some(p=>p.tipo!=='peao'&&bloqueiaViatura(a,b,p));
+}
+function separarPeao(p,obstaculos,livre){
+ if(peaoLivre(p,p,obstaculos,livre))return p;
+ for(const raio of [.4,.75,1.15,1.7,2.4,3.2]){
+  for(let i=0;i<8;i++){
+   const a=(p.angle||0)+i*Math.PI/4;
+   const q={...p,x:p.x+raio*Math.cos(a),z:p.z+raio*Math.sin(a)};
+   if(peaoLivre(q,q,obstaculos,livre))return q;
+  }
+ }
+ return null
 }
 const catalogoVisual={
  roupa:{original:'Original',rua:'Urbana',trabalho:'Trabalho',desporto:'Desportiva',noite:'Noite'},

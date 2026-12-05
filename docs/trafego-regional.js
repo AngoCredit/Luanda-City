@@ -9,7 +9,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
  function posicao(e,orientacao=e.angulo){
   const [x,z]=coord(e.a),[u,v]=coord(e.b);
   const d=e.t/e.comprimento, c=Math.cos(orientacao),s=Math.sin(orientacao);
-  return {x:x+(u-x)*d+c*e.lado,z:z+(v-z)*d-s*e.lado,angle:orientacao,tipo:e.tipo,avariada:e.avariada,rodagem:e.rodagem,esterco:e.esterco,idViatura:e.id,origemRede:"regional:"+e.id,cor:e.cor};
+  return {x:x+(u-x)*d+c*e.lado+(e.desvioX??0),z:z+(v-z)*d-s*e.lado+(e.desvioZ??0),angle:orientacao,tipo:e.tipo,avariada:e.avariada,rodagem:e.rodagem,esterco:e.esterco,idViatura:e.id,origemRede:"regional:"+e.id,cor:e.cor};
  }
  function criar(i,j,peao,n){
   const lista=nos(i,j), candidatos=[];
@@ -62,7 +62,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   const alvo=frente?0:Math.min(e.objetivo,Math.sqrt(Math.max(0,sinal)*5));
   e.vel+=Math.max(-5*dt,Math.min(2.4*dt,alvo-e.vel));
   const trajeto=Math.max(0,e.vel)*dt;
-  const estado={a:e.a,b:e.b,t:e.t,comprimento:e.comprimento,angulo:e.angulo,voltas:e.voltas};
+  const estado={a:e.a,b:e.b,t:e.t,comprimento:e.comprimento,angulo:e.angulo,voltas:e.voltas,desvioX:e.desvioX,desvioZ:e.desvioZ};
   e.t=Math.min(e.comprimento,e.t+trajeto);
   if(e.t>=e.comprimento){
    const [x,z]=coord(e.b);
@@ -77,11 +77,15 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   }
   const delta=e.angulo-anterior.angle;
   const orientacao=anterior.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*5);
+  if(peao){
+   e.desvioX=(e.desvioX??0)*Math.max(0,1-dt*.6);
+   e.desvioZ=(e.desvioZ??0)*Math.max(0,1-dt*.6);
+  }
   const novo=posicao(e,orientacao);
-  if(!peao&&grelha.perto(novo).some(p=>tocaCarros(novo,p))){
+  if(!peao&&grelha.perto(novo).some(p=>bloqueiaViatura(anterior,novo,p))){
    Object.assign(e,estado);e.vel=0;return
   }
-  if(!peao||livre(novo.x,novo.z)){
+  if(!peao||peaoLivre(anterior,novo,grelha.perto(novo),livre)){
    if(peao)e.passo+=distancia(anterior,novo)*5.2;
    else{
     pneusDoTrajeto(e,anterior,novo,dt);
@@ -93,7 +97,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
    // Um passeio encostado a um edifício usa o outro lado da mesma rua.
    const lado=e.lado;e.lado=-lado;
    const alternativo=posicao(e,orientacao);
-   if(distancia(alternativo,anterior)<1&&livre(alternativo.x,alternativo.z))e.pos=alternativo;
+   if(distancia(alternativo,anterior)<1&&peaoLivre(anterior,alternativo,grelha.perto(alternativo),livre))e.pos=alternativo;
    else{e.lado=lado;Object.assign(e,estado);e.vel=0;}
   }
  }
@@ -112,13 +116,21 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
    if(e.opacidade<.02&&!livre(e.pos.x,e.pos.z))continue;
    grelha.inserir(e.pos);admitidos.add(e);
   }
+  for(const e of perto.filter(e=>e.tipo==='peao')){
+   if(morto('regiao:'+e.id)){admitidos.add(e);continue}
+   const livrePeao=separarPeao(e.pos,grelha.perto(e.pos),livre);
+   if(!livrePeao)continue;
+   e.desvioX=(e.desvioX??0)+livrePeao.x-e.pos.x;
+   e.desvioZ=(e.desvioZ??0)+livrePeao.z-e.pos.z;
+   e.pos=livrePeao;grelha.inserir(e.pos);admitidos.add(e);
+  }
   for(const e of perto){
    const d=distancia(e.pos,c),peao=e.tipo==='peao';
-   if(!peao&&!admitidos.has(e)){e.opacidade=0;continue}
+   if(!admitidos.has(e)){e.opacidade=0;continue}
    if(mover&&!e.avariada&&!(peao&&morto('regiao:'+e.id))){
-    if(!peao)grelha.retirar(e.pos);
+    grelha.retirar(e.pos);
     avancar(e,parte,grelha.perto(e.pos),grelha);
-    if(!peao)grelha.inserir(e.pos);
+    grelha.inserir(e.pos);
    }
    const alvo=pertoDaMarginal(e.pos.x,e.pos.z)?0:Math.max(0,Math.min(1,(720-d)/180));
    e.opacidade+=(alvo-e.opacidade)*Math.min(1,dt*2);
@@ -142,13 +154,13 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   opacidade(1);
  }
  return {passo,desenhar,peoes(c){
-  return ativos.filter(e=>e.tipo==='peao'&&e.opacidade>.5&&distancia(e.pos,c)<70)
+  return ativos.filter(e=>e.tipo==='peao'&&e.opacidade>.04&&distancia(e.pos,c)<70)
    .map(e=>({...e.pos,id:'regiao:'+e.id}))
  },retirar(id){
   const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao');
   if(!e||e.avariada)return false;
   e.retirado=true;return true
  },get proximidade(){return Math.min(1,proximidade)},viaturas(c){
-  return ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&e.tipo!=='peao'&&e.opacidade>.55&&distancia(e.pos,c)<55).map(e=>e.pos)
+  return ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&e.tipo!=='peao'&&e.opacidade>.04&&distancia(e.pos,c)<55).map(e=>e.pos)
  }};
 }

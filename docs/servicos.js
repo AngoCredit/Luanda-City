@@ -1,4 +1,4 @@
-﻿function criarServicos({bases,locais,gps,posicao,transportar,emCarro,identidade,modelos,marcarParagem}){
+﻿function criarServicos({bases,locais,gps,posicao,transportar,emCarro,identidade,modelos,marcarParagem,bloqueios=()=>[]}){
  const tipos={
   policia:['Polícia','Patrulha atendida'],bombeiros:['Bombeiros','Assistência prestada'],
   agua:['Cisterna de água','Água entregue'],comida:['Takeaway','Refeição entregue'],
@@ -143,12 +143,18 @@
   const p=pedido;
   if(p.fase!=='espera'){
    const antes={...p.pos};
+   const obstaculos=bloqueios(p.pos);
    let restantes=dt*(viagem(p.tipo)?14:12);
    while(restantes>0&&p.i<p.rota.length){
     const [x,z]=p.rota[p.i],dx=x-p.pos.x,dz=z-p.pos.z,len=Math.hypot(dx,dz);
-    if(len>.01)p.pos.angle=Math.atan2(dx,dz);
-    if(len<=restantes){p.pos.x=x;p.pos.z=z;p.i++;restantes-=len}
-    else{p.pos.x+=dx*restantes/len;p.pos.z+=dz*restantes/len;restantes=0}
+    if(len<=.01){p.i++;continue}
+    const f=Math.min(1,restantes/len);
+    const atual={...p.pos,tipo:viagem(p.tipo)?'taxi':p.tipo};
+    const proximo={...atual,x:p.pos.x+dx*f,z:p.pos.z+dz*f,angle:Math.atan2(dx,dz)};
+    if(obstaculos.some(v=>bloqueiaViatura(atual,proximo,v)))break;
+    Object.assign(p.pos,proximo);
+    if(len<=restantes){p.i++;restantes-=len}
+    else restantes=0;
    }
    pneusDoTrajeto(p.pos,antes,p.pos,dt);
    if(p.fase==='viagem')transportar(p.pos,p.i===p.rota.length);
