@@ -101,7 +101,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=5"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=7"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=10"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=4"></script><script src="toque.js"></script><script src="rua.js?revisao=10"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="microfone.js"></script><script src="trafego-regional.js?revisao=7"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=10"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=4"></script><script src="toque.js"></script><script src="rua.js?revisao=10"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -1040,6 +1040,7 @@ function drawPeople(ocultarJogador=false){
    }
   }finally{busy=false}
  }
+ registarAplicacao({id:'microfone',nome:'Microfone',icone:'♪',abrir:abrirMicrofone});
  registarAplicacao({id:'agenda',nome:'Agenda',icone:'▦',abrir:criarAppAgenda({...contextoApps,abrirAplicacao})});
  registarAplicacao({id:'residencias',nome:'Residências',icone:'⌂',abrir:criarAppResidencias({
   perfil:()=>me,sessao:estaOnline,entrar:entrarNoModoVida,consultar:consultarResidencias,marcar:marcarNaCidade,
