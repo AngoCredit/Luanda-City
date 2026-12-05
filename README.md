@@ -8,6 +8,8 @@ No jogo web, J ativa o voo, WASD ou as setas controlam a direção, Espaço sobe
 
 O seletor de locais permite explorar a cidade. Em Vida em Luanda, escolhe o modo local ou entra com uma conta por email. WASD e as setas deslocam a personagem, a roda do rato altera o zoom, Enter abre a fala e Esc fecha o painel. O turno de trabalho dura 30 segundos. A decoração é guardada no inventário da casa. As amizades e relações entre jogadores requerem aceitação do destinatário. Os gestos e a conversa são transmitidos por consulta periódica.
 
+Para falar por voz no jogo web, abre o telemóvel, entra em Amigos e escolhe Convidar para voz junto de um amigo online. A chamada começa após a aceitação e os controlos de silêncio e encerramento ficam no ecrã do jogo. A migração de voz disponibiliza a sinalização. O áudio segue diretamente entre navegadores via WebRTC. Redes que impeçam a ligação direta exigem um serviço TURN.
+
 ## Dados e serviços
 
 A simulação local é guardada no navegador ou em user:// no Godot. O multijogador usa Supabase Auth e a função luanda_vida_action no projeto Luanda City. O cliente contém apenas a chave publicável. O ficheiro supabase/luanda_vida.sql regista o esquema já aplicado. As tabelas da simulação ficam num esquema privado e as regras de saldo e de convites são verificadas no servidor. A autenticação usa confirmação de email conforme a configuração do projeto. Aplica a migração de vida urbana no ambiente de testes antes de ativar o voo online, a recolha de dinheiro de NPCs e as interações presenciais com residências.

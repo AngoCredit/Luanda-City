@@ -30,3 +30,14 @@
 @media (pointer: coarse) {
  .acoes-cidade { bottom: calc(var(--toque-rodape, 1rem) + var(--tamanho-joystick, 7rem) + 1rem) }
 }
+
+#voz-amigos {
+ position: fixed; top: max(4.5rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+ z-index: 8; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+ max-width: 90vw; width: max-content; padding: .5rem; border: 1px solid #6c837f;
+ border-radius: .55rem; background: #18262b; color: #fff;
+}
+#voz-amigos[hidden], #voz-amigos [hidden] { display: none }
+#voz-amigos output { font: 600 .85rem system-ui; padding: .3rem }
+#voz-amigos button { min-height: 2.5rem; touch-action: manipulation }
+#voz-amigos audio { display: none }
