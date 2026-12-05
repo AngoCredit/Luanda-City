@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=5"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=9">
-<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=3"><link rel="stylesheet" href="residencias.css"><link rel="stylesheet" href="vida-urbana.css">
+<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=3"><link rel="stylesheet" href="residencias.css?revisao=2"><link rel="stylesheet" href="vida-urbana.css">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
   <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
@@ -94,14 +94,14 @@
 <button id="trocar-camera" class="acao-hud" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" title="Mudar plano da câmara · V" hidden><span class="icone-camera" aria-hidden="true"></span></button>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=3"></script><script src="residencias.js"></script>
+<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=3"></script><script src="residencias.js?revisao=2"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=5"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=7"></script><script src="telefone.js?revisao=9"></script><script src="gps.js?revisao=9"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=4"></script><script src="toque.js"></script><script src="rua.js?revisao=10"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=7"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=10"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=4"></script><script src="toque.js"></script><script src="rua.js?revisao=10"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -630,10 +630,13 @@ const fachadasResidencias=new Map();
  let consultaResidencias=null;
  async function consultarResidencias(){
   consultaResidencias??=(async()=>{
+   const jogador=me?.id;
    const r=await cloudCall('/rest/v1/rpc/luanda_residencias',{acao:'estado'},await tokenJogador());
+   if(!estaOnline()||me?.id!==jogador)return r.catalogo;
    fachadasResidencias.clear();
    for(const c of r.catalogo)fachadasResidencias.set(c.id,c);
    for(const c of Object.values(me?.residencias??{}))if(!fachadasResidencias.has(c.id))fachadasResidencias.set(c.id,c);
+   gps.residencias([...fachadasResidencias.values()]);
    return r.catalogo
   })().finally(()=>consultaResidencias=null);
   return consultaResidencias
@@ -770,7 +773,7 @@ async function act(action,value=''){
  }
  if(['trabalho','lar','social'].includes(action)){toggle(action);return}
  if(action==='sair'){keepSession(null);action='explorar'}
- if(action==='explorar'){voo=false;altitudeVoo=0;if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];movimentoOnline.limpar();mapaOnline=[];consultaMapaOnline=0;gps.jogadores([]);h=650;toggle();note('Exploração da cidade');return}
+  if(action==='explorar'){fachadasResidencias.clear();gps.residencias([]);voo=false;altitudeVoo=0;if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];movimentoOnline.limpar();mapaOnline=[];consultaMapaOnline=0;gps.jogadores([]);h=650;toggle();note('Exploração da cidade');return}
  if(action==='visitar'){const p=peers.find(p=>p.id===value);if(p)go(p.pos);toggle();return}
  busy=true;stateVersion++;
  try{
@@ -1042,6 +1045,9 @@ function drawPeople(ocultarJogador=false){
   perfil:()=>me,sessao:estaOnline,entrar:entrarNoModoVida,consultar:consultarResidencias,marcar:marcarNaCidade,
   comprar:casa=>interagirResidencia(casa,'comprar',false)
  })});
+ gps.ligarResidencias(id=>{
+  abrirTelefone.click();abrirAplicacao('residencias',id);
+ },()=>{if(estaOnline())void consultarResidencias().catch(()=>{})});
  registarAplicacao({id:'biscates',nome:'Biscates',icone:'▣',abrir:criarAppBiscates({
   ...contextoApps,jogador:()=>temPersonagem()?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
   agir:(acao,opcao)=>acaoDaPersonagem('luanda_biscate',acao,opcao,
@@ -1536,8 +1542,9 @@ function drawPeople(ocultarJogador=false){
  recolherNpc.onclick=()=>{const pe=peCombate();if(pe)void sic.saquear(pe);canvas.focus()};
  function atualizarInterior(){
   const minha=!!me.residencias?.[casaInterior.id];
-  interiorResidencia.querySelector('p').textContent=minha?'Saúde · '+(me.pvp?.vida??100)+' / 100':'Preço · '+kwanza(casaInterior.preco);
+  interiorResidencia.querySelector('p').textContent=minha?'Saúde · '+(me.pvp?.vida??100)+' / 100':situacaoResidencia(casaInterior);
   acaoInterior.textContent=minha?'Dormir (+25 de saúde)':'Comprar por '+kwanza(casaInterior.preco);
+  acaoInterior.hidden=!minha&&!!casaInterior.proprietarios?.length;
   acaoInterior.disabled=minha&&(me.pvp?.vida??100)>=100;
  }
  portaImovel.onclick=()=>{
@@ -1559,6 +1566,13 @@ function drawPeople(ocultarJogador=false){
    me=acao==='dormir'||perto
     ?await cloudCall('/rest/v1/rpc/luanda_porta_residencia',{imovel:casa.id,acao,preco_esperado:casa.preco},token)
     :await cloudCall('/rest/v1/rpc/luanda_residencias',{acao,imovel:casa.id,preco_esperado:casa.preco},token);
+   if(acao==='comprar'){
+    casa.proprietarios=[me.name];
+    const atual=fachadasResidencias.get(casa.id);
+    if(atual)atual.proprietarios=casa.proprietarios;
+    gps.residencias([...fachadasResidencias.values()]);
+    void consultarResidencias().catch(()=>{});
+   }
   }finally{busy=false}
  }
  acaoInterior.onclick=async()=>{
