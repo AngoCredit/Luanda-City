@@ -107,9 +107,9 @@
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
-<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=6"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
+<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=7"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -160,7 +160,7 @@ async function abrir(){
    float along=delta.x*orbit.x+delta.z*orbit.y;
    float depth=distanceToGround-along*orbit.w-delta.y*orbit.z;
    float up=delta.y*orbit.w-along*orbit.z;
-   gl_Position=vec4(right*projecao/aspect,up*projecao,depth*(1.+.00013*planoProximo)-2.*planoProximo,depth);
+   gl_Position=vec4(right*projecao/aspect,up*projecao,depth*(1.+.00013*min(1.,planoProximo))-2.*planoProximo,depth);
    gl_PointSize=clamp(escalaVapor*col.x/max(.1,depth),1.,96.);
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
@@ -269,6 +269,7 @@ async function abrir(){
  document.addEventListener('pointerdown',somCidade.desbloquear,{passive:true,capture:true});
  document.addEventListener('keydown',somCidade.desbloquear,{capture:true});
  let yaw=2.78,pitch=.43,topView=false,pointer=null;
+ let referenciaVoo=null,olharVooEm=-Infinity;
  const modeButton=document.querySelector('#camera-mode');
  const planos=[
   {nome:'Terceira pessoa',fator:1,abertura:1.55,angulo:0},
@@ -295,7 +296,10 @@ async function abrir(){
   dx*=sensibilidade;dy*=sensibilidade;
   if(rua?.ativo)rua.olhar(dx,dy);
   else if(entrega?.ativo)entrega.olhar(dx,dy);
-  else {setTop(false);yaw-=dx*.006;pitch=Math.max(.15,Math.min(1.40,pitch+dy*.005))}
+  else {
+   setTop(false);yaw-=dx*.006;pitch=Math.max(.15,Math.min(1.40,pitch+dy*.005));
+   if(voo){referenciaVoo=yaw;olharVooEm=performance.now()}
+  }
  }
  modeButton.onclick=()=>{document.querySelector('#telefone')?.close();setTop(!topView);canvas.focus()};
  canvas.style.touchAction='none';
@@ -363,6 +367,9 @@ async function abrir(){
  return {building:p.building,count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
  const pos=gl.getAttribLocation(prog,'pos'),col=gl.getAttribLocation(prog,'col');gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
  const region=await (await fetch('regiao/regiao.json?revisao=2')).json();
+ const panoramaVoo=criarPanoramaVoo(gl,prog,pos,col,region.bounds);
+ const [oesteVista,norteVista,lesteVista,sulVista]=region.bounds;
+ const raioVista=Math.hypot(lesteVista-oesteVista,sulVista-norteVista)/2;
 const available=new Set(region.tiles), loaded=new Map(), pending=new Map(), falhasSetor=new Map();
 let desired=new Set(), lastCell='';
 const picker=document.querySelector('#local');
@@ -609,8 +616,10 @@ function atualizarHudJogador(mostrar,emViatura){
  const estado=voo?'voo':emViatura?'viatura':pvp.armado()?'foice':'pe';
  if(modoHud.dataset.modoHud!==estado){
   modoHud.dataset.modoHud=estado;
-  textoModoHud.textContent={voo:'Em voo',viatura:'Viatura',foice:'Foice',pe:'A pé'}[estado];
+  modoHud.title={voo:'Altitude de voo',viatura:'Viatura',foice:'Foice',pe:'A pé'}[estado];
  }
+ const rotulo=voo?formatoOnline.format(Math.floor(altitudeVoo))+' m':{viatura:'Viatura',foice:'Foice',pe:'A pé'}[estado];
+ if(textoModoHud.textContent!==rotulo)textoModoHud.textContent=rotulo;
  alertaSicHud.hidden=!sic.procurado();
  if(aparecer)void atualizarTotalOnline()
 }
@@ -879,7 +888,7 @@ setInterval(async()=>{
   }
  }catch(e){if(estaOnline())note('Ligação interrompida. A tentar novamente…')}finally{polling=false}
 },750);
-let presencaUrbana=null,verificarPresencaUrbanaEm=0;
+let presencaUrbana=null,verificarPresencaUrbanaEm=0,limiteVooOnline=140;
 async function comunicarPresenca(){
  const rumo=rua?.ativo?rua.mapa.rumo-Math.PI:walking?passadaVida.rumo:yaw+Math.PI;
  const carro=rua?.veiculoConduzido;
@@ -889,7 +898,10 @@ async function comunicarPresenca(){
  if(presencaUrbana===false&&performance.now()<verificarPresencaUrbanaEm)return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',args,token);
  try{
   const dados=await cloudCall('/rest/v1/rpc/luanda_presenca_urbana',{...args,altitude:voo?altitudeVoo:0},token);
-  presencaUrbana=true;return dados
+  presencaUrbana=true;
+  const limite=Number(dados.limiteVoo);
+  limiteVooOnline=Number.isFinite(limite)?Math.min(tetoVoo,Math.max(140,limite)):140;
+  return dados
  }catch(e){
   if(e.code!=='PGRST202')throw e;
   presencaUrbana=false;verificarPresencaUrbanaEm=performance.now()+30000;
@@ -1322,18 +1334,18 @@ function drawPeople(ocultarJogador=false){
   else if(v.tipo==='car'||v.tipo==='sedan'){modelosCorridas.car(v,outfits[p.roupa]);modelosCorridas.flush()}
   else{modelosCorridas.servico(v,v.tipo);modelosCorridas.flush()}
  }
- function desenharJogadores(distancia,altura,a,abertura,w,alturaTela){
+ function desenharJogadores(distancia,altura,a,abertura,w,alturaTela,cameraX=x,cameraZ=z,emPanorama=false){
   const vistos=new Set(),viaturasVistas=new Set(),ca=Math.cos(a),sa=Math.sin(a),cy=Math.cos(yaw),sy=Math.sin(yaw);
   function projetar(p,nivel){
-   const dx=p.x-x,dz=p.z-z;
-   if(h>180||Math.hypot(dx,dz)>68)return null;
+   const dx=p.x-cameraX,dz=p.z-cameraZ;
+   if(h>180||Math.hypot(p.x-x,p.z-z)>68)return null;
    const y=nivel-altura,along=dx*sy+dz*cy,depth=distancia-along*ca-y*sa;
    if(depth<=1)return null;
    const u=(dx*cy-dz*sy)*abertura*alturaTela/(w*depth),v=(y*ca-along*sa)*abertura/depth;
    if(Math.abs(u)>.93||Math.abs(v)>.88)return null;
    return [(1+u)*50,(1-v)*50]
   }
-  if(estaOnline()){
+  if(estaOnline()&&!emPanorama){
    let minhaPartilhada=false;
    for(const c of corridas.carros){
     const minha=c.id===corridas.minha;
@@ -1344,9 +1356,9 @@ function drawPeople(ocultarJogador=false){
    if(!minhaPartilhada&&rua.veiculoConduzido)nomeSobreViatura('a-minha',rua.veiculoConduzido,[me.name],projetar,viaturasVistas)
   }
   const feridaJogador=pvp.idadeDano();
-  if(feridaJogador<480){modelosRegionais.sangue({x,z,angle:yaw+Math.PI},feridaJogador);modelosRegionais.flush()}
+  if(feridaJogador<480&&!emPanorama){modelosRegionais.sangue({x,z,angle:yaw+Math.PI},feridaJogador);modelosRegionais.flush()}
   for(const p of estaOnline()?movimentoOnline.jogadores():[]){
-   if(corridas.ocupa(p.id))continue;
+   if(corridas.ocupa(p.id)||(emPanorama&&(p.viatura||Math.abs(p.y-altitudeVoo)>120)))continue;
    const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);
    if(p.viatura){
     if(d<145){
@@ -1585,7 +1597,8 @@ function drawPeople(ocultarJogador=false){
  function alternarVoo(){
   if(!podeVoar())return;
   if(voo&&(altitudeVoo>2.5||!pontoAterrar(x,z))){note('Desce para uma zona livre antes de pousar.');return}
-  voo=!voo;altitudeVoo=voo?1.5:0;
+  voo=!voo;altitudeVoo=voo?1.5:0;referenciaVoo=null;olharVooEm=-Infinity;
+  if(voo)panoramaVoo.carregar();
   acoesVida.limpar();passadaVida.parar(passadaVida.rumo);setTop(false);canvas.focus();
  }
  botaoVoo.onclick=alternarVoo;
@@ -1740,16 +1753,27 @@ function drawPeople(ocultarJogador=false){
  const mx=dx*Math.cos(yaw)+dz*Math.sin(yaw),mz=dz*Math.cos(yaw)-dx*Math.sin(yaw);
  if(walking&&voo){
   const vertical=Number(keys.has('Space')||pedaisVoo.has('subir'))-Number(keys.has('KeyQ')||pedaisVoo.has('descer'));
-  const alvo=Math.max(0,Math.min(140,altitudeVoo+vertical*18*dt));
+  panoramaVoo.carregar();
+  const velocidadeVertical=36+Math.min(900,altitudeVoo*.21);
+  const limite=estaOnline()?limiteVooOnline:tetoVoo;
+  const alvo=Math.max(0,Math.min(limite,altitudeVoo+vertical*velocidadeVertical*dt));
   const telhado=piso.telhado(x,z);
   if(alvo>0||pontoAterrar(x,z)){altitudeVoo=alvo;if(alvo===0)voo=false}
   else altitudeVoo=Math.max(1,telhado+.65);
-  if(telhado>0)altitudeVoo=Math.min(140,Math.max(altitudeVoo,telhado+.65));
-  const passo=26*dt/Math.max(1,Math.hypot(dx,dz));
-  const px=x+mx*passo,pz=z+mz*passo;
-  if(px>=region.bounds[0]&&px<region.bounds[2]&&pz>=region.bounds[1]&&pz<region.bounds[3]&&
-     altitudeVoo>Math.max(0,piso.telhado(px,pz))+.55){x=px;z=pz}
-  if(mx||mz)passadaVida.parar(Math.atan2(mx,mz));
+  if(telhado>0)altitudeVoo=Math.min(limite,Math.max(altitudeVoo,telhado+.65));
+  if(dx||dz){
+   // Keep the controls' axes stable while a direction is held, even as the camera turns.
+   referenciaVoo??=yaw;
+   const passo=movimentoVoo(dx,dz,referenciaVoo,altitudeVoo,dt);
+   const px=x+passo.x,pz=z+passo.z;
+   if(px>=oesteVista&&px<lesteVista&&pz>=norteVista&&pz<sulVista&&
+      altitudeVoo>Math.max(0,piso.telhado(px,pz))+.55){x=px;z=pz}
+   const rumo=Math.atan2(passo.x,passo.z);
+   if(dt>0){
+    passadaVida.parar(rumo);
+    if(!pointer&&performance.now()-olharVooEm>650)yaw+=anguloCircular(rumo+Math.PI-yaw)*(1-Math.exp(-dt*5.5));
+   }
+  }else referenciaVoo=null;
  }else if(walking){
   acoesVida.avancar(dt,!!(dx||dz));
   const posicao={x,z,angle:0,tipo:'peao'},obstaculosPe=viaturasNoMundo(posicao);
@@ -1784,16 +1808,22 @@ function drawPeople(ocultarJogador=false){
   trafego:Math.min(1,rua.pesoTrafego(posMundo)+trafegoRegional.proximidade)});
  const resolucao=Math.min(devicePixelRatio,modoToque.matches?1.5:Infinity)*definicoes.valores.qualidade/100;
  const w=Math.max(1,Math.round(canvas.clientWidth*resolucao)),y=Math.max(1,Math.round(canvas.clientHeight*resolucao));if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
- const plano=emJogo&&!topView&&!emPassageiro&&!rua.cinematica?planos[planoAtual]:planos[0];
+ const vistaAerea=voo&&panoramaVoo.pronta&&altitudeVoo>=2200;
+ const vistaGeral=vistaAerea?Math.max(0,Math.min(1,(altitudeVoo-3500)/5500)):0;
+ const plano=emJogo&&!vistaAerea&&!topView&&!emPassageiro&&!rua.cinematica?planos[planoAtual]:planos[0];
  const primeiraPessoa=plano.fator===0,emCarro=rua.conduzindo||!!entrega?.ativo;
  const saltoVida=walking&&acoesVida.salto>=0?.49*Math.sin(Math.PI*acoesVida.salto/1.65):0;
  const baseAltura=rua.ativo?1.05+rua.altura:walking?1.05+saltoVida:0;
  const olhos=emCarro ? 1.42 : rua.ativo ? rua.olhos : (acoesVida.agachado?1.15:1.66)+saltoVida;
- const baseDistancia=walking&&!rua.ativo&&!topView?Math.min(h,8):h;
+ const enquadramento=raioVista*plano.abertura/Math.min(1,w/y)*1.08;
+ const baseDistancia=vistaAerea?8+Math.max(0,enquadramento-altitudeVoo)*vistaGeral:
+  walking&&!rua.ativo&&!topView?Math.min(h,8):h;
  let alvoDistancia=baseDistancia*plano.fator;
  const pitchPadrao=entrega?.ativo ? .32 : rua.conduzindo ? .20 : rua.ativo ? .155 : .43;
- const angle=topView ? Math.PI/2 : primeiraPessoa ? Math.max(-.5,Math.min(.6,pitch-pitchPadrao)) : pitch+plano.angulo;
- if(emJogo&&!topView&&!primeiraPessoa&&!rua.cinematica){
+ const inclinacaoVoo=voo?Math.max(pitch+plano.angulo,Math.min(1.38,.29+altitudeVoo/2100)):pitch+plano.angulo;
+ const angle=topView?Math.PI/2:vistaAerea?inclinacaoVoo+(Math.PI/2-inclinacaoVoo)*vistaGeral:
+  primeiraPessoa?Math.max(-.5,Math.min(.6,pitch-pitchPadrao)):inclinacaoVoo;
+ if(emJogo&&!vistaAerea&&!topView&&!primeiraPessoa&&!rua.cinematica){
   const dx=Math.sin(yaw)*Math.cos(angle),dz=Math.cos(yaw)*Math.cos(angle);
   for(let d=2;d<alvoDistancia;d+=1.3){
    const px=x+dx*d,pz=z+dz*d;
@@ -1807,10 +1837,20 @@ function drawPeople(ocultarJogador=false){
  aberturaVisual=aberturaVisual===null?plano.abertura:aberturaVisual+(plano.abertura-aberturaVisual)*mistura;
  const ocultarJogador=primeiraPessoa||emJogo&&distanciaVisual<1.5;
  gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
- gl.uniform1f(altura,alturaVisual);gl.uniform2f(center,x,z);gl.uniform1f(distance,distanciaVisual);gl.uniform1f(aspect,w/y);
- gl.uniform1f(planoProximo,primeiraPessoa ? .065 : 1);gl.uniform1f(projecao,aberturaVisual);
+ const centroX=x+((oesteVista+lesteVista)/2-x)*vistaGeral,centroZ=z+((norteVista+sulVista)/2-z)*vistaGeral;
+ gl.uniform1f(altura,alturaVisual);gl.uniform2f(center,centroX,centroZ);gl.uniform1f(distance,distanciaVisual);gl.uniform1f(aspect,w/y);
+ gl.uniform1f(planoProximo,vistaAerea?Math.max(1,(distanciaVisual+altitudeVoo)/9200):primeiraPessoa?.065:1);gl.uniform1f(projecao,aberturaVisual);
  gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
  luzes.atualizar(x,z);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
+ nomesOnline.hidden=vistaAerea&&vistaGeral>=.2;
+ if(vistaAerea){
+  mostrarTerritorio(t);panoramaVoo.desenhar();
+  if(vistaGeral<.2){
+   drawPeople(ocultarJogador);
+   desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y,centroX,centroZ,true);
+  }
+  requestAnimationFrame(frame);return
+ }
  drawSea(t,margem);
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);

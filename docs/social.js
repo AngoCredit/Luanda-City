@@ -13,7 +13,7 @@ function criarMovimentoOnline(){
     atores.set(p.id,ator);
    }
    const altura=Number(p.altitude??ator.alvoY);
-   ator.alvoY=Number.isFinite(altura)&&!p.viatura?Math.max(0,Math.min(140,altura)):0;
+   ator.alvoY=Number.isFinite(altura)&&!p.viatura?Math.max(0,Math.min(tetoVoo,altura)):0;
    ator.y??=ator.alvoY;
    const d=Math.hypot(x-ator.alvoX,z-ator.alvoZ);
    ator.vel=Math.min(13,d*1000/Math.max(200,agora-ator.tempo));
