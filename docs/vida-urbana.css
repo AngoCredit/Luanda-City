@@ -1,3 +1,10 @@
+#posicao-voo {
+ position: fixed; z-index: 2; pointer-events: none;
+ transform: translate(-50%,-50%); width: 10px; height: 10px;
+ background: #ffe19a; border: 2px solid #152c32; border-radius: 50%;
+ box-shadow: 0 0 0 2px #ffedc5;
+}
+#posicao-voo[hidden] { display: none }
 .acoes-cidade {
  position: fixed;
  z-index: 4;

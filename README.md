@@ -4,7 +4,7 @@
 
 Abre a cena principal com o Godot 4.7.2 ou serve a pasta docs com um servidor HTTP estático. Para o GitHub Pages, usa docs como pasta de publicação. Para testar no computador, executa python -m http.server 8765 --bind 127.0.0.1 --directory docs na raiz do repositório.
 
-No jogo web, J ativa o voo, WASD ou as setas controlam a direção, Espaço sobe e Q desce. Em dispositivos táteis, usa Voar, Subir e Descer com o joystick. A câmara acompanha a direção durante o voo. Ao subir até ao teto de 12 000 m, a vista panorâmica enquadra toda a área jogável. Pousa numa zona livre. F entra na viatura disponível junto à chegada, E abre a porta de uma residência do catálogo e R recolhe o dinheiro de um NPC derrotado. Os botões no ecrã oferecem as mesmas ações.
+No jogo web, J ativa o voo, WASD ou as setas controlam a direção, Espaço sobe e Q desce. Em dispositivos táteis, usa Voar, Subir e Descer com o joystick. A câmara acompanha a direção durante o voo. Durante o voo, U ou o botão Vista da cidade inicia uma subida rápida e enquadra toda a área jogável. Seguir jogador volta à câmara próxima. O teto de voo é de 20 000 m. Pousa numa zona livre. F entra na viatura disponível junto à chegada, E abre a porta de uma residência do catálogo e R recolhe o dinheiro de um NPC derrotado. Os botões no ecrã oferecem as mesmas ações.
 
 O seletor de locais permite explorar a cidade. Em Vida em Luanda, escolhe o modo local ou entra com uma conta por email. WASD e as setas deslocam a personagem, a roda do rato altera o zoom, Enter abre a fala e Esc fecha o painel. O turno de trabalho dura 30 segundos. A decoração é guardada no inventário da casa. As amizades e relações entre jogadores requerem aceitação do destinatário. Os gestos e a conversa são transmitidos por consulta periódica.
 
@@ -15,6 +15,8 @@ Para falar por voz no jogo web, abre o telemóvel, entra em Amigos e escolhe Con
 A simulação local é guardada no navegador ou em user:// no Godot. O multijogador usa Supabase Auth e a função luanda_vida_action no projeto Luanda City. O cliente contém apenas a chave publicável. O ficheiro supabase/luanda_vida.sql regista o esquema já aplicado. As tabelas da simulação ficam num esquema privado e as regras de saldo e de convites são verificadas no servidor. A autenticação usa confirmação de email conforme a configuração do projeto. Aplica a migração de vida urbana no ambiente de testes antes de ativar o voo online, a recolha de dinheiro de NPCs e as interações presenciais com residências.
 
 No Godot, a variável GOOGLE_MAPS_STATIC_KEY permite usar o minimapa Google com a Maps Static API ativa.
+
+O jetpack usa um modelo editável em `blender/jetpack-luanda.blend`. Para regenerar o modelo e a malha do jogo, executa `blender --background --python tools/gerar-jetpack.py` a partir da raiz.
 
 ## Cartografia
 

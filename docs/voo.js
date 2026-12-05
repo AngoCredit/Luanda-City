@@ -1,4 +1,4 @@
-const tetoVoo=12000;
+const tetoVoo=20000;
 
 function movimentoVoo(dx,dz,referencia,altitude,dt){
  const velocidade=(26+Math.min(420,altitude*.046))*dt/Math.max(1,Math.hypot(dx,dz));
