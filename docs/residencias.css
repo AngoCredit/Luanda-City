@@ -4,3 +4,25 @@
 .residencias-lista :is(h4,p) { margin:2px 0 6px }
 .confirmar-residencia { padding:8px 0 1px }
 .confirmar-residencia button { margin-right:6px!important }
+
+#gps .gps-area { position: relative; flex: 1; min-height: 0 }
+#gps .gps-area canvas { display: block; width: 100%; height: 100% }
+.gps-residencias { position: absolute; inset: 0; pointer-events: none }
+#gps .gps-casa {
+ position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+ display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+ border: 1px solid #d5efdc; border-radius: 50%; color: #fff; background: #254f43;
+ font-size: 23px; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+#gps .gps-casa[hidden] { display: none }
+#gps .gps-casa:hover, #gps .gps-casa:focus-visible { z-index: 1; background: #367462 }
+#gps .gps-legenda-casa { color: #b6f2d9; font-size: 18px; line-height: 1 }
+.gps-casa-resumo {
+ position: absolute; left: calc(100% + 5px); top: 50%; transform: translateY(-50%);
+ width: max-content; max-width: min(36vw, 18rem); padding: 6px 9px;
+ color: #fff; background: #142a26; border: 1px solid #9ed7c5;
+ border-radius: 5px; text-align: left; font: 600 12px/1.35 system-ui;
+ opacity: 0; pointer-events: none;
+}
+.gps-casa-direita .gps-casa-resumo { left: auto; right: calc(100% + 5px) }
+.gps-casa:hover .gps-casa-resumo, .gps-casa:focus-visible .gps-casa-resumo { opacity: 1 }

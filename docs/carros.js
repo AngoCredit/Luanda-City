@@ -7,9 +7,24 @@ function dimensoesCarro(p){
 }
 function tocaCarros(a,b){
  const [wa,la]=dimensoesCarro(a),[wb,lb]=dimensoesCarro(b);
+ if(Math.abs(a.x-b.x)>wa+la+wb+lb||Math.abs(a.z-b.z)>wa+la+wb+lb)return false;
  const axes=p=>[[Math.cos(p.angle),-Math.sin(p.angle)],[Math.sin(p.angle),Math.cos(p.angle)]];
  const A=axes(a),B=axes(b),dot=(u,v)=>u[0]*v[0]+u[1]*v[1],delta=[a.x-b.x,a.z-b.z];
  return [...A,...B].every(n=>Math.abs(dot(n,delta))<wa*Math.abs(dot(n,A[0]))+la*Math.abs(dot(n,A[1]))+wb*Math.abs(dot(n,B[0]))+lb*Math.abs(dot(n,B[1])))
+}
+function grelhaViaturas(tamanho=12){
+ const celulas=new Map();
+ const indice=(x,z)=>Math.floor(x/tamanho)+','+Math.floor(z/tamanho);
+ return {
+  inserir(p){const id=indice(p.x,p.z);if(!celulas.has(id))celulas.set(id,new Set());celulas.get(id).add(p)},
+  retirar(p){celulas.get(indice(p.x,p.z))?.delete(p)},
+  perto(p){
+   const vizinhos=[];
+   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)
+    vizinhos.push(...(celulas.get(indice(p.x+x*tamanho,p.z+z*tamanho))??[]));
+   return vizinhos
+  }
+ }
 }
 function danoDeAtropelamento(peao,antes,depois,velocidade){
  if(!(velocidade>=3.2&&velocidade<=36)||depois.virado||depois.giro)return 0;

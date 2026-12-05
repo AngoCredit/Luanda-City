@@ -47,7 +47,8 @@ function criarGPS(bytes,locais,regioes={}){
   const id=nearest(x,z);
   if(id<0)return null;
   const [px,pz]=coord(id);
-  return {x:px,z:pz};
+  const seguinte=adj[id]?.[0],angle=seguinte===undefined?undefined:Math.atan2(xy[2*seguinte]-px,xy[2*seguinte+1]-pz);
+  return {x:px,z:pz,angle};
  }
  function route(a,b){
   if(a<0||b<0)return [];
@@ -61,8 +62,10 @@ function criarGPS(bytes,locais,regioes={}){
   }return []
  }
  const dlg=document.createElement('dialog');dlg.id='gps';
- dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa <i></i> Jogador online <em>◆</em> Missão <span data-legenda-sic hidden>★ SIC</span></small></div><button data-close>Voltar ao jogo</button></header><canvas aria-label="Mapa de ruas de Luanda"></canvas><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-overview>Vista geral</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
+ dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa <i></i> Jogador online <em>◆</em> Missão <span data-legenda-sic hidden>★ SIC</span> <em class="gps-legenda-casa">⌂</em> Residência</small></div><button data-close>Voltar ao jogo</button></header><div class="gps-area"><canvas aria-label="Mapa de ruas de Luanda"></canvas><div class="gps-residencias" role="group" aria-label="Residências no mapa"></div></div><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-overview>Vista geral</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
  document.body.append(dlg);
+ const camadaCasas=dlg.querySelector('.gps-residencias'),marcadoresCasas=new Map();
+ let abrirCasa=null,aoAbrirMapa=null;
  const canvas=dlg.querySelector('canvas'),select=dlg.querySelector('select'),status=dlg.querySelector('output');
  locais.forEach((v,i)=>select.add(new Option(v.name,i)));
  const painel=document.createElement('button');
@@ -160,13 +163,41 @@ function criarGPS(bytes,locais,regioes={}){
   if(el.width!==largura||el.height!==altura){el.width=largura;el.height=altura}
   return {w,h,dpi};
  }
+ function desenharMarcadoresCasas(w,h){
+  for(const {casa,botao} of marcadoresCasas.values()){
+   const x=w/2+(casa.x-center[0])*scale,z=h/2+(casa.z-center[1])*scale;
+   botao.hidden=x<14||z<14||x>w-14||z>h-14;
+   if(botao.hidden)continue;
+   botao.style.left=x+'px';botao.style.top=z+'px';
+   botao.classList.toggle('gps-casa-direita',x>w/2);
+  }
+ }
+ function residencias(casas){
+  const vistos=new Set();
+  for(const casa of casas){
+   vistos.add(casa.id);
+   let item=marcadoresCasas.get(casa.id);
+   if(!item){
+    const botao=document.createElement('button'),icone=document.createElement('span'),resumo=document.createElement('span');
+    botao.type='button';botao.className='gps-casa';icone.textContent='⌂';icone.setAttribute('aria-hidden','true');
+    resumo.className='gps-casa-resumo';botao.append(icone,resumo);
+    item={botao,resumo,casa};marcadoresCasas.set(casa.id,item);camadaCasas.append(botao);
+    botao.onclick=()=>{dlg.close();abrirCasa?.(item.casa.id)};
+   }
+   item.casa=casa;
+   item.resumo.textContent=casa.nome+' · '+situacaoResidencia(casa);
+  }
+  for(const [id,item] of marcadoresCasas)if(!vistos.has(id)){item.botao.remove();marcadoresCasas.delete(id)}
+  paint();
+ }
  function paint(){
   if(!dlg.open)return;
   const {w,h,dpi}=medidas(canvas);
   draw(canvas.getContext('2d'),w,h,...center,scale,0,true,dpi);
+  desenharMarcadoresCasas(w,h);
   ultimaVista={...player,rot,path,mission,car}
  }
- function toggle(){if(dlg.open){dlg.close();return}center=[player.x,player.z];dlg.showModal();paint()}
+ function toggle(){if(dlg.open){dlg.close();return}center=[player.x,player.z];dlg.showModal();paint();aoAbrirMapa?.()}
  painel.onclick=toggle;dlg.querySelector('[data-close]').onclick=toggle;
  dlg.onkeydown=e=>{if(e.code==='KeyM'){e.preventDefault();e.stopPropagation();if(!e.repeat)toggle()}};
  select.onchange=()=>{if(select.value!==''){const l=locais[+select.value];center=[l.x,l.z];choose(l)}};
@@ -203,7 +234,7 @@ function criarGPS(bytes,locais,regioes={}){
  canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.querySelector('body>canvas').focus()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,pontoRodoviario,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,missoes(pontos){missoesMapa=pontos;paint()},jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
+ return {toggle,residencias,ligarResidencias(abrir,atualizar){abrirCasa=abrir;aoAbrirMapa=atualizar},pontoRodoviario,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,missoes(pontos){missoesMapa=pontos;paint()},jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
  policia(pontos,ativa){
   policiaMapa=pontos;
   if(busca===ativa)return;

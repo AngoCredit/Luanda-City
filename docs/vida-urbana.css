@@ -1,0 +1,32 @@
+.acoes-cidade {
+ position: fixed;
+ z-index: 4;
+ bottom: 5rem;
+ left: 50%;
+ transform: translateX(-50%);
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: .45rem;
+ width: min(94vw, 35rem);
+ pointer-events: none;
+}
+.acoes-cidade button {
+ pointer-events: auto;
+ min-height: 2.75rem;
+ touch-action: none;
+}
+.acoes-cidade button[hidden] { display: none }
+#interior-residencia {
+ color: #fff;
+ background: #18262b;
+ border: 1px solid #6c837f;
+ border-radius: .65rem;
+ max-width: min(90vw, 26rem);
+ padding: 1.25rem;
+}
+#interior-residencia output { display: block; min-height: 1.5em; margin-top: .75rem }
+#interior-residencia::backdrop { background: rgb(0 0 0 / 65%) }
+@media (pointer: coarse) {
+ .acoes-cidade { bottom: calc(var(--toque-rodape, 1rem) + var(--tamanho-joystick, 7rem) + 1rem) }
+}

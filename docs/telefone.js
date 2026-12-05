@@ -78,11 +78,11 @@ function criarTelemovel(abrirMapa,config,reiniciarGuia){
   botao.onclick=()=>abrirAplicacao(id);
   return secao;
  }
- function abrirAplicacao(id){
+ function abrirAplicacao(id,contexto){
   const app=aplicacoes.get(id);
   if(!app)return;
   abrirApp(app.secao);appEmCurso=new AbortController();
-  app.abrir(app.secao,appEmCurso.signal);
+  app.abrir(app.secao,appEmCurso.signal,contexto);
  }
  dlg.querySelector('[data-jogo]').onclick=()=>abrirApp(controlos);
  dlg.querySelector('[data-mapa]').onclick=()=>{dlg.close();abrirMapa()};

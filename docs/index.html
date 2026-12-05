@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=5"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=9">
-<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=3"><link rel="stylesheet" href="residencias.css">
+<link rel="stylesheet" href="minimapa.css?revisao=3"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=3"><link rel="stylesheet" href="residencias.css?revisao=2"><link rel="stylesheet" href="vida-urbana.css">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
   <img class="acesso-arte" src="assets/inicio-luanda-city-sem-painel.png" alt="" width="1672" height="941" fetchpriority="high">
@@ -86,18 +86,22 @@
  </div>
 </div>
 <button id="viatura-proxima" type="button" aria-keyshortcuts="F" hidden></button>
-<button id="golpear" type="button" aria-keyshortcuts="B" hidden>Golpear</button>
+<div id="acoes-cidade" class="acoes-cidade"><button id="voar" type="button" aria-keyshortcuts="J" hidden>Voar</button>
+ <button id="subir-voo" data-pedal="subir" type="button" hidden>Subir</button><button id="descer-voo" data-pedal="descer" type="button" hidden>Descer</button>
+ <button id="porta-imovel" type="button" aria-keyshortcuts="E" hidden></button><button id="recolher-npc" type="button" aria-keyshortcuts="R" hidden></button></div>
+ <dialog id="interior-residencia"><h2></h2><p></p><button type="button" data-acao></button><button type="button" data-sair>Sair</button><output role="status"></output></dialog>
+ <button id="golpear" type="button" aria-keyshortcuts="B" hidden>Golpear</button>
 <button id="trocar-camera" class="acao-hud" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" title="Mudar plano da câmara · V" hidden><span class="icone-camera" aria-hidden="true"></span></button>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js"></script><script src="jogadores.js?revisao=3"></script><script src="residencias.js"></script>
+<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=3"></script><script src="residencias.js?revisao=2"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
-<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=4"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
+<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=5"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=7"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="trafego-regional.js?revisao=6"></script><script src="telefone.js?revisao=9"></script><script src="gps.js?revisao=8"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=3"></script><script src="toque.js"></script><script src="rua.js?revisao=9"></script><script src="piso.js"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=4"></script><script src="som-cidade.js?revisao=2"></script><script src="microfone.js"></script><script src="trafego-regional.js?revisao=7"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=10"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=4"></script><script src="toque.js"></script><script src="rua.js?revisao=10"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=3"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -307,7 +311,13 @@ async function abrir(){
  let entrega=null,rua=null,servicos=null,corridas=null,sic=null,pvp=null;
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
-  if(acessoInicial.aberto||sic?.detido()||pvp?.derrotado()||document.querySelector('#telefone[open],#gps[open],#modo-transporte[open]'))return;
+  if(document.querySelector('#interior-residencia[open]')||acessoInicial.aberto||sic?.detido()||pvp?.derrotado()||document.querySelector('#telefone[open],#gps[open],#modo-transporte[open]'))return;
+  if(!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true],dialog')){
+   if(e.code==='KeyJ'&&podeVoar()){e.preventDefault();if(!e.repeat)alternarVoo();return}
+   if(voo&&['Space','KeyQ'].includes(e.code)){e.preventDefault();keys.add(e.code);return}
+   if(e.code==='KeyE'&&!portaImovel.hidden){e.preventDefault();if(!e.repeat)portaImovel.click();return}
+   if(e.code==='KeyR'&&!recolherNpc.hidden){e.preventDefault();if(!e.repeat)recolherNpc.click();return}
+  }
   if(e.code==='KeyN'&&!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
    e.preventDefault();if(!e.repeat)void pvp?.alternar();return
   }
@@ -321,7 +331,7 @@ async function abrir(){
   if(e.code==='KeyV'&&!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
    e.preventDefault();if(!e.repeat)trocarCamera();return;
   }
-  if(e.code==='KeyF'&&!e.repeat&&!panel&&corridas?.embarcarProximo()){e.preventDefault();return}
+  if(!voo&&e.code==='KeyF'&&!e.repeat&&!panel&&corridas?.embarcarProximo()){e.preventDefault();return}
   if(rua?.input(e,true)||entrega?.tecla(e,true))return;
   if(e.code==='KeyF'&&walking&&!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
    e.preventDefault();if(!e.repeat)entrarViaturaLivre();return
@@ -506,6 +516,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const wages = {'Jardinagem':65,'Manutenção urbana':80,'Entregas':70};
 const prices = {Cadeira:35,Mesa:55,Planta:20};
 
+let voo=false, altitudeVoo=0;
 let me=null, peers=[], links=[], chat=[], mode='', panel='', walking=false, polling=false, busy=false, stateVersion=0;
 const movimentoOnline=criarMovimentoOnline();
 let mapaOnline=[],consultaMapaOnline=0,mapaOnlineEm=0,carregandoMapaOnline=false;
@@ -538,7 +549,7 @@ function idadeAnos(iso){
 const clock=()=>Math.floor(Date.now()/1000);
 function note(text){statusLine.textContent=text}
 function save(){if(mode==='local'&&me)localStorage.setItem('luanda.vida.local',JSON.stringify(me))}
-function go(p){acoesVida.limpar();passadaVida.parar();[x,z]=p;h=32;lastCell='';keys.clear()}
+function go(p){voo=false;altitudeVoo=0;acoesVida.limpar();passadaVida.parar();[x,z]=p;h=32;lastCell='';keys.clear()}
 function toggle(page=''){
  if(page==='vida'&&panel!=='vida'&&!walking){vidaEcra='entrar';perfilPendente=false}
  panel=page;keys.clear();controls.hidden=!page;
@@ -619,10 +630,13 @@ const fachadasResidencias=new Map();
  let consultaResidencias=null;
  async function consultarResidencias(){
   consultaResidencias??=(async()=>{
+   const jogador=me?.id;
    const r=await cloudCall('/rest/v1/rpc/luanda_residencias',{acao:'estado'},await tokenJogador());
+   if(!estaOnline()||me?.id!==jogador)return r.catalogo;
    fachadasResidencias.clear();
    for(const c of r.catalogo)fachadasResidencias.set(c.id,c);
    for(const c of Object.values(me?.residencias??{}))if(!fachadasResidencias.has(c.id))fachadasResidencias.set(c.id,c);
+   gps.residencias([...fachadasResidencias.values()]);
    return r.catalogo
   })().finally(()=>consultaResidencias=null);
   return consultaResidencias
@@ -669,6 +683,7 @@ const fachadasResidencias=new Map();
   if(seguro){[x,z]=seguro;me.pos=seguro}
  }
  walking=true;
+ if(me.pvp?.vida!==0&&!sic.detido())rua.disponibilizar({x,z,angle:passadaVida.rumo},gps.pontoRodoviario(x,z));
  if(mode==='online')void consultarResidencias().catch(()=>{});
  note(ponto.casa?'Saíste da tua residência em '+ponto.casa.municipio+'.':me.name+' · '+(mode==='online'?'Sessão partilhada':'Vida local'));toggle();
 }
@@ -758,7 +773,7 @@ async function act(action,value=''){
  }
  if(['trabalho','lar','social'].includes(action)){toggle(action);return}
  if(action==='sair'){keepSession(null);action='explorar'}
- if(action==='explorar'){if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];movimentoOnline.limpar();mapaOnline=[];consultaMapaOnline=0;gps.jogadores([]);h=650;toggle();note('Exploração da cidade');return}
+  if(action==='explorar'){fachadasResidencias.clear();gps.residencias([]);voo=false;altitudeVoo=0;if(me)me.pos=[x,z];save();walking=false;mode='';peers=[];movimentoOnline.limpar();mapaOnline=[];consultaMapaOnline=0;gps.jogadores([]);h=650;toggle();note('Exploração da cidade');return}
  if(action==='visitar'){const p=peers.find(p=>p.id===value);if(p)go(p.pos);toggle();return}
  busy=true;stateVersion++;
  try{
@@ -838,11 +853,22 @@ setInterval(async()=>{
   }
  }catch(e){if(estaOnline())note('Ligação interrompida. A tentar novamente…')}finally{polling=false}
 },750);
+let presencaUrbana=null;
 async function comunicarPresenca(){
  const rumo=rua?.ativo?rua.mapa.rumo-Math.PI:walking?passadaVida.rumo:yaw+Math.PI;
  const carro=rua?.veiculoConduzido;
  const viatura=carro?{modelo:carro.tipo??(garagemHiace?'taxi':'sedan'),origem:carro.origemRede??null}:null;
- return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',{px:x,pz:z,rumo:anguloCircular(rumo),em_pe:podeArma(),viatura},await tokenJogador())
+ const args={px:x,pz:z,rumo:anguloCircular(rumo),em_pe:podeArma(),viatura};
+ const token=await tokenJogador();
+ if(presencaUrbana===false)return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',args,token);
+ try{
+  const dados=await cloudCall('/rest/v1/rpc/luanda_presenca_urbana',{...args,altitude:voo?altitudeVoo:0},token);
+  presencaUrbana=true;return dados
+ }catch(e){
+  if(e.code!=='PGRST202')throw e;
+  presencaUrbana=false;
+  return cloudCall('/rest/v1/rpc/luanda_presenca_veicular',args,token)
+ }
 }
 window.addEventListener('pagehide',()=>guardarSaida(true));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)guardarSaida()});
@@ -861,7 +887,7 @@ function drawPeople(ocultarJogador=false){
   }
  }
  function avatar(px,pz,own,wave,cor){
-  const y=.32;
+  const y=.32+altitudeVoo;
   cube(px-.11,y,pz,.16,.19,.72,cloth.legs);cube(px+.11,y,pz,.16,.19,.72,cloth.legs);
   cube(px,y+.70,pz,.42,.25,.68,cor||(own?cloth.own:cloth.peer));
   cube(px-.26,y+.83,pz,.12,.15,.46,cloth.skin);
@@ -871,7 +897,7 @@ function drawPeople(ocultarJogador=false){
  }
  if(!ocultarJogador&&modelosBlender){
   const morte=pvp.idadeMorte(),caida=pvp.caida();
-  modelosBlender.morador({x,z,y:acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65),angle:passadaVida.rumo,caida},
+  modelosBlender.morador({x,z,y:altitudeVoo+(acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65)),angle:passadaVida.rumo,caida},
    passadaVida.fase,caida||morte>=0?0:passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),
    {...acoesVida,morte,arma:pvp.armado()},visualJogador(me));
  }else if(!ocultarJogador)avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
@@ -1014,16 +1040,15 @@ function drawPeople(ocultarJogador=false){
    }
   }finally{busy=false}
  }
+ registarAplicacao({id:'microfone',nome:'Microfone',icone:'♪',abrir:abrirMicrofone});
  registarAplicacao({id:'agenda',nome:'Agenda',icone:'▦',abrir:criarAppAgenda({...contextoApps,abrirAplicacao})});
  registarAplicacao({id:'residencias',nome:'Residências',icone:'⌂',abrir:criarAppResidencias({
   perfil:()=>me,sessao:estaOnline,entrar:entrarNoModoVida,consultar:consultarResidencias,marcar:marcarNaCidade,
-  async comprar(casa){
-   if(busy||!estaOnline())throw Error('Aguarda a operação anterior.');
-   busy=true;stateVersion++;
-   try{me=await cloudCall('/rest/v1/rpc/luanda_residencias',{acao:'comprar',imovel:casa.id,preco_esperado:casa.preco},await tokenJogador())}
-   finally{busy=false}
-  }
+  comprar:casa=>interagirResidencia(casa,'comprar',false)
  })});
+ gps.ligarResidencias(id=>{
+  abrirTelefone.click();abrirAplicacao('residencias',id);
+ },()=>{if(estaOnline())void consultarResidencias().catch(()=>{})});
  registarAplicacao({id:'biscates',nome:'Biscates',icone:'▣',abrir:criarAppBiscates({
   ...contextoApps,jogador:()=>temPersonagem()?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
   agir:(acao,opcao)=>acaoDaPersonagem('luanda_biscate',acao,opcao,
@@ -1150,7 +1175,7 @@ function drawPeople(ocultarJogador=false){
   bannerAutocarro:p=>{if(Math.hypot(p.x-x,p.z-z)<145)letreirosAutocarro.desenhar(p)},
   servico:()=>servicos?.disponivel,retirarServico:()=>servicos?.retirar(),
   retirarRegional:id=>trafegoRegional?.retirar(id),aoEntrar:corridas.escolher,
-  poseNpc:(id,p)=>sic?.pose(id,p)??p,bloqueios:p=>patrulhas.viaturas(p),ocupada:ocupadaOrigem,
+  poseNpc:(id,p)=>sic?.pose(id,p)??p,bloqueios:p=>patrulhas.viaturas(p).concat(viaturasOnline(p)),ocupada:ocupadaOrigem,
   bloqueiaPeao:bloqueiaOutroPeao,caida:()=>pvp?.caida(),morte:()=>pvp?.idadeMorte(),aoMoverViatura,
   visual:()=>visualJogador(temPersonagem()?me:{visual:visualVisitante}),armado:()=>pvp?.armado(),
   aoSair(p){
@@ -1187,9 +1212,13 @@ function drawPeople(ocultarJogador=false){
  function ocupadaOrigem(id){
   return !!id&&(corridas.ocupaOrigem(id)||movimentoOnline.jogadores().some(p=>p.viatura?.origem===id));
  }
+ function viaturasOnline(p){
+  return (estaOnline()?movimentoOnline.jogadores():[]).filter(n=>n.viatura&&Math.abs(n.x-p.x)<60&&Math.abs(n.z-p.z)<60)
+   .map(n=>({...n,tipo:n.viatura.modelo}));
+ }
  function bloqueiaOutroPeao(origem,destino){
   if(!estaOnline())return false;
-  const atores=movimentoOnline.jogadores().filter(p=>!p.viatura&&!corridas.ocupa(p.id)&&Math.abs(p.x-origem.x)<4&&Math.abs(p.z-origem.z)<4);
+  const atores=movimentoOnline.jogadores().filter(p=>p.y<1&&!p.viatura&&!corridas.ocupa(p.id)&&Math.abs(p.x-origem.x)<4&&Math.abs(p.z-origem.z)<4);
   const corpos=atores.flatMap(p=>{
    if(idadeDaMorte(p.pvp)>2.9){
     const s=Math.sin(p.angle),c=Math.cos(p.angle);
@@ -1260,13 +1289,13 @@ function drawPeople(ocultarJogador=false){
    if(modelosBlender&&d<(modoToque.matches?33:56)){
     const t=(performance.now()-(p.inicioGolpe??-Infinity))/1000;
     const morte=idadeDaMorte(p.pvp);
-    modelosBlender.morador({...p,caida},p.fase,caida||morte>=0?0:Math.min(1,p.vel),!caida&&p.vel>3.85,performance.now()/1000,
+    modelosBlender.morador({...p,caida},p.fase,p.y||caida||morte>=0?0:Math.min(1,p.vel),!p.y&&!caida&&p.vel>3.85,performance.now()/1000,
      p.aceno>clock(),{morte,soco:!caida&&t<.58?t:-1,arma:!!p.pvp?.armado},p.visual);
-    modelosRegionais.shadow(p,.29,.23);
+    if(!p.y)modelosRegionais.shadow(p,.29,.23);
    }else modelosRegionais.person({...p,caida},p.fase,tintasAvatar[p.visual?.roupa]?.[0]??outfits[p.roupa]??cloth.peer);
    modelosRegionais.sangue(p,ferida);
    modelosRegionais.flush();
-   const pos=projetar(p,caida<-.9?.85:2.24);
+   const pos=projetar(p,(p.y||0)+(caida<-.9?.85:2.24));
    if(!pos)continue;
    vistos.add(p.id);
    let etiqueta=etiquetas.get(p.id);
@@ -1315,6 +1344,36 @@ function drawPeople(ocultarJogador=false){
   }
  }
  sic=criarCombate({patrulhas,estado:estadoSic,agir:agirSic,agora:clock,linha:vistaLivre,
+  async registarGolpe(id,pedido,golpe,alvo){
+   if(!estaOnline())return;
+   if(golpe===1)await comunicarPresenca();
+   const args={npc:id,pedido,golpe,nx:alvo.x,nz:alvo.z};
+   const token=await tokenJogador();
+   try{await cloudCall('/rest/v1/rpc/luanda_golpe_npc',args,token)}
+   catch(e){
+    if(e.code)throw e;
+    await cloudCall('/rest/v1/rpc/luanda_golpe_npc',args,token)
+   }
+  },
+  async recolher(id,caso){
+   const perfil=estadoSic();
+   if(estaOnline()){
+    if(busy)throw Error('Aguarda a operação anterior.');
+    busy=true;stateVersion++;
+    try{
+     await comunicarPresenca();
+     const dados=await cloudCall('/rest/v1/rpc/luanda_recolher_npc',{
+      npc:id,pedido:caso.incidente,nx:caso.base.x,nz:caso.base.z},await tokenJogador());
+     if(me?.id===perfil.id)me={...me,balance:dados.balance};
+     return dados.valor
+    }finally{busy=false}
+   }
+   caso.dinheiro??=[0,350,500,1000,1500,2000,3000,3500,4500][Math.floor(Math.random()*9)];
+   perfil.balance+=caso.dinheiro;
+   if(temPersonagem())save();
+   else try{localStorage.setItem(chaveVisitanteSic,JSON.stringify(perfil))}catch{}
+   return caso.dinheiro
+  },
   peoes:p=>rua.peoes().filter(n=>Math.hypot(n.x-p.x,n.z-p.z)<65).concat(trafegoRegional.peoes(p)),
   impedirMenus(){
    telefone.close();if(gps.aberto)gps.toggle();
@@ -1346,7 +1405,7 @@ function drawPeople(ocultarJogador=false){
   }
  })});
  function podeArma(){
-  return !acessoInicial.aberto&&!sic.detido()&&!pvp?.derrotado()&&!pvp?.emQueda()&&!entrega?.ativo&&!servicos?.passageiro&&!corridas.passageiro&&
+  return !voo&&!acessoInicial.aberto&&!sic.detido()&&!pvp?.derrotado()&&!pvp?.emQueda()&&!entrega?.ativo&&!servicos?.passageiro&&!corridas.passageiro&&
    (rua.ativo?rua.emPe:walking&&acoesVida.salto<0&&passagemLivre(x,z))
  }
  pvp=criarCombateJogadores({
@@ -1374,8 +1433,8 @@ function drawPeople(ocultarJogador=false){
   }
  });
  function aoMoverViatura(antes,depois,velocidade){
-  if(Math.abs(depois.x-x)>7||Math.abs(depois.z-z)>7||acessoInicial.aberto||sic.detido()||pvp.derrotado()||
-   servicos.passageiro||corridas.passageiro||
+  if(voo||Math.abs(depois.x-x)>7||Math.abs(depois.z-z)>7||acessoInicial.aberto||sic.detido()||pvp.derrotado()||
+   interiorResidencia.open||servicos.passageiro||corridas.passageiro||
    (rua.ativo?!rua.expostoAoTrafego:!walking||acoesVida.salto>=0||!passagemLivre(x,z)))return;
   const dano=danoDeAtropelamento({x,z,angle:0,tipo:'peao'},antes,depois,velocidade);
   if(dano)void pvp.atropelar(dano);
@@ -1385,7 +1444,7 @@ function drawPeople(ocultarJogador=false){
  botaoGolpe.textContent=modoToque.matches?'Golpear':'B · Golpear';
  botaoGolpe.onclick=golpear;
  function peCombate(){
-  if(entrega?.ativo||servicos?.passageiro||corridas.passageiro||sic.detido()||pvp?.emQueda())return null;
+  if(voo||entrega?.ativo||servicos?.passageiro||corridas.passageiro||sic.detido()||pvp?.emQueda())return null;
   if(rua.ativo)return rua.pe;
   if(walking&&acoesVida.salto<0&&acoesVida.soco<0&&passagemLivre(x,z))return {x,z,angle:passadaVida.rumo};
   return null
@@ -1418,11 +1477,11 @@ function drawPeople(ocultarJogador=false){
  function entrarRua(){
   if(entrega?.ativo||servicos?.passageiro)return;
   if(rua?.ativo){telefone.close();canvas.focus();return}
-  if(walking&&me){me.pos=[x,z];save();walking=false}
+  if(walking&&me){voo=false;altitudeVoo=0;me.pos=[x,z];save();walking=false}
   telefone.close();toggle();setTop(false);keys.clear();rua.inicio();canvas.focus();
  }
  function entrarViaturaLivre(){
-  if(!walking||rua.ativo||entrega?.ativo||servicos.passageiro||corridas.passageiro||acoesVida.salto>=0||panel||telefone.open||gps.aberto)return;
+  if(voo||!walking||rua.ativo||entrega?.ativo||servicos.passageiro||corridas.passageiro||acoesVida.salto>=0||panel||telefone.open||gps.aberto)return;
   if(rua.entrarLivre({x,z,angle:passadaVida.rumo})){
    keys.clear();joystickCidade.parar();setTop(false);canvas.focus();
   }
@@ -1435,6 +1494,98 @@ function drawPeople(ocultarJogador=false){
   gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(sombra,0)
  }
  const somAdministrado={...somMundoPadrao,...configuracaoCidade.mundo.som};
+ const botaoVoo=document.querySelector('#voar'),botaoSubir=document.querySelector('#subir-voo'),botaoDescer=document.querySelector('#descer-voo');
+ const pedaisVoo=ligarPedais([botaoSubir,botaoDescer]);
+ const portaImovel=document.querySelector('#porta-imovel'),recolherNpc=document.querySelector('#recolher-npc');
+ const interiorResidencia=document.querySelector('#interior-residencia');
+ const acaoInterior=interiorResidencia.querySelector('[data-acao]');
+ let casaInterior=null,portaProxima=null;
+ function podeVoar(){
+  return walking&&!rua.ativo&&!entrega?.ativo&&!servicos.passageiro&&!corridas.passageiro&&!sic.detido()&&!pvp.derrotado()
+   &&!pvp.emQueda()&&!panel&&!telefone.open&&!gps.aberto&&!acessoInicial.aberto&&!interiorResidencia.open
+   &&(!estaOnline()||presencaUrbana===true)
+ }
+ function pontoAterrar(x,z){
+  const ponto={x,z,angle:0,tipo:'peao'};
+  return passagemLivre(x,z)&&!bloqueiaOutroPeao(ponto,ponto)&&
+   ![...rua.viaturas(ponto),...viaturasRegionais(),...viaturasOnline(ponto),...patrulhas.viaturas(ponto),servicos.veiculo]
+    .some(v=>v&&tocaCarros(ponto,v))
+ }
+ function alternarVoo(){
+  if(!podeVoar())return;
+  if(voo&&(altitudeVoo>2.5||!pontoAterrar(x,z))){note('Desce para uma zona livre antes de pousar.');return}
+  voo=!voo;altitudeVoo=voo?1.5:0;
+  acoesVida.limpar();passadaVida.parar(passadaVida.rumo);setTop(false);canvas.focus();
+ }
+ botaoVoo.onclick=alternarVoo;
+ function distanciaPorta(casa){const p=portaResidencia(casa);return Math.hypot(p.x-x,p.z-z)}
+ function atualizarAcoesUrbanas(ativo){
+  botaoVoo.hidden=!ativo||!podeVoar();
+  const rotuloVoo=(modoToque.matches?'':'J · ')+(voo?'Pousar':'Voar');
+  if(botaoVoo.textContent!==rotuloVoo)botaoVoo.textContent=rotuloVoo;
+  if(botaoVoo.getAttribute('aria-pressed')!==String(voo))botaoVoo.setAttribute('aria-pressed',String(voo));
+  botaoSubir.hidden=botaoDescer.hidden=!ativo||!voo||!modoToque.matches;
+  if(botaoSubir.hidden)pedaisVoo.clear();
+  const pe=ativo?peCombate():null;
+  recolherNpc.hidden=!pe||!sic.saqueProximo(pe);
+  const rotuloSaque=(modoToque.matches?'':'R · ')+'Recolher dinheiro';
+  if(recolherNpc.textContent!==rotuloSaque)recolherNpc.textContent=rotuloSaque;
+  portaProxima=null;
+  if(pe&&walking&&!rua.ativo&&estaOnline())for(const casa of fachadasResidencias.values()){
+   if(distanciaPorta(casa)<=3&&(!portaProxima||distanciaPorta(casa)<distanciaPorta(portaProxima)))portaProxima=casa;
+  }
+  portaImovel.hidden=!portaProxima;
+  if(portaProxima){
+   const rotulo=(modoToque.matches?'':'E · ')+'Entrar em '+portaProxima.nome;
+   if(portaImovel.textContent!==rotulo)portaImovel.textContent=rotulo;
+  }
+ }
+ recolherNpc.onclick=()=>{const pe=peCombate();if(pe)void sic.saquear(pe);canvas.focus()};
+ function atualizarInterior(){
+  const minha=!!me.residencias?.[casaInterior.id];
+  interiorResidencia.querySelector('p').textContent=minha?'Saúde · '+(me.pvp?.vida??100)+' / 100':situacaoResidencia(casaInterior);
+  acaoInterior.textContent=minha?'Dormir (+25 de saúde)':'Comprar por '+kwanza(casaInterior.preco);
+  acaoInterior.hidden=!minha&&!!casaInterior.proprietarios?.length;
+  acaoInterior.disabled=minha&&(me.pvp?.vida??100)>=100;
+ }
+ portaImovel.onclick=()=>{
+  if(!portaProxima||distanciaPorta(portaProxima)>3)return;
+  casaInterior=portaProxima;
+  keys.clear();joystickCidade.parar();
+  interiorResidencia.querySelector('h2').textContent=casaInterior.nome;
+  interiorResidencia.querySelector('output').textContent='';
+  atualizarInterior();interiorResidencia.showModal();
+ };
+ interiorResidencia.querySelector('[data-sair]').onclick=()=>interiorResidencia.close();
+ interiorResidencia.addEventListener('close',()=>canvas.focus());
+ async function interagirResidencia(casa,acao,perto){
+  if(busy||!estaOnline())throw Error('Aguarda a operação anterior.');
+  busy=true;stateVersion++;
+  try{
+   if(perto)await comunicarPresenca();
+   const token=await tokenJogador();
+   me=acao==='dormir'||perto
+    ?await cloudCall('/rest/v1/rpc/luanda_porta_residencia',{imovel:casa.id,acao,preco_esperado:casa.preco},token)
+    :await cloudCall('/rest/v1/rpc/luanda_residencias',{acao,imovel:casa.id,preco_esperado:casa.preco},token);
+   if(acao==='comprar'){
+    casa.proprietarios=[me.name];
+    const atual=fachadasResidencias.get(casa.id);
+    if(atual)atual.proprietarios=casa.proprietarios;
+    gps.residencias([...fachadasResidencias.values()]);
+    void consultarResidencias().catch(()=>{});
+   }
+  }finally{busy=false}
+ }
+ acaoInterior.onclick=async()=>{
+  const saida=interiorResidencia.querySelector('output'),casa=casaInterior;
+  const minha=!!me.residencias?.[casa.id];
+  saida.textContent='';acaoInterior.disabled=true;
+  try{
+   await interagirResidencia(casa,minha?'dormir':'comprar',true);
+   if(casaInterior===casa)saida.textContent=minha?'Descansaste e recuperaste saúde.':'Residência comprada.';
+  }catch(e){if(casaInterior===casa)saida.textContent=e.message}
+  finally{atualizarInterior()}
+ };
  function frame(t){
   atualizarCarroGaragem();
   const tempo=Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;
@@ -1446,11 +1597,12 @@ function drawPeople(ocultarJogador=false){
    estadoComando.textContent=comando.estado?' · '+comando.estado:'';
   }
   const preso=sic.detido(),derrotado=pvp.derrotado();
-  if(!acessoInicial.aberto&&!corridas.menuAberto&&!preso&&!derrotado){
+  if(voo&&(preso||derrotado||emPassageiro)){voo=false;altitudeVoo=0}
+  if(!interiorResidencia.open&&!acessoInicial.aberto&&!corridas.menuAberto&&!preso&&!derrotado){
    if(premiu(5)&&!gps.aberto){if(telefone.open)telefone.close();else abrirTelefone.click()}
    if(premiu(4)&&!telefone.open&&!panel)gps.toggle();
   }
-  const menu=acessoInicial.aberto||telefone.open||gps.aberto||corridas.menuAberto||preso||derrotado;
+  const menu=interiorResidencia.open||acessoInicial.aberto||telefone.open||gps.aberto||corridas.menuAberto||preso||derrotado;
   const dt=menu||emPassageiro||panel||pvp.emQueda()?0:tempo;
   const emJogo=rua.ativo||!!entrega?.ativo||walking;
   atualizarHudJogador(!menu&&!panel);
@@ -1473,20 +1625,21 @@ function drawPeople(ocultarJogador=false){
      }else partida?.interagir();
     }
     if(premiu(7))golpear();
-    if(premiu(3)&&!corridas.embarcarProximo()){if(rua.ativo)rua.alternarCarro();else entrarViaturaLivre()}
+    if(!voo&&premiu(3)&&!corridas.embarcarProximo()){if(rua.ativo)rua.alternarCarro();else entrarViaturaLivre()}
     const gesto=premiu(0)?'Space':premiu(1)?'KeyC':null;
     if(gesto){if(rua.ativo)rua.gesto(gesto);else if(!entrega?.ativo&&walking)gestoCidade(gesto)}
    }
   }
   const ocultarToque=menu||!!panel||rua.ativo||!!entrega?.ativo||emPassageiro;
   botaoGolpe.hidden=menu||!!panel||!peCombate();
-  const ofertaProxima=corridas.interacaoLocal(!menu&&!panel&&!emPassageiro&&emJogo);
-  const nomeViatura=!ofertaProxima&&!ocultarToque&&walking&&acoesVida.salto<0?rua.viaturaProxima({x,z}):null;
+  const ofertaProxima=corridas.interacaoLocal(!voo&&!menu&&!panel&&!emPassageiro&&emJogo);
+  const nomeViatura=!voo&&!ofertaProxima&&!ocultarToque&&walking&&acoesVida.salto<0?rua.viaturaProxima({x,z}):null;
   viaturaProxima.hidden=!nomeViatura;
   if(nomeViatura){
    const rotulo=(modoToque.matches?'':'F · ')+'Entrar no '+nomeViatura;
    if(viaturaProxima.textContent!==rotulo)viaturaProxima.textContent=rotulo;
   }
+  atualizarAcoesUrbanas(!menu&&!panel&&!emPassageiro);
   cidadeToque.hidden=ocultarToque;
   cidadeAcoes.hidden=!walking;
   if(walking&&!ocultarToque){
@@ -1510,7 +1663,19 @@ function drawPeople(ocultarJogador=false){
  const analogico=!tecladoX&&!tecladoZ;
  const intensidade=analogico?Math.min(1,Math.hypot(dx,dz)):1;
  const mx=dx*Math.cos(yaw)+dz*Math.sin(yaw),mz=dz*Math.cos(yaw)-dx*Math.sin(yaw);
- if(walking){
+ if(walking&&voo){
+  const vertical=Number(keys.has('Space')||pedaisVoo.has('subir'))-Number(keys.has('KeyQ')||pedaisVoo.has('descer'));
+  const alvo=Math.max(0,Math.min(140,altitudeVoo+vertical*18*dt));
+  const telhado=piso.telhado(x,z);
+  if(alvo>0||pontoAterrar(x,z)){altitudeVoo=alvo;if(alvo===0)voo=false}
+  else altitudeVoo=Math.max(1,telhado+.65);
+  if(telhado>0)altitudeVoo=Math.min(140,Math.max(altitudeVoo,telhado+.65));
+  const passo=26*dt/Math.max(1,Math.hypot(dx,dz));
+  const px=x+mx*passo,pz=z+mz*passo;
+  if(px>=region.bounds[0]&&px<region.bounds[2]&&pz>=region.bounds[1]&&pz<region.bounds[3]&&
+     altitudeVoo>Math.max(0,piso.telhado(px,pz))+.55){x=px;z=pz}
+  if(mx||mz)passadaVida.parar(Math.atan2(mx,mz));
+ }else if(walking){
   acoesVida.avancar(dt,!!(dx||dz));
   const posicao={x,z},obstaculosPe=rua.viaturas(posicao).concat(viaturasRegionais(),patrulhas.viaturas(posicao),servicos.veiculo||[]);
   passadaVida.avancar(posicao,acoesVida.soco>=0?0:mx,acoesVida.soco>=0?0:mz,keys.has('ShiftLeft')||keys.has('ShiftRight')||corridaCidade.ativa(),dt,(px,pz)=>
@@ -1532,7 +1697,7 @@ function drawPeople(ocultarJogador=false){
  const posMundo={x,z},margem=costa(x,z);
  movimentoOnline.passo(tempo,aoMoverViatura);
  rua.vida(tempo,posMundo);
- trafegoRegional.passo(tempo,posMundo,[posMundo,servicos.veiculo,...rua.obstaculos()].filter(Boolean));
+ trafegoRegional.passo(tempo,posMundo,[servicos.veiculo,...rua.viaturas(posMundo),...patrulhas.viaturas(posMundo),...viaturasOnline(posMundo)].filter(Boolean));
  let motor={velocidade:0,motorLigado:false,acelerar:false};
  if(emPassageiro)motor={velocidade:14,motorLigado:true,acelerar:false};
  else if(rua.ativo)motor=rua.som;
@@ -1554,12 +1719,13 @@ function drawPeople(ocultarJogador=false){
  if(emJogo&&!topView&&!primeiraPessoa&&!rua.cinematica){
   const dx=Math.sin(yaw)*Math.cos(angle),dz=Math.cos(yaw)*Math.cos(angle);
   for(let d=2;d<alvoDistancia;d+=1.3){
-   if(piso.edificio(x+dx*d,z+dz*d)){alvoDistancia=Math.max(2,d-.5);break}
+   const px=x+dx*d,pz=z+dz*d;
+   if(voo?piso.telhado(px,pz)>altitudeVoo+Math.sin(angle)*d:piso.edificio(px,pz)){alvoDistancia=Math.max(2,d-.5);break}
   }
  }
  const mistura=emJogo&&!topView&&!rua.cinematica?1-Math.exp(-tempo*14):1;
  distanciaVisual=distanciaVisual===null?alvoDistancia:distanciaVisual+(alvoDistancia-distanciaVisual)*mistura;
- const alvoAltura=primeiraPessoa?olhos:baseAltura;
+ const alvoAltura=(primeiraPessoa?olhos:baseAltura)+altitudeVoo;
  alturaVisual=alturaVisual===null?alvoAltura:alturaVisual+(alvoAltura-alturaVisual)*mistura;
  aberturaVisual=aberturaVisual===null?plano.abertura:aberturaVisual+(plano.abertura-aberturaVisual)*mistura;
  const ocultarJogador=primeiraPessoa||emJogo&&distanciaVisual<1.5;
@@ -1573,7 +1739,7 @@ function drawPeople(ocultarJogador=false){
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
  desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);requestAnimationFrame(frame)}
- document.querySelector('#estado').textContent=modoToque.matches?'Joystick para andar · Arrasta o cenário para controlar a câmara':'Arrasta para rodar · WASD para andar · C para agachar · H para capoeira · Enter para falar';requestAnimationFrame(frame);
+ document.querySelector('#estado').textContent=modoToque.matches?'Joystick para andar · Arrasta o cenário para controlar a câmara':'WASD para andar · J para voar · Espaço/Q para subir/descer · C para agachar · H para capoeira · Enter para falar';requestAnimationFrame(frame);
  acessoInicial.pronto({
   visitante: entrarRua,
   entrar: iniciarSessao,
