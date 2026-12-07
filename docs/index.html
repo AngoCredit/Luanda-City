@@ -886,7 +886,7 @@ controls.onsubmit=async e=>{
 setInterval(async()=>{
  if(busy)return;
  if(mode==='local'&&temPersonagem()){me.pos=[x,z];save();if(panel==='trabalho')renderPanel();return}
- if(!estaOnline()||polling)return;
+ if(document.hidden||!estaOnline()||polling)return;
  polling=true;const version=stateVersion;
  try{
   const data=await comunicarPresenca();
@@ -1918,7 +1918,7 @@ function drawPeople(ocultarJogador=false){
  somCidade.atualizar({passoPe:walking&&passadaVida.velocidade>.22&&acoesVida.salto<0?passadaVida.fase:null,
   ...motor,config:somAdministrado,ativo:!acessoInicial.aberto,distanciaMar:margem?.dist??Infinity,
   trafego:Math.min(1,rua.pesoTrafego(posMundo)+trafegoRegional.proximidade)});
- const resolucao=Math.min(devicePixelRatio,modoToque.matches?1.5:Infinity)*definicoes.valores.qualidade/100;
+ const resolucao=Math.min(devicePixelRatio,modoToque.matches?1.5:2)*definicoes.valores.qualidade/100;
  const w=Math.max(1,Math.round(canvas.clientWidth*resolucao)),y=Math.max(1,Math.round(canvas.clientHeight*resolucao));if(canvas.width!==w||canvas.height!==y){canvas.width=w;canvas.height=y}
  const vistaAerea=voo&&panoramaVoo.pronta&&(altitudeVoo>=2200||vistaCidadeAtiva()||quadroPanorama>.02);
  const alvoPanorama=vistaAerea?(vistaVoo===null?Math.max(0,Math.min(1,(altitudeVoo-3500)/5500)):Number(vistaVoo)):0;
