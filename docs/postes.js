@@ -13,7 +13,7 @@
  const malhaBlender=gl.createBuffer();
  void (async()=>{
   try{
-   const res=await fetch('assets/ambiente-v2/poste_urbano.bin',{signal:AbortSignal.timeout(6000)});
+   const res=await fetch('assets/ambiente-v2/poste_urbano.bin?revisao=4',{signal:AbortSignal.timeout(6000)});
    if(!res.ok)return;
    const bytes=await res.arrayBuffer();
    if(!bytes.byteLength||bytes.byteLength%72||bytes.byteLength>1440000)return;
@@ -21,7 +21,22 @@
    for(let i=0;i<dados.length;i+=6){
     if(!dados.subarray(i,i+6).every(Number.isFinite)||Math.abs(dados[i])>3||dados[i+1]<-.1||dados[i+1]>10||Math.abs(dados[i+2])>3||dados.subarray(i+3,i+6).some(v=>v<0||v>1))return;
    }
-   posteBlender=dados;versao++;
+   // V4 includes a separate pale lens; preserve its geometry and apply existing emissive pass.
+   const corpo=[],lente=[];
+   for(let i=0;i<dados.length;i+=18){
+    let vidro=true;
+    for(let j=i;j<i+18;j+=6){
+     if(dados[j+1]<6.9||dados[j+1]>7.2||dados[j+2]<1.4||dados[j+2]>2.1||
+        dados[j+3]<.85||dados[j+4]<.85||dados[j+5]<.75)vidro=false;
+    }
+    const alvo=vidro?lente:corpo;
+    for(let j=i;j<i+18;j+=6){
+     alvo.push(dados[j],dados[j+1],dados[j+2]);
+     if(!vidro)alvo.push(dados[j+3],dados[j+4],dados[j+5]);
+    }
+   }
+   if(!corpo.length||!lente.length)return;
+   posteBlender={corpo:new Float32Array(corpo),lente:new Float32Array(lente)};versao++;
   }catch{}
  })();
  const tex=gl.createTexture(),malha=gl.createBuffer(),origem=gl.getUniformLocation(prog,'origemLuzes');
@@ -51,17 +66,21 @@
      const a=dados.getUint8(k+4)*Math.PI/128,mapeado=dados.getUint8(k+5);
      const dx=mapeado?0:1.75*Math.sin(a),dz=mapeado?0:1.75*Math.cos(a);
      if(!mapeado){
-      if(posteBlender){
-       const c=Math.cos(a),s=Math.sin(a);
-       for(let i=0;i<posteBlender.length;i+=6){
-        const [u,h,v,r,g,b]=posteBlender.subarray(i,i+6);
-        blender.push(px+u*c+v*s,h+.03,pz-u*s+v*c,r,g,b);
+      if(posteBlender&&Math.hypot(px-cx,pz-cz)<=115){
+       const c=Math.cos(a),s=Math.sin(a),{corpo,lente}=posteBlender;
+       for(let i=0;i<corpo.length;i+=6){
+        const u=corpo[i],h=corpo[i+1],v=corpo[i+2];
+        blender.push(px+u*c+v*s,h+.03,pz-u*s+v*c,corpo[i+3],corpo[i+4],corpo[i+5]);
+       }
+       for(let i=0;i<lente.length;i+=3){
+        const u=lente[i],h=lente[i+1],v=lente[i+2];
+        vidro.push(px+u*c+v*s,h+.03,pz-u*s+v*c);
        }
       }else{
        caixa(metal,px,.18,pz,.105,7,.105);
        caixa(metal,px+dx/2,7.05,pz+dz/2,Math.abs(dx/2)+.08,.14,Math.abs(dz/2)+.08);
+       caixa(vidro,px+dx,6.93,pz+dz,.42,.18,.35);
       }
-      caixa(vidro,px+dx,6.93,pz+dz,.42,.18,.35)
      }
      const u=(px+dx-ox)/3-.5,v=(pz+dz-oz)/3-.5;
      for(let b=Math.max(0,Math.ceil(v-8));b<=Math.min(127,v+8);b++)

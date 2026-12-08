@@ -1,0 +1,48 @@
+name: Validar integracao Ambiente V4
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [ambiente-v4-integracao]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  modelos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/teste-ambiente-v4.cjs
+      - name: Validar JavaScript alterado
+        run: |
+          node --check docs/postes.js
+          node --check docs/rua-modelos.js
+          node --check docs/vegetacao-v4.js
+          node --check docs/materiais-v4.js
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: modelos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Abrir jogo local no Chromium
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory docs > /tmp/luanda-http.log 2>&1 &
+          node tools/teste-navegador-v4.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: luanda-v4-smoke
+          path: |
+            /tmp/luanda-http.log
+            /tmp/luanda-v4.png
+          if-no-files-found: warn
