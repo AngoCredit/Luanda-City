@@ -1641,6 +1641,7 @@ function drawPeople(ocultarJogador=false){
  let casaInterior=null,portaProxima=null,origemInterior=null;
  let interior3D=null;
  try{
+  if(!modelosBlender?.morador)throw Error("Modelo da personagem indisponível");
   interior3D=criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,
    abrirMobile:()=>abrirTelefone.click(),
    dormir:async casa=>{if(!me?.residencias?.[casa.id])throw Error("Residência indisponível.");await interagirResidencia(casa,"dormir",true)},
@@ -1787,8 +1788,8 @@ function drawPeople(ocultarJogador=false){
  let instanteVooAnterior=performance.now();
  function frame(t){
   if(interior3D?.ativa){
-   if(!estaOnline()||!me?.residencias?.[interior3D.casa.id]||!origemInterior||Math.hypot(x-origemInterior[0],z-origemInterior[1])>.5||sic.detido()||pvp.derrotado())sairInterior3D();
-   else{try{interior3D.render(t);previous=t;requestAnimationFrame(frame);return}catch(erro){console.warn(erro);sairInterior3D();note('Interior indisponível. Regressaste à cidade.')}}
+   if(!estaOnline()||!walking||rua.ativo||entrega?.ativo||servicos.passageiro||corridas.passageiro||voo||!me?.residencias?.[interior3D.casa.id]||!origemInterior||Math.hypot(x-origemInterior[0],z-origemInterior[1])>.5||sic.detido()||pvp.derrotado())sairInterior3D();
+   else{try{void voz.atualizar(t);interior3D.render(t);previous=t;requestAnimationFrame(frame);return}catch(erro){console.warn(erro);sairInterior3D();note('Interior indisponível. Regressaste à cidade.')}}
   }
   atualizarCarroGaragem();
   void voz.atualizar(t);
