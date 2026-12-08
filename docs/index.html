@@ -113,7 +113,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=4"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=4"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -1037,7 +1037,7 @@ function drawPeople(ocultarJogador=false){
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
 }
 
- const ocean=gl.createBuffer();
+ const ocean=gl.createBuffer(),marBlenderV4=criarMarV4(gl,pos);
  gl.bindBuffer(gl.ARRAY_BUFFER,ocean);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-30000,-.40,-30000,50000,-.40,-30000,50000,-.40,50000,-30000,-.40,-30000,50000,-.40,50000,-30000,-.40,50000]),gl.STATIC_DRAW);
  const marLoc=Object.fromEntries(['agua','tempoMar','ondas','submerso','margemMar'].map(k=>[k,loc(k)]));
@@ -1050,7 +1050,9 @@ function drawPeople(ocultarJogador=false){
   gl.uniform1f(marLoc.tempoMar,t*.001%6000);gl.uniform1f(marLoc.ondas,Number(configuracaoCidade.mundo.ondas));
   gl.uniform1f(marLoc.agua,1);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.bindBuffer(gl.ARRAY_BUFFER,ocean);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
-  gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);gl.drawArrays(gl.TRIANGLES,0,6);gl.enableVertexAttribArray(col);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(marLoc.agua,0);
+  gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.043,.287,.33);
+  if(!marBlenderV4.desenhar(x,z,t,Number(configuracaoCidade.mundo.ondas),h<100&&((m?.dist??Infinity)<140||piso.mar(x,z)),modoToque.matches))gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.enableVertexAttribArray(col);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(marLoc.agua,0);
  }
  let anterior=null;
  const iniciarEntrega=document.querySelector('#iniciar-entrega');
