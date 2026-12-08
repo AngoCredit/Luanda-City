@@ -38,7 +38,7 @@ const fetch=async u=>{
  return {ok:true,arrayBuffer:async()=>arrayBuffer(b)};
 };
 const ctx=vm.createContext({console,fetch,AbortSignal,TextDecoder,ArrayBuffer,Float32Array,DataView,Uint8Array});
-for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js','mar-v4.js','semaforos-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
+for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js','mar-v4.js','semaforos-v4.js','detalhes-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
 async function main(){
  await vm.runInContext('Promise.all([carregarMoradiasBlenderV4(),carregarCaoV4()])',ctx);
  const frames=vm.runInContext('caoV4Frames',ctx);
@@ -59,6 +59,9 @@ async function main(){
  await new Promise(resolve=>setImmediate(resolve));
  draws.length=0;lamps.atualizar(0,0);lamps.desenhar(.5);
  assert.deepEqual(draws,[288,0,36]);
+ draws.length=0;lamps.atualizar(0,0,[{x:2,z:2}]);lamps.desenhar(.5);
+ assert.deepEqual(draws,[288,0,36]);
+ const residential=uploads.at(-2);let high=0;for(let i=1;i<residential.length;i+=6)high=Math.max(high,residential[i]);assert(high>5&&high<5.2);
  draws.length=0;lamps.atualizar(144,0);lamps.desenhar(1);
  assert.deepEqual(draws,[72,36]);
  console.log('OK renderer: variants, collision, animated dog, lamp near/far');
@@ -105,6 +108,24 @@ async function main(){
  sig.atualizar(sigTiles,p.x,p.z,8,false);sig.desenhar(0);
  assert.equal(draws.length,4);assert(draws[0]>0);assert.equal(draws[1],draws[0]*2);assert.equal(draws[2],draws[1]);assert.equal(draws[3],draws[1]);
  console.log('OK 158 matched signals and Blender mesh');
+ const detailExtract=vm.runInContext('extrairDetalhesV4',ctx);
+ const detailTiles=new Map();
+ for(const key of ['-1_-1','-3_6']){
+  const view=new DataView(arrayBuffer(fs.readFileSync(path.join(root,'regiao',key+'.bin')))),parts=[];
+  let off=4;for(let i=0;i<view.getUint32(0,true);i++){
+   const corOriginal=view.getUint32(off,false)>>>8,count=view.getUint32(off+4,true);off+=8;
+   parts.push({corOriginal,count,offset:off});off+=count*12;
+  }
+  const detalhesV4=detailExtract(view,parts,key);assert(detalhesV4.length>0&&detalhesV4.length<=240);assert.equal(JSON.stringify(detalhesV4),JSON.stringify(detailExtract(view,parts,key)));
+  detailTiles.set(key,{detalhesV4});
+ }
+ const coast=detailTiles.get('-1_-1').detalhesV4;
+ assert.equal(coast.filter(p=>p.type.startsWith('rochas')).length,49);
+ for(const id of ['relvado','arbusto','rochas_grandes','rochas_pequenas'])assert(coast.some(p=>p.type===id));
+ const details=vm.runInContext('criarDetalhesV4',ctx)(gl,0,1);await details.ready;
+ const d=coast[0];draws.length=0;details.atualizar(detailTiles,d.x,d.z,8,false,()=>true,[]);details.desenhar();assert(draws.at(-1)>0&&draws.at(-1)<=20*2940);
+ draws.length=0;details.atualizar(detailTiles,d.x,d.z,8,false,()=>false,[]);details.desenhar();assert.equal(draws.length,0);
+ console.log('OK residential lamp, deterministic details, 49 rock positions, ground fallback');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
  console.log('OK inline JavaScript syntax');
