@@ -45,7 +45,7 @@ function criarMarV4(gl,pos){
   if(r.ok)model=prepararMarV4(await r.arrayBuffer());
  }catch{}})();
  function desenhar(x,z,t,ondas,near,mobile){
-  if(!model||!near||!ondas||mobile)return false;
+  if(!model||!near||!ondas||mobile||x< -29950||z< -29950||x>49950||z>49950)return false;
   const cx=Math.round(x/12)*12,cz=Math.round(z/12)*12,frame=Math.floor(t/80);
   const sig=cx+','+cz+','+frame;
   if(sig!==last){
