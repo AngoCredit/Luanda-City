@@ -106,7 +106,7 @@
 <div id="aviso-missao" role="status" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=2"></script>
+<script src="interior-residencia.js?revisao=1"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=2"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
@@ -1638,7 +1638,24 @@ function drawPeople(ocultarJogador=false){
  const portaImovel=document.querySelector('#porta-imovel'),recolherNpc=document.querySelector('#recolher-npc');
  const interiorResidencia=document.querySelector('#interior-residencia');
  const acaoInterior=interiorResidencia.querySelector('[data-acao]');
- let casaInterior=null,portaProxima=null;
+ let casaInterior=null,portaProxima=null,origemInterior=null;
+ let interior3D=null;
+ try{
+  interior3D=criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,
+   abrirMobile:()=>abrirTelefone.click(),
+   dormir:async casa=>{if(!me?.residencias?.[casa.id])throw Error("Residência indisponível.");await interagirResidencia(casa,"dormir",true)},
+   guardar:()=>guardarSaida(),
+   sair:()=>sairInterior3D(),
+   qualidade:()=>definicoes.valores.qualidade,
+   avatar:({x,z,rumo,fase,vel,t})=>modelosBlender?.morador({x,z,y:-.32,angle:rumo},fase,Math.min(1,vel/2.7),false,t/1000,false,null,visualJogador(me))
+  });
+ }catch(erro){console.warn("Interior 3D indisponível:",erro)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ function sairInterior3D(){interior3D?.fechar();origemInterior=null;keys.clear();joystickCidade.parar();distanciaVisual=null;alturaVisual=null;aberturaVisual=null;canvas.focus()}
+ function entrarInterior3D(casa){
+  if(!interior3D||!estaOnline()||!me?.residencias?.[casa.id]||distanciaPorta(casa)>3)return false;
+  origemInterior=[x,z];keys.clear();joystickCidade.parar();interior3D.entrar(casa);return true
+ }
  function vooNoSoloDisponivel(){
   return walking&&!rua.ativo&&!entrega?.ativo&&!servicos.passageiro&&!corridas.passageiro&&!sic.detido()&&!pvp.derrotado()
    &&!pvp.emQueda()&&!panel&&!telefone.open&&!gps.aberto&&!acessoInicial.aberto&&!interiorResidencia.open
@@ -1723,13 +1740,14 @@ function drawPeople(ocultarJogador=false){
  function atualizarInterior(){
   const minha=!!me.residencias?.[casaInterior.id];
   interiorResidencia.querySelector('p').textContent=minha?'Saúde · '+(me.pvp?.vida??100)+' / 100':situacaoResidencia(casaInterior);
-  acaoInterior.textContent=minha?'Dormir (+25 de saúde)':'Comprar por '+kwanza(casaInterior.preco);
+  acaoInterior.textContent=minha?(interior3D?'Entrar na residência':'Dormir (+25 de saúde)'):'Comprar por '+kwanza(casaInterior.preco);
   acaoInterior.hidden=!minha&&!!casaInterior.proprietarios?.length;
-  acaoInterior.disabled=minha&&(me.pvp?.vida??100)>=100;
+  acaoInterior.disabled=minha&&!interior3D&&(me.pvp?.vida??100)>=100;
  }
  portaImovel.onclick=()=>{
   if(!portaProxima||distanciaPorta(portaProxima)>3)return;
   casaInterior=portaProxima;
+  if(entrarInterior3D(casaInterior))return;
   keys.clear();joystickCidade.parar();
   interiorResidencia.querySelector('h2').textContent=casaInterior.nome;
   interiorResidencia.querySelector('output').textContent='';
@@ -1758,6 +1776,7 @@ function drawPeople(ocultarJogador=false){
  acaoInterior.onclick=async()=>{
   const saida=interiorResidencia.querySelector('output'),casa=casaInterior;
   const minha=!!me.residencias?.[casa.id];
+  if(minha&&interior3D){interiorResidencia.close();entrarInterior3D(casa);return}
   saida.textContent='';acaoInterior.disabled=true;
   try{
    await interagirResidencia(casa,minha?'dormir':'comprar',true);
@@ -1767,6 +1786,10 @@ function drawPeople(ocultarJogador=false){
  };
  let instanteVooAnterior=performance.now();
  function frame(t){
+  if(interior3D?.ativa){
+   if(!estaOnline()||!me?.residencias?.[interior3D.casa.id]||!origemInterior||Math.hypot(x-origemInterior[0],z-origemInterior[1])>.5||sic.detido()||pvp.derrotado())sairInterior3D();
+   else{try{interior3D.render(t);previous=t;requestAnimationFrame(frame);return}catch(erro){console.warn(erro);sairInterior3D();note('Interior indisponível. Regressaste à cidade.')}}
+  }
   atualizarCarroGaragem();
   void voz.atualizar(t);
   const tempo=Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;
