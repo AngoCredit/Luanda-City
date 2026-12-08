@@ -20,6 +20,11 @@ function criarMateriaisV4(gl,prog){
  const mapa=new Map([[0x545b60,['Asfalto',.19]],[0xa99b83,['Terra',.35]],[0xc5b790,['Terra',.24]],[0xe4c997,['Areia',.40]],[0x75a17b,['Relva',.4]],[0x99ac78,['Relva',.4]],[0x78996b,['Relva',.35]],[0xe1dac6,['Betao',.40]]]);
  if(!ativos)return {parte(){},limpar(){},ready:Promise.resolve()};
  gl.uniform1i(sampler,6);gl.uniform1f(modo,0);
+ const previousUnit=gl.getParameter(gl.ACTIVE_TEXTURE),placeholder=gl.createTexture();
+ gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,placeholder);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.activeTexture(previousUnit);
  const sources=[['estrada_urbana',['Asfalto','Betao']],['estrada_rural',['Terra']],['terreno_praia',['Areia']],['relvado',['Relva']]];
  const ready=Promise.all(sources.map(async([asset,materials])=>{
   try{
