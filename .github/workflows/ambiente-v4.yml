@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   modelos:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -21,8 +21,10 @@ jobs:
         run: |
           node --check docs/postes.js
           node --check docs/rua-modelos.js
+          node --check docs/vegetacao-v4.js
+          node --check docs/materiais-v4.js
   navegador:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: modelos
     steps:
