@@ -1,4 +1,22 @@
 /* Original street meshes, in metres. The forward axis is +Z. */
+// Talatona V2: a geometria e as colisões usam a mesma implantação local (+Z = entrada).
+function residenciaLuxoTalatona(p){
+ return (p.id==='talatona-residencia'||p.municipio==='Talatona')&&Number(p.preco)>190000;
+}
+const loteLuxoTalatona=Object.freeze({
+ muros:[[-5.7,-3.85,.22,13.7],[5.7,-3.85,.22,13.7],[0,-10.7,11.4,.22],[-3.5,2.95,4.4,.22],[2.15,2.95,1.8,.22]],
+ piscina:[-1.05,-6.8,7,4],
+ pilares:[[3.18,-2.25,.18,.18],[5.35,-2.25,.18,.18],[3.18,2.25,.18,.18],[5.35,2.25,.18,.18]]
+});
+function colisaoLuxoTalatona(casa,x,z,margem=0){
+ if(!residenciaLuxoTalatona(casa))return false;
+ const dx=x-casa.x,dz=z-casa.z;
+ if(Math.abs(dx)>15+margem||Math.abs(dz)>15+margem)return false;
+ const c=Math.cos(casa.angulo),s=Math.sin(casa.angulo),u=dx*c-dz*s,v=dx*s+dz*c;
+ const dentro=([a,b,w,d])=>Math.abs(u-a)<w/2+margem&&Math.abs(v-b)<d/2+margem;
+ // A piscina é decorativa nesta versão; impedir andar sobre a água.
+ return [...loteLuxoTalatona.muros,...loteLuxoTalatona.pilares,loteLuxoTalatona.piscina].some(dentro);
+}
 function streetModels(gl,pos,col){
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
@@ -105,6 +123,59 @@ function streetModels(gl,pos,col){
   for(let i=0;i<chave.length;i++)hash=Math.imul(hash^chave.charCodeAt(i),16777619);
   return paletasCasa[t][(hash>>>0)%paletasCasa[t].length]
  }
+ function moradiaLuxoTalatona(p,parede,moldura,vidro,telha){
+  const cimento=[.73,.72,.67],relva=[.26,.39,.19],madeira=[.43,.28,.16],metal=[.17,.19,.20],agua=[.08,.51,.65];
+  // Caixas ortogonais sem bisel: também adequadas a elementos finos.
+  function caixa(x,y,z,w,h,d,cor){
+   const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2];
+   const base=[a,b,c,e],top=base.map(([u,v,k])=>[u,v+h,k]);
+   quad(p,...top,cor);
+   for(let i=0;i<4;i++){const j=(i+1)%4;quad(p,base[i],base[j],top[j],top[i],cor,.84+(i%2)*.08)}
+  }
+  // Segundo piso completo na projeção original, mantendo a porta do rés do chão.
+  caixa(0,2.96,-.25,6.12,.24,4.12,telha);
+  caixa(0,3.20,-.35,5.55,2.65,3.52,parede);
+  caixa(0,5.85,-.35,6.02,.24,4.0,telha);
+  for(const yy of [.82,3.64]){
+   const zz=yy<3?1.69:1.425;
+   for(const xx of [-1.65,1.65]){
+    caixa(xx,yy,zz,1.66,1.51,.06,moldura);
+    caixa(xx,yy+.075,zz+.05,1.5,1.36,.045,vidro);
+    caixa(xx,yy+.075,zz+.079,.045,1.36,.025,metal);
+   }
+  }
+  caixa(0,3.15,1.89,5.65,.18,.86,cimento);
+  caixa(0,3.33,2.29,5.6,.045,.045,metal);
+  for(const xx of [-2.7,-1.35,0,1.35,2.7])caixa(xx,3.33,2.29,.045,.89,.045,metal);
+  caixa(0,4.22,2.29,5.6,.06,.065,metal);
+  // Quintal atrás da casa e corredor lateral com acesso pela frente.
+  caixa(0,.01,-3.85,11.16,.025,13.45,relva);
+  caixa(0,.038,-3.85,1.6,.045,3.3,cimento);
+  caixa(4.27,.04,0,2.48,.06,5.1,cimento);
+  const [px,pz,pw,pd]=loteLuxoTalatona.piscina;
+  caixa(px,.04,pz,pw+.6,.10,pd+.6,cimento);
+  caixa(px,.142,pz,pw,.022,pd,agua);
+  // Friso da piscina e linhas discretas na água.
+  for(const lado of [-1,1]){
+   caixa(px+lado*(pw/2+.12),.14,pz,.24,.14,pd+.48,moldura);
+   caixa(px,.14,pz+lado*(pd/2+.12),pw,.14,.24,moldura);
+  }
+  for(const zz of [-1.2,0,1.2])caixa(px,.166,pz+zz,pw-.55,.008,.035,[.24,.65,.75]);
+  // Espreguiçadeiras e deck; sem ocupar o corredor de acesso.
+  caixa(3.83,.04,-6.8,2.05,.08,4.6,madeira);
+  for(const zz of [-7.65,-5.95]){
+   caixa(3.84,.12,zz,1.52,.23,.69,madeira);
+   caixa(3.84,.35,zz,1.4,.095,.60,moldura);
+   caixa(4.35,.44,zz,.38,.27,.60,moldura);
+  }
+  for(const [xx,zz,w,d] of loteLuxoTalatona.muros){
+   caixa(xx,.02,zz,w,1.55,d,parede);
+   caixa(xx,1.57,zz,w+.06,.10,d+.06,metal);
+  }
+  // Garagem coberta aberta (carport), sem bloquear a entrada.
+  for(const [xx,zz,w,d] of loteLuxoTalatona.pilares)caixa(xx,.1,zz,w,2.55,d,metal);
+  caixa(4.265,2.65,0,2.62,.16,4.85,telha);
+ }
  function casa(p){
   // Casas de missões sem preço conservam o modelo histórico.
   if(!Number.isFinite(p.preco)||p.preco<=0){casaOriginal(p);return}
@@ -137,6 +208,8 @@ function streetModels(gl,pos,col){
    block(p,0,2.51,1.92,1.65,.15,.70,telha);
    for(const x of [-1.78,1.78]){janela(x,.91,1.67,1.38,1.14);block(p,x,.83,1.76,1.56,.075,.16,moldura)}
    block(p,0,.19,1.655,5.8,.38,.035,escura);
+  }else if(residenciaLuxoTalatona(p)){
+   moradiaLuxoTalatona(p,parede,moldura,vidro,telha);
   }else{
    // Moradia premium: volumes de fachada, janelas panorâmicas e frisos.
    block(p,0,2.96,-.24,6.1,.24,4.1,telha);

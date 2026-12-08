@@ -1,0 +1,35 @@
+name: Validar ambiente Blender V2
+on:
+  push:
+    branches: [talatona-villas-v2]
+    paths:
+      - 'blender/gerar_ambiente_v2.py'
+      - 'blender/validar_ambiente_v2.py'
+      - '.github/workflows/ambiente-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exportar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Gerar modelos
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/gerar_ambiente_v2.py
+      - name: Validar exportacoes
+        run: python3 blender/validar_ambiente_v2.py
+      - name: Guardar modelos validados
+        uses: actions/upload-artifact@v4
+        with:
+          name: ambiente-v2-blender
+          path: |
+            blender/ambiente-v2/*.blend
+            docs/assets/ambiente-v2/
+          if-no-files-found: error
+          retention-days: 7
