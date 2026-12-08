@@ -44,8 +44,69 @@ function modeloMoradiaV4(p){
  const id=(h&1)?'talatona_exclusive':'talatona_luxury';
  return moradiasBlenderV4.get(id)??null;
 }
+// Decode only the audited V4 dog GLB; bake its four independent leg tracks once.
+function prepararCaoV4(bytes){
+ const d=new DataView(bytes);
+ if(d.byteLength<28||d.byteLength>1500000||d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==d.byteLength)throw Error('GLB cachorro invalido');
+ const n=d.getUint32(12,true),inicio=28+n;
+ if(inicio>d.byteLength||d.getUint32(16,true)!==0x4e4f534a||d.getUint32(24+n,true)!==0x004e4942||d.getUint32(20+n,true)+inicio!==d.byteLength)throw Error('Chunks cachorro invalidos');
+ const g=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n)));
+ if(g.scenes.length!==1||g.nodes.length!==15||g.animations.length!==4)throw Error('Modelo cachorro inesperado');
+ function ler(i,tipo){
+  const a=g.accessors[i],b=g.bufferViews[a.bufferView],k={SCALAR:1,VEC3:3,VEC4:4}[a.type],sz=a.componentType===5126?4:a.componentType===5123?2:0;
+  if(!k||!sz||a.type!==tipo||a.sparse||b.buffer!==0||a.normalized)throw Error('Accessor cachorro');
+  const off=inicio+(b.byteOffset??0)+(a.byteOffset??0),stride=b.byteStride??k*sz;
+  if(a.count<1||a.count>12000||stride<k*sz||off+(a.count-1)*stride+k*sz>d.byteLength)throw Error('Limites cachorro');
+  return Array.from({length:a.count},(_,j)=>Array.from({length:k},(_,v)=>sz===4?d.getFloat32(off+j*stride+v*sz,true):d.getUint16(off+j*stride+v*sz,true)));
+ }
+ const tracks=new Map();
+ for(const a of g.animations){
+  if(a.channels.length!==1)throw Error('Animacao cachorro');
+  const ch=a.channels[0],s=a.samplers[ch.sampler];
+  if(ch.target.path!=='rotation'||s.interpolation!=='LINEAR'||tracks.has(ch.target.node))throw Error('Canal cachorro');
+  const time=ler(s.input,'SCALAR'),q=ler(s.output,'VEC4');
+  if(time.length!==25||q.length!==25)throw Error('Frames cachorro');
+  tracks.set(ch.target.node,q);
+ }
+ const pecas=g.scenes[0].nodes.map(i=>{
+  const no=g.nodes[i];
+  if(no.children?.length||no.matrix||no.skin!==undefined)throw Error('Hierarquia cachorro');
+  const ps=g.meshes[no.mesh].primitives;
+  if(ps.length!==1||(ps[0].mode??4)!==4)throw Error('Malha cachorro');
+  const p=ps[0],v=ler(p.attributes.POSITION,'VEC3'),ix=ler(p.indices,'SCALAR').flat();
+  if(ix.some(x=>x>=v.length)||ix.length%3)throw Error('Indices cachorro');
+  return {no,v,ix,q:tracks.get(i),cor:g.materials[p.material].name.endsWith('Escuro')?[.10,.075,.05]:[.45,.25,.12]};
+ });
+ const frames=[];
+ for(let f=0;f<25;f++){
+  const out=[];
+  for(const {no,v,ix,q,cor} of pecas){
+   const [x,y,z,w]=q?.[f]??no.rotation??[0,0,0,1], [sx,sy,sz]=no.scale??[1,1,1], [tx,ty,tz]=no.translation??[0,0,0];
+   const coords=v.map(([a,b,c])=>{
+    a*=sx;b*=sy;c*=sz;
+    return [(1-2*(y*y+z*z))*a+2*(x*y-z*w)*b+2*(x*z+y*w)*c+tx,2*(x*y+z*w)*a+(1-2*(x*x+z*z))*b+2*(y*z-x*w)*c+ty,2*(x*z-y*w)*a+2*(y*z+x*w)*b+(1-2*(x*x+y*y))*c+tz];
+   });
+   for(const j of ix)out.push(...coords[j],...cor);
+  }
+  if(out.length!==1144*18||!out.every(Number.isFinite))throw Error('Geometria cachorro');
+  let base=Infinity;for(let i=1;i<out.length;i+=6)base=Math.min(base,out[i]);
+  if(base<-.5||base>.3)throw Error('Altura cachorro');
+  for(let i=1;i<out.length;i+=6)out[i]-=base;
+  frames.push(new Float32Array(out));
+ }
+ return frames;
+}
+let caoV4Frames=null,pedidoCaoV4=null;
+function carregarCaoV4(){
+ if(!pedidoCaoV4)pedidoCaoV4=(async()=>{try{
+  const r=await fetch('assets/ambiente-v2/cachorro.glb?revisao=4',{signal:AbortSignal.timeout(10000)});
+  if(r.ok)caoV4Frames=prepararCaoV4(await r.arrayBuffer());
+ }catch{}})();
+ return pedidoCaoV4;
+}
 function streetModels(gl,pos,col){
  void carregarMoradiasBlenderV4();
+ void carregarCaoV4();
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
@@ -311,6 +372,18 @@ function streetModels(gl,pos,col){
  ];
  function cao(p,raca,fase,ritmo,tempo){
   const forma=racasCaes[raca],escala=forma.tamanho,chao=.012,molejo=Math.abs(Math.sin(fase))*ritmo*.022;
+  // Keep the other four original breeds until distinct Blender assets exist.
+  if(raca===4&&caoV4Frames&&Number.isFinite(p.angle)){
+   const ciclo=(((fase/(2*Math.PI))%1+1)%1)*24;
+   const a=caoV4Frames[Math.floor(ciclo)],b=caoV4Frames[Math.floor(ciclo)+1],mix=ciclo%1;
+   const co=Math.cos(p.angle),si=Math.sin(p.angle);
+   shadow(p,.28*escala,.59*escala);
+   for(let i=0;i<a.length;i+=6){
+    const u=(a[i]+(b[i]-a[i])*mix)*escala,v=(a[i+2]+(b[i+2]-a[i+2])*mix)*escala,y=(a[i+1]+(b[i+1]-a[i+1])*mix)*escala;
+    vertices.push(p.x+u*co+v*si,y+.32+(p.y||0),p.z-u*si+v*co,a[i+3],a[i+4],a[i+5]);
+   }
+   return;
+  }
   const converter=pt=>pt.map(n=>n*escala);
   const elo=(a,b,ra,rb,cor)=>limb(p,converter(a),converter(b),ra*escala,rb*escala,cor);
   const cortado=(a,b,c,cor)=>face(p,converter(a),converter(b),converter(c),cor);
