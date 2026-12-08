@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "experimental-ground-not-live",
+  "source": "Copernicus GLO-30 DSM",
+  "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "vertical_datum": "EGM2008",
+  "units": "decimetres signed int16 little-endian",
+  "origin": {
+    "lat": -8.8085,
+    "lon": 13.2305,
+    "metres_per_lon": 110007.2,
+    "metres_per_lat": 111320.0
+  },
+  "bounds": [
+    -14000,
+    -10000,
+    30000,
+    30000
+  ],
+  "step": 50,
+  "width": 881,
+  "height": 801,
+  "samples": 705681,
+  "min_m": 0.0,
+  "max_m": 168.0,
+  "sha256": "e98ad00c60da441692e66e0a0f7b1b0f2402b5f31d7451bf822430ac4143872a",
+  "sources": [
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S10_00_E013_00_DEM/Copernicus_DSM_COG_10_S10_00_E013_00_DEM.tif",
+      "sha256": "4e7eb272b851e76c218066716e83a83877ede988def120a9e6a09eb0d5f1bfa3"
+    },
+    {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S09_00_E013_00_DEM/Copernicus_DSM_COG_10_S09_00_E013_00_DEM.tif",
+      "sha256": "37e80dfa5fea64fcfb48b26c154f215e6fc22ba59bb4ab6850f2bae0a7ea351d"
+    }
+  ],
+  "places": {
+    "Marginal": 0.0,
+    "Talatona": 61.15599822998047,
+    "Viana": 121.83599853515625,
+    "Cacuaco": 13.171201705932617,
+    "Maianga": 28.912639617919922,
+    "Camama": 79.43099975585938,
+    "Sambizanga": 71.0598373413086,
+    "Cazenga": 78.27639770507812,
+    "Kilamba": 107.06400299072266,
+    "Semáforo junto à Marginal": 0.9079599380493164,
+    "Arvoredo": 5.694240093231201
+  },
+  "road_audit": {
+    "segments_total": 572745,
+    "zero_length": 172,
+    "sampled_segments": 572573,
+    "grade_percent_p50": 0.8141695641807046,
+    "grade_percent_p95": 4.9011678203975055,
+    "grade_percent_max": 11.313709002498852,
+    "above_12_percent": 0
+  },
+  "source_dsm_sha256": "ee6f0cbc0b42ae63a56a47b07e22f9c8ab76836b7f9f41fa2255111b811cad2a",
+  "axis_grade_limit_percent": 8,
+  "max_bilinear_grade_percent": 11.313708498984761,
+  "max_change_m": 61.5,
+  "mean_abs_change_m": 0.68112713098526,
+  "zero_elevation_cells_preserved": 152249
+}

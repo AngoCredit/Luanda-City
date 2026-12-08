@@ -1,0 +1,120 @@
+{
+  "marginal": {
+    "sector": "-1_0",
+    "origin_xz": [
+      -2000,
+      0
+    ],
+    "sha256": "b0532b41453db3b6786d9392b51b1e8a1f1cb8fee13d156c85f2e9c8f285e4b3",
+    "bytes": 1583500,
+    "surfaces": {
+      "Asfalto": {
+        "triangles": 12984,
+        "area_m2": 171815.955,
+        "source_area_m2": 171815.955,
+        "max_face_grade_percent": 10.0
+      },
+      "Caminhos": {
+        "triangles": 2256,
+        "area_m2": 12210.959,
+        "source_area_m2": 12210.959,
+        "max_face_grade_percent": 7.4316
+      },
+      "Terreno": {
+        "triangles": 16189,
+        "area_m2": 3398993.351,
+        "source_area_m2": 3398993.351,
+        "max_face_grade_percent": 11.314
+      },
+      "Passeios": {
+        "triangles": 3114,
+        "area_m2": 804.123,
+        "source_area_m2": 804.123,
+        "max_face_grade_percent": 9.883
+      },
+      "Relva": {
+        "triangles": 126,
+        "area_m2": 12419.941,
+        "source_area_m2": 12419.941,
+        "max_face_grade_percent": 11.1733
+      },
+      "Vegetacao": {
+        "triangles": 4221,
+        "area_m2": 298931.267,
+        "source_area_m2": 298931.267,
+        "max_face_grade_percent": 11.3143
+      },
+      "Vegetacao_2": {
+        "triangles": 2693,
+        "area_m2": 226130.353,
+        "source_area_m2": 226130.353,
+        "max_face_grade_percent": 11.3142
+      },
+      "Areia": {
+        "triangles": 20,
+        "area_m2": 445.084,
+        "source_area_m2": 445.084,
+        "max_face_grade_percent": 8.0006
+      },
+      "Pavimento": {
+        "triangles": 2255,
+        "area_m2": 1357.022,
+        "source_area_m2": 1357.022,
+        "max_face_grade_percent": 8.0919
+      }
+    }
+  },
+  "talatona": {
+    "sector": "-3_6",
+    "origin_xz": [
+      -6000,
+      12000
+    ],
+    "sha256": "303a71e3852afa8c39cb5964efb1d7024693b66d315d7d430c743bf09274fb09",
+    "bytes": 2436860,
+    "surfaces": {
+      "Asfalto": {
+        "triangles": 37645,
+        "area_m2": 440767.516,
+        "source_area_m2": 440767.516,
+        "max_face_grade_percent": 8.0229
+      },
+      "Caminhos": {
+        "triangles": 11008,
+        "area_m2": 47084.757,
+        "source_area_m2": 47084.757,
+        "max_face_grade_percent": 8.0137
+      },
+      "Terreno": {
+        "triangles": 3280,
+        "area_m2": 4000000.0,
+        "source_area_m2": 4000000.0,
+        "max_face_grade_percent": 8.0225
+      },
+      "Passeios": {
+        "triangles": 3140,
+        "area_m2": 802.413,
+        "source_area_m2": 802.413,
+        "max_face_grade_percent": 8.0229
+      },
+      "Relva": {
+        "triangles": 446,
+        "area_m2": 19526.903,
+        "source_area_m2": 19526.903,
+        "max_face_grade_percent": 7.0004
+      },
+      "Vegetacao": {
+        "triangles": 11902,
+        "area_m2": 219303.727,
+        "source_area_m2": 219303.727,
+        "max_face_grade_percent": 8.066
+      },
+      "Pavimento": {
+        "triangles": 170,
+        "area_m2": 108.629,
+        "source_area_m2": 108.629,
+        "max_face_grade_percent": 5.2806
+      }
+    }
+  }
+}

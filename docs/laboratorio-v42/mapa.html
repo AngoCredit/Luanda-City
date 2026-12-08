@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luanda City | Laboratório V4.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111b23;color:#eef3f5;font:15px system-ui}header{padding:18px 24px;border-bottom:1px solid #3c4950}h1{font-size:23px;margin:0 0 6px}p{margin:6px 0;color:#c3cdd0}main{padding:16px 24px}label{display:inline-flex;align-items:center;gap:8px;margin:8px 18px 8px 0}select,input{font:inherit}select{background:#263741;color:white;padding:7px;border:1px solid #71818a;border-radius:4px}canvas{display:block;width:100%;height:min(68vh,720px);background:#263d49;border:1px solid #647c87;border-radius:8px}small{display:block;line-height:1.6;margin-top:12px;color:#c3cdd0}output{color:#d8e9dc}
+</style>
+<header><h1>LUANDA CITY / V4.2</h1><p>Laboratório de terreno · superfície experimental Copernicus GLO-30, não ligada ao jogo público.</p></header>
+<main><label>Setor <select id="place"></select></label><label>Rotação <input id="yaw" type="range" min="0" max="360" value="35"></label><label>Exagero vertical <input id="scale" type="range" min="1" max="5" value="1"></label><label><input id="roads" type="checkbox" checked> Estradas GPS</label><canvas aria-label="Pré-visualização do relevo 3D"></canvas><output id="stats"></output><small>Traçados: OpenStreetMap / ODbL. Superfície experimental: Copernicus WorldDEM-30 © DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH 2014–2018, fornecido pela UE e ESA. As cores indicam altitude, não uso do solo; sem edifícios, colisões ou níveis de água simulados.</small></main>
+<script src="preview-data.js"></script>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const select=$('#place');
+for(const name of Object.keys(TERRAIN_DATA))select.add(new Option(name,name));
+function height(p,x,z){
+ const u=(x-p.origin[0])/p.step,v=(z-p.origin[1])/p.step;
+ if(u<0||v<0||u>p.size-1||v>p.size-1)return null;
+ const i=Math.min(Math.floor(u),p.size-2),j=Math.min(Math.floor(v),p.size-2),a=u-i,b=v-j,H=p.heights,n=p.size;
+ return (1-b)*((1-a)*H[j*n+i]+a*H[j*n+i+1])+b*((1-a)*H[(j+1)*n+i]+a*H[(j+1)*n+i+1]);
+}
+function render(){
+ const p=TERRAIN_DATA[select.value],d=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;
+ canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+ const theta=Number($('#yaw').value)*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta),ex=Number($('#scale').value);
+ const k=Math.min(w/1810,h/1380),base=height(p,...p.center),faces=[];
+ const project=(x,y,z)=>{const a=x-p.center[0],b=z-p.center[1],u=c*a-s*b,v=s*a+c*b;return [w/2+u*k,h*.52+(v*.52-(y-base)*ex)*k,v]};
+ const point=(i,j)=>project(p.origin[0]+i*p.step,p.heights[j*p.size+i],p.origin[1]+j*p.step);
+ for(let j=0;j<p.size-1;j++)for(let i=0;i<p.size-1;i++){
+  const v=[point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)];
+  const y=p.heights[j*p.size+i],shade=Math.max(-12,Math.min(12,(p.heights[j*p.size+i+1]-y)*3));
+  faces.push({v,depth:v.reduce((a,b)=>a+b[2],0)/4,color:y===0?'#42798a':'hsl('+Math.max(28,92-y*.38)+' 24% '+(43+shade+y*.055)+'%)'});
+ }
+ // Draw terrain and draped roads in depth order so nearer terrain can occlude roads.
+ if($('#roads').checked)for(const [x,z,u,v,kind] of p.roads){
+  const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)/12.5));
+  for(let i=0;i<n;i++){
+   const a=x+(u-x)*i/n,b=z+(v-z)*i/n,c=x+(u-x)*(i+1)/n,d=z+(v-z)*(i+1)/n;
+   const h1=height(p,a,b),h2=height(p,c,d);if(h1===null||h2===null)continue;
+   const q=[project(a,h1+.2,b),project(c,h2+.2,d)];
+   faces.push({v:q,depth:(q[0][2]+q[1][2])/2+25,color:kind===2?'#f4cb70':'#eee8d8',line:true});
+  }
+ }
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(const f of faces){
+  ctx.beginPath();ctx.moveTo(f.v[0][0],f.v[0][1]);for(const a of f.v.slice(1))ctx.lineTo(a[0],a[1]);
+  if(f.line){ctx.strokeStyle=f.color;ctx.lineWidth=1.5;ctx.stroke();}
+  else{ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.strokeStyle='#243a3240';ctx.lineWidth=.6;ctx.stroke();}
+ }
+ $('#stats').textContent=select.value+' · altitude central '+base.toFixed(1)+' m · '+p.roads.length+' segmentos GPS · escala vertical '+ex+'×';
+}
+for(const a of document.querySelectorAll('select,input'))a.addEventListener('input',render);
+window.addEventListener('resize',render);render();
+</script></html>
