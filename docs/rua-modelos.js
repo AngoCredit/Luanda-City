@@ -17,7 +17,35 @@ function colisaoLuxoTalatona(casa,x,z,margem=0){
  // A piscina é decorativa nesta versão; impedir andar sobre a água.
  return [...loteLuxoTalatona.muros,...loteLuxoTalatona.pilares,loteLuxoTalatona.piscina].some(dentro);
 }
+// V4: optional, verified static models. Existing meshes remain the fallback.
+const moradiasBlenderV4=new Map();
+let pedidoMoradiasBlenderV4=null;
+function carregarMoradiasBlenderV4(){
+ if(pedidoMoradiasBlenderV4)return pedidoMoradiasBlenderV4;
+ pedidoMoradiasBlenderV4=Promise.all([['talatona_luxury',4668],['talatona_exclusive',5172]].map(async([id,n])=>{
+  try{
+   const r=await fetch('assets/ambiente-v2/'+id+'.bin?revisao=4',{signal:AbortSignal.timeout(10000)});
+   if(!r.ok)return;
+   const b=await r.arrayBuffer();
+   if(b.byteLength!==n*24)return;
+   const data=new Float32Array(b);
+   for(let i=0;i<data.length;i+=6){
+    if(!data.subarray(i,i+6).every(Number.isFinite)||Math.abs(data[i])>5.82||data[i+1]<-.01||data[i+1]>6.10||data[i+2]<-10.82||data[i+2]>3.10||data.subarray(i+3,i+6).some(v=>v<0||v>1))return;
+   }
+   moradiasBlenderV4.set(id,data);
+  }catch{}
+ }));
+ return pedidoMoradiasBlenderV4;
+}
+function modeloMoradiaV4(p){
+ if(!residenciaLuxoTalatona(p))return null;
+ // Preserve current catalog price; use a stable visual variant only.
+ let h=0;for(const c of String(p.id??p.x+':'+p.z))h=Math.imul(h,31)+c.charCodeAt(0)|0;
+ const id=(h&1)?'talatona_exclusive':'talatona_luxury';
+ return moradiasBlenderV4.get(id)??null;
+}
 function streetModels(gl,pos,col){
+ void carregarMoradiasBlenderV4();
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
@@ -179,6 +207,15 @@ function streetModels(gl,pos,col){
  function casa(p){
   // Casas de missões sem preço conservam o modelo histórico.
   if(!Number.isFinite(p.preco)||p.preco<=0){casaOriginal(p);return}
+  const meshV4=modeloMoradiaV4(p);
+  if(meshV4&&Number.isFinite(p.angle)){
+   const co=Math.cos(p.angle),si=Math.sin(p.angle);
+   for(let i=0;i<meshV4.length;i+=6){
+    const u=meshV4[i],v=meshV4[i+2];
+    vertices.push(p.x+u*co+v*si,meshV4[i+1]+.32+(p.y||0),p.z-u*si+v*co,meshV4[i+3],meshV4[i+4],meshV4[i+5]);
+   }
+   return;
+  }
   const t=classeResidencia(p.preco),parede=corCasa(p,t),escura=parede.map(v=>v*.60),
    moldura=t===0?[.83,.75,.57]:[.86,.87,.82],vidro=t===2?[.07,.15,.22]:[.12,.24,.29],
    telha=t===0?[.27,.25,.23]:t===1?[.15,.22,.24]:[.12,.14,.17];
