@@ -1,0 +1,42 @@
+name: Superficie experimental V4.2
+on:
+  push:
+    branches: [ambiente-v42-superficie]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/preparar-superficie-v42.py'
+      - 'tools/visualizar-terreno-v42.html'
+      - '.github/workflows/superficie-v42.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  superficie:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 rasterio==1.4.3
+      - run: python -m py_compile tools/gerar-terreno-v42.py tools/preparar-superficie-v42.py
+      - name: Importar dados e gerar superfície transitável candidata
+        run: |
+          python tools/gerar-terreno-v42.py --output /tmp/dsm --cache /tmp/dem
+          python tools/preparar-superficie-v42.py --input /tmp/dsm --output /tmp/superficie
+          cp tools/visualizar-terreno-v42.html /tmp/superficie/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar amostras e visualizador
+        run: |
+          node --check /tmp/superficie/preview-data.js
+          node -e "const fs=require('fs');const html=fs.readFileSync('/tmp/superficie/index.html','utf8');for(const m of html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new (require('vm').Script)(m[1]);"
+          python -c "import json,pathlib; p=pathlib.Path('/tmp/superficie'); m=json.loads((p/'manifest.json').read_text()); assert (p/'luanda-ground-50m.bin').stat().st_size==m['samples']*2; assert m['road_audit']['above_12_percent']==0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luanda-superficie-v42
+          path: /tmp/superficie/
+          if-no-files-found: error
