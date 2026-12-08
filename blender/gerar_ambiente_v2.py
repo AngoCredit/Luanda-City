@@ -91,6 +91,7 @@ def clear():
     for action in list(bpy.data.actions):
         if not action.users:
             bpy.data.actions.remove(action)
+    bpy.context.scene.frame_end=250
     bpy.context.scene.frame_set(1)
 
 def export(name, category, placement, collision, animated=False):
@@ -298,5 +299,54 @@ asset("rochas_pequenas","costa","verified_rocky_land","bounds",lambda:stone(.5))
 asset("rochas_grandes","costa","verified_rocky_land","bounds",lambda:stone(1.7))
 asset("mar_ondas","costa","verified_water","none",sea,True)
 asset("cachorro","fauna","walkable_land","dynamic",dog,True)
+
+def villa(exclusive=False):
+    wall=material("Fachada luxo",(.83,.82,.76) if exclusive else (.78,.74,.66))
+    glass=material("Vidro escuro",(.065,.15,.20),.24)
+    roof=material("Cobertura",(.15,.16,.17))
+    wood=material("Madeira",(.40,.23,.11))
+    # Preserve the existing residence origin and front door (+Z in game).
+    box("Base",(0,0,.09),(6.6,4.7,.18),concrete)
+    box("Piso terreo",(0,.25,1.575),(5.8,3.8,2.77),wall)
+    box("Laje",(0,.25,3.08),(6.1,4.1,.24),roof)
+    box("Piso superior",(0,.35,4.525),(5.55,3.52,2.65),wall)
+    box("Cobertura",(0,.35,5.97),(6.02,4,.24),roof)
+    box("Porta",(0,-1.69,1.275),(1.04,.06,2.17),wood)
+    for z,y in ((1.575,-1.69),(4.5,-1.425)):
+        for x in (-1.65,1.65):
+            box("Moldura",(x,y,z),(1.66,.08,1.51),concrete)
+            box("Janela",(x,y-.055,z),(1.5,.04,1.36),glass)
+    box("Varanda",(0,-1.89,3.24),(5.65,.86,.18),concrete)
+    for x in (-2.7,-1.35,0,1.35,2.7):
+        box("Guarda",(x,-2.29,3.8),(.05,.05,.89),metal)
+    box("Corrimao",(0,-2.29,4.25),(5.6,.06,.065),metal)
+    box("Quintal",(0,3.85,.012),(11.16,13.45,.025),grass)
+    box("Corredor",(4.27,0,.04),(2.48,5.1,.06),concrete)
+    box("Base piscina",(-1.05,6.8,.09),(7.6,4.6,.10),concrete)
+    box("Agua piscina",(-1.05,6.8,.153),(7,4,.022),water)
+    for side in (-1,1):
+        box("Bordo",(-1.05+side*3.62,6.8,.21),(.24,4.48,.14),concrete)
+        box("Bordo",(-1.05,6.8+side*2.12,.21),(7,.24,.14),concrete)
+    for x,y,w,d in [(-5.7,3.85,.22,13.7),(5.7,3.85,.22,13.7),(0,10.7,11.4,.22),(-3.5,-2.95,4.4,.22),(2.15,-2.95,1.8,.22)]:
+        box("Muro",(x,y,.795),(w,d,1.55),wall)
+    for x in (3.18,5.35):
+        for y in (-2.25,2.25):
+            box("Pilar garagem",(x,y,1.375),(.18,.18,2.55),metal)
+    box("Garagem",(4.265,0,2.73),(2.62,4.85,.16),roof)
+    box("Deck",(3.83,6.8,.08),(2.05,4.6,.08),wood)
+    for y in (5.95,7.65):
+        box("Espreguicadeira",(3.84,y,.235),(1.52,.69,.23),wood)
+        box("Almofada",(3.84,y,.40),(1.4,.60,.095),concrete)
+    if exclusive:
+        for x in (-2.65,2.65):
+            box("Friso vertical",(x,-1.74,2.9),(.16,.15,5.4),wood)
+        box("Pergola",(3.83,6.8,2.4),(2.05,4.6,.12),wood)
+        for x in (3.0,4.65):
+            for y in (4.65,8.95):
+                box("Suporte pergola",(x,y,1.25),(.12,.12,2.3),wood)
+
+asset("talatona_luxury","residencias","verified_existing_lot","existing_lot",villa)
+asset("talatona_exclusive","residencias","verified_existing_lot","existing_lot",lambda:villa(True))
+
 (OUT/"manifest.json").write_text(json.dumps({"schema":1,"units":"metres","axis":"x,y_up,z_forward","assets":manifest},indent=2),encoding="utf-8")
 print("AMBIENTE V2:",len(manifest),"assets exportados")
