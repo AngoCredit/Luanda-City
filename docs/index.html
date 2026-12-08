@@ -174,7 +174,7 @@ async function abrir(){
    gl_PointSize=clamp(escalaVapor*col.x/max(.1,depth),1.,96.);
    color=col;haze=smoothstep(1200.,4800.,depth);
  }`));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
+ const fragmentoUrbano=(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
  uniform vec3 luzMissao;uniform sampler2D arteLocal;uniform float letreiro,agua,tempoMar,ondas,submerso,faixaCosteira,opacidadeEntidade;uniform vec4 margemMar;
  uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform sampler2D mapaLuzes;varying vec3 localCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform float v1Ativo;varying vec2 roupaUV,pesosRoupa;uniform vec4 tintaCamisa,tintaCalcas;
@@ -281,8 +281,18 @@ async function abrir(){
   if(color.r>.98&&color.g<.03||color.g>.98&&color.r<.03)sinal=max(sinal,.8);
   gl_FragColor=vec4(mix(srgb*max(iluminacao,vec3(sinal)),vec3(.86,.85,.77)*luzAmbiente,haze),1.);
 
- }`));
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Falha no programa WebGL');gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+ }`;
+ // Se um dispositivo rejeitar as novas fachadas, conservar o shader anterior.
+ const fragmentoBase=fragmentoUrbano.replace(/vec3 paletaUrbana\(float k\)\{[\s\S]*?(?=void main\(\)\{)/,'').replace('if(fachadaUrbana>.5)srgb=acabamentoUrbano(srgb,n);','');
+ let fragmentoAtivo;
+ try{fragmentoAtivo=shader(gl.FRAGMENT_SHADER,fragmentoUrbano)}
+ catch(erro){console.warn("Fachadas urbanas indisponíveis; a usar visual anterior.",erro);fragmentoAtivo=shader(gl.FRAGMENT_SHADER,fragmentoBase)}
+ gl.attachShader(prog,fragmentoAtivo);
+ gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS)&&fragmentoAtivo){
+  gl.detachShader(prog,fragmentoAtivo);gl.deleteShader(fragmentoAtivo);
+  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fragmentoBase));gl.linkProgram(prog);
+ }if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Falha no programa WebGL');gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
  const roadTexture=gl.createTexture();
  gl.bindTexture(gl.TEXTURE_2D,roadTexture);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([75,72,70]));
