@@ -113,7 +113,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=8"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=9"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -176,8 +176,46 @@ async function abrir(){
  }`));
  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
  uniform vec3 luzMissao;uniform sampler2D arteLocal;uniform float letreiro,agua,tempoMar,ondas,submerso,faixaCosteira,opacidadeEntidade;uniform vec4 margemMar;
- uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo;uniform vec2 origemLuzes;uniform sampler2D mapaLuzes;varying vec3 localCarro;
+ uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform sampler2D mapaLuzes;varying vec3 localCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform float v1Ativo;varying vec2 roupaUV,pesosRoupa;uniform vec4 tintaCamisa,tintaCalcas;
+ // Fachadas modulares, preservando a geometria geográfica original.
+ vec3 paletaUrbana(float k){
+  if(k<1.)return vec3(.81,.75,.63);
+  if(k<2.)return vec3(.69,.78,.80);
+  if(k<3.)return vec3(.68,.77,.66);
+  if(k<4.)return vec3(.81,.65,.53);
+  if(k<5.)return vec3(.78,.79,.78);
+  return vec3(.86,.83,.76);
+ }
+ vec3 acabamentoUrbano(vec3 base,vec3 normal){
+  float tipo=fachadaUrbana;
+  if(tipo>3.5)tipo=base.r-base.b>.12?1.:base.b>base.r+.035?3.:2.;
+  float s=fract(dot(floor(base*31.+.5),vec3(.113,.173,.197))+variacaoUrbana);
+  vec3 parede=mix(base,paletaUrbana(floor(s*6.)),.66);
+  if(abs(normal.y)>.45)return mix(base,parede,.25);
+  vec2 tangente=normalize(vec2(-normal.z,normal.x));
+  float u=dot(world.xz,tangente);
+  float largura=tipo<1.5?2.45:tipo<2.5?2.75:2.05;
+  float pe=tipo<1.5?3.0:tipo<2.5?3.25:3.55;
+  vec2 cel=vec2(fract(u/largura),fract(world.y/pe));
+  float aa=.012;
+  ${derivados?'aa=clamp(max(fwidth(u/largura),fwidth(world.y/pe))*.65,.009,.12);':''}
+  float mx=tipo<1.5?.24:tipo<2.5?.17:.09;
+  float my=tipo<1.5?.32:tipo<2.5?.20:.13;
+  float sy=tipo<1.5?.76:tipo<2.5?.80:.87;
+  float mold=smoothstep(mx-.045-aa,mx-.045+aa,cel.x)*(1.-smoothstep(1.-mx+.045-aa,1.-mx+.045+aa,cel.x))*smoothstep(my-.04-aa,my-.04+aa,cel.y)*(1.-smoothstep(sy+.035-aa,sy+.035+aa,cel.y));
+  float janela=smoothstep(mx-aa,mx+aa,cel.x)*(1.-smoothstep(1.-mx-aa,1.-mx+aa,cel.x))*smoothstep(my-aa,my+aa,cel.y)*(1.-smoothstep(sy-aa,sy+aa,cel.y));
+  float detalhe=(1.-smoothstep(.10,.12,aa))*smoothstep(.35,.8,world.y);
+  vec3 vidro=tipo<1.5?vec3(.19,.28,.31):tipo<2.5?vec3(.16,.29,.34):vec3(.13,.25,.35);
+  vidro+=vec3(.055+.08*cel.y);
+  vec3 cor=mix(parede,mix(parede,vec3(.88,.87,.82),.62),mold*detalhe);
+  cor=mix(cor,vidro,janela*detalhe);
+  float montante=1.-smoothstep(.012,.035+aa,abs(cel.x-.5));
+  if(tipo<2.5)cor=mix(cor,parede*.76,janela*montante*detalhe);
+  float faixa=1.-smoothstep(.024,.06+aa,abs(cel.y-.11));
+  if(tipo>1.5)cor=mix(cor,tipo>2.5?vec3(.52,.56,.58):parede*.72,faixa*detalhe*.8);
+  return mix(parede,cor,1.-haze);
+ }
  void main(){
   if(opacidadeEntidade<.999 && fract(dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403)))>opacidadeEntidade)discard;
   if(luzMissao.z>0.){gl_FragColor=vec4(1.,.79,.075,color.r*luzMissao.z);return;}
@@ -216,6 +254,7 @@ async function abrir(){
     srgb=mix(srgb,tintaCalcas.rgb*tom,pesosRoupa.y*tintaCalcas.a*tecido*.9);
    }
   }
+  if(fachadaUrbana>.5)srgb=acabamentoUrbano(srgb,n);
   float sun=dot(n,normalize(vec3(-.52,.83,-.25)));
   srgb*=vec3(1.05,1.,.93)*(.88+.19*sun);
   if(abs(n.y)>.75 && world.y>=0. && world.y<.39 && max(max(srgb.r,srgb.g),srgb.b)<.55 && abs(srgb.r-srgb.b)<.1){
@@ -468,7 +507,11 @@ function mostrarTerritorio(t){
   aviso.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:380});
 }
 const aereo=criarTrafegoAereo(gl,pos,col),ambiente=criarAmbienteLuanda(canvas);
-const luzUniform=loc('luzAmbiente'),emissao=loc('emissivo');
+const luzUniform=loc("luzAmbiente"),emissao=loc("emissivo");
+ const fachadaUniform=loc("fachadaUrbana"),variacaoUniform=loc("variacaoUrbana");
+ const estilosEdificios=[0xc79c84,0xc8b89c,0xb8afa3];
+ function variacaoSetor(key){let a=2166136261;for(let i=0;i<key.length;i++)a=Math.imul(a^key.charCodeAt(i),16777619);return (a>>>0)/4294967296}
+ gl.uniform1f(fachadaUniform,0);
 const luzes=await criarLuzesUrbanas(gl,prog,pos,col);
 let luzAtual=1;
 const signalPalette=[0x53886b,0xb9984b,0xe45f49];
@@ -483,9 +526,10 @@ async function loadTile(key){
    const signal=signalPalette.indexOf(d.getUint32(offset-8,false) >>> 8);
    if(signal===2)for(let k=0;k<count;k+=48)sinais.push([d.getFloat32(offset+12*k,true),d.getFloat32(offset+12*k+8,true)]);
    const lampada=(d.getUint32(offset-8,false)>>>8)===0xeddbab;
-   parts.push({rgb,count,offset,signal,lampada});offset+=count*12;
+   const estilo=estilosEdificios.indexOf(d.getUint32(offset-8,false)>>>8)+1;
+    parts.push({rgb,count,offset,signal,lampada,estilo});offset+=count*12;
   }
-  piso.setor(key,d,parts);const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);loaded.set(key,{gpu,parts,sinais});
+  piso.setor(key,d,parts);const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);loaded.set(key,{gpu,parts,sinais,variacao:variacaoSetor(key)});
   falhasSetor.delete(key);
  }catch(e){
   falhasSetor.set(key,performance.now()+5000);
@@ -529,15 +573,17 @@ function distanciaAoVermelho(p){
 function drawRegion(t){
  const lit=corSemaforo(t);
  updateTiles();gl.disableVertexAttribArray(col);
- for(const {gpu,parts} of loaded.values()){
+ for(const {gpu,parts,variacao} of loaded.values()){
+   gl.uniform1f(variacaoUniform,variacao);
   gl.bindBuffer(gl.ARRAY_BUFFER,gpu);
   for(const part of parts){
-   gl.uniform1f(emissao,part.signal===lit?1:part.lampada&&luzAtual<.8?1.25:0);
+   gl.uniform1f(fachadaUniform,derivados?part.estilo:0);
+    gl.uniform1f(emissao,part.signal===lit?1:part.lampada&&luzAtual<.8?1.25:0);
    gl.vertexAttrib3fv(col,part.signal>=0 && part.signal!==lit ? part.rgb.map(c=>c*.16) : part.rgb);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,12,part.offset);
    gl.drawArrays(gl.TRIANGLES,0,part.count);
   }
  }
- gl.uniform1f(emissao,0);gl.enableVertexAttribArray(col);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ gl.uniform1f(fachadaUniform,0);gl.uniform1f(emissao,0);gl.enableVertexAttribArray(col);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
 }
 
 const statusLine = document.querySelector('#vida-status');
@@ -2022,7 +2068,7 @@ function drawPeople(ocultarJogador=false){
   requestAnimationFrame(frame);return
  }
  drawSea(t,margem);
- gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);for(const a of draw){gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
+ gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);gl.uniform1f(variacaoUniform,.27);for(const a of draw){gl.uniform1f(fachadaUniform,derivados&&a.building?4:0);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}gl.uniform1f(fachadaUniform,0);desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
  desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);luzesMissoes.desenhar(marcadoresMissoes,x,z,t);requestAnimationFrame(frame)}
