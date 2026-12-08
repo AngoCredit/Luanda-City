@@ -49,7 +49,7 @@ function criarAppResidencias({perfil,sessao,entrar,consultar,comprar,marcar,cons
   for(const zona of [...new Set([...casas.values()].map(c=>c.municipio))].sort((a,b)=>a.localeCompare(b,'pt')))
    select.add(new Option(zona));
   async function operar(acao,id,valor,tipo){
-   if(ocupado)return;ocupado=true;const botoes=[...lista.querySelectorAll('button:not(:disabled)')];botoes.forEach(b=>b.disabled=true);
+   if(ocupado||sinal.aborted)return;ocupado=true;const botoes=[...lista.querySelectorAll('button:not(:disabled)')];botoes.forEach(b=>b.disabled=true);
    try{await agirMercado(acao,id,valor,tipo);[catalogo,mercado]=await Promise.all([consultar(),consultarMercado()]);atualizarCasas();if(!sinal.aborted)mostrar()}
    catch(e){if(!sinal.aborted){estado.textContent=e.message;botoes.forEach(b=>b.disabled=false)}}finally{ocupado=false}
   }
@@ -80,9 +80,9 @@ function criarAppResidencias({perfil,sessao,entrar,consultar,comprar,marcar,cons
      const valor=document.createElement('p');valor.textContent='Confirmar compra por '+kwanza(c.preco)+'?';
      painel.append(valor);card.append(painel);abrirCompra.hidden=true;
      botao(painel,'Confirmar compra',async()=>{
-      if(ocupado)return;ocupado=true;
+      if(ocupado||sinal.aborted)return;ocupado=true;
       const botoes=[...lista.querySelectorAll('button:not(:disabled)')];botoes.forEach(b=>b.disabled=true);
-      try{await comprar(c);if(!sinal.aborted)mostrar()}
+      try{await comprar(c);[catalogo,mercado]=await Promise.all([consultar(),consultarMercado()]);atualizarCasas();if(!sinal.aborted)mostrar()}
       catch(e){if(!sinal.aborted){estado.textContent=e.message;botoes.forEach(b=>b.disabled=false)}}
       finally{ocupado=false}
      });
