@@ -1644,6 +1644,7 @@ function drawPeople(ocultarJogador=false){
   if(!modelosBlender?.morador)throw Error("Modelo da personagem indisponível");
   interior3D=criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,
    abrirMobile:()=>abrirTelefone.click(),
+   abrirRoupa:()=>{abrirTelefone.click();abrirAplicacao("guarda-roupa")},
    dormir:async casa=>{if(!me?.residencias?.[casa.id])throw Error("Residência indisponível.");await interagirResidencia(casa,"dormir",true)},
    guardar:()=>guardarSaida(),
    sair:()=>sairInterior3D(),
