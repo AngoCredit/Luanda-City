@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  try{
   await page.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded',timeout:60000});
   await page.locator('#acesso-visitante').click({timeout:30000});
-  await page.waitForFunction(()=>!document.querySelector('#acesso-overlay').open,{timeout:120000});
+  await page.waitForFunction(()=>!document.querySelector('#acesso-overlay').open,null,{timeout:120000});
   await page.waitForTimeout(3000);
   assert(await page.locator('canvas').isVisible());
   assert(await page.evaluate(()=>{const gl=document.querySelector('canvas').getContext('webgl');return !!gl&&!gl.isContextLost()}));
