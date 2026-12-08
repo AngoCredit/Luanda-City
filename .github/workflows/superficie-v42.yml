@@ -8,6 +8,9 @@ on:
       - 'tools/preparar-superficie-v42.py'
       - 'tools/visualizar-terreno-v42.html'
       - 'tools/gerar-malhas-terreno-v42.py'
+      - 'tools/jogar-terreno-v42.html'
+      - 'tools/teste-piloto-terreno-v42.cjs'
+      - 'docs/terreno-v42-runtime.js'
       - '.github/workflows/superficie-v42.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +32,9 @@ jobs:
           python tools/preparar-superficie-v42.py --input /tmp/dsm --output /tmp/superficie
           cp tools/visualizar-terreno-v42.html /tmp/superficie/index.html
           python tools/gerar-malhas-terreno-v42.py --surface /tmp/superficie
+          cp tools/jogar-terreno-v42.html /tmp/superficie/jogar.html
+          cp docs/terreno-v42-runtime.js docs/piso.js /tmp/superficie/
+          cp docs/regiao/-1_0.bin docs/regiao/-3_6.bin /tmp/superficie/
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -42,3 +48,30 @@ jobs:
           name: luanda-superficie-v42
           path: /tmp/superficie/
           if-no-files-found: error
+  piloto:
+    needs: superficie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: luanda-superficie-v42
+          path: /tmp/superficie
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Validar circulação em dois setores
+        run: |
+          python3 -m http.server 8081 --bind 127.0.0.1 --directory /tmp/superficie >/tmp/piloto-http.log 2>&1 &
+          node tools/teste-piloto-terreno-v42.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piloto-v42-teste
+          path: |
+            /tmp/v42-piloto.png
+            /tmp/piloto-http.log
+          if-no-files-found: warn
