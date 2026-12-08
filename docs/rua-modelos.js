@@ -80,7 +80,7 @@ function streetModels(gl,pos,col){
   block(p,-.23,1.66,-.10,.36,.13,.29,fase?[.35,.03,.04]:[1,.12,.08]);
   block(p,.23,1.66,-.10,.36,.13,.29,fase?[.15,.42,1]:[.04,.12,.38]);
  }
- function casa(p){
+ function casaOriginal(p){
   block(p,0,.01,0,6.6,.18,4.7,[.53,.47,.35]);
   block(p,0,.19,-.25,5.8,2.77,3.8,[.69,.55,.37]);
   block(p,0,2.96,-.24,6.1,.22,4.1,[.15,.22,.22]);
@@ -91,6 +91,73 @@ function streetModels(gl,pos,col){
    block(p,x,1.18,1.72,1.0,.79,.07,[.15,.27,.29]);
   }
   block(p,0,.015,2.44,1.67,.17,1.48,[.55,.47,.31]);
+ }
+ // Exterior por preço de catálogo (Kz virtuais). A porta e a implantação
+ // conservam as coordenadas usadas por alturaMobilia e portaResidencia.
+ function classeResidencia(preco){return preco<=100000?0:preco<=190000?1:2}
+ const paletasCasa=[
+  [[.68,.54,.36],[.48,.65,.56],[.68,.52,.45],[.58,.65,.74],[.74,.69,.52],[.68,.68,.62]],
+  [[.80,.73,.60],[.62,.76,.75],[.69,.75,.66],[.82,.64,.50],[.76,.76,.74],[.65,.69,.79]],
+  [[.87,.85,.77],[.76,.80,.83],[.85,.78,.69],[.73,.79,.74],[.83,.84,.83],[.83,.72,.63]]
+ ];
+ function corCasa(p,t){
+  const chave=String(p.id??(Math.round(p.x)+":"+Math.round(p.z)));let hash=2166136261;
+  for(let i=0;i<chave.length;i++)hash=Math.imul(hash^chave.charCodeAt(i),16777619);
+  return paletasCasa[t][(hash>>>0)%paletasCasa[t].length]
+ }
+ function casa(p){
+  // Casas de missões sem preço conservam o modelo histórico.
+  if(!Number.isFinite(p.preco)||p.preco<=0){casaOriginal(p);return}
+  const t=classeResidencia(p.preco),parede=corCasa(p,t),escura=parede.map(v=>v*.60),
+   moldura=t===0?[.83,.75,.57]:[.86,.87,.82],vidro=t===2?[.07,.15,.22]:[.12,.24,.29],
+   telha=t===0?[.27,.25,.23]:t===1?[.15,.22,.24]:[.12,.14,.17];
+  block(p,0,.01,0,6.6,.18,4.7,[.53,.47,.35]);
+  block(p,0,.19,-.25,5.8,2.77,3.8,parede);
+  // Z frontal 1.65: entrada comum e inalterada.
+  block(p,0,.19,1.66,1.04,2.17,.06,t===2?[.20,.13,.09]:[.075,.19,.19]);
+  block(p,.35,1.25,1.702,.07,.07,.03,[.9,.63,.24]);
+  block(p,0,.015,2.44,1.67,.17,1.48,[.55,.47,.31]);
+  const janela=(x,y,z,w,h)=>{
+   block(p,x,y,z,w+.14,h+.14,.045,moldura);
+   block(p,x,y+.07,z+.036,w,h,.03,vidro);
+   block(p,x,y+.07,z+.06,.045,h,.025,moldura);
+   if(t!==2)block(p,x,y+h*.54,z+.06,w,.045,.025,moldura)
+  };
+  if(t===0){
+   // Cobertura de chapa, rodapé e janelas pequenas.
+   block(p,0,2.96,-.24,6.1,.18,4.1,telha);
+   for(let i=-5;i<=5;i++)block(p,i*.52,3.14,-.24,.045,.045,4.05,[.41,.39,.35]);
+   for(const x of [-1.76,1.76])janela(x,1.22,1.67,.94,.76);
+   block(p,0,.19,1.655,5.8,.19,.025,escura);
+  }else if(t===1){
+   // Fachada moderna com platibanda, faixa de cor e cobertura da entrada.
+   block(p,0,2.96,-.24,6.1,.20,4.1,telha);
+   block(p,0,3.12,1.69,6.0,.38,.16,parede);
+   block(p,0,3.46,1.70,6.04,.08,.19,moldura);
+   block(p,0,2.51,1.92,1.65,.15,.70,telha);
+   for(const x of [-1.78,1.78]){janela(x,.91,1.67,1.38,1.14);block(p,x,.83,1.76,1.56,.075,.16,moldura)}
+   block(p,0,.19,1.655,5.8,.38,.035,escura);
+  }else{
+   // Moradia premium: volumes de fachada, janelas panorâmicas e frisos.
+   block(p,0,2.96,-.24,6.1,.24,4.1,telha);
+   block(p,-1.45,3.20,-.26,3.0,.42,3.9,parede);
+   block(p,-1.45,3.62,-.26,3.06,.08,3.95,telha);
+   for(const x of [-2.72,2.72])block(p,x,.19,1.66,.28,2.93,.12,moldura);
+   block(p,0,2.58,1.95,2.0,.18,.72,telha);
+   for(const x of [-1.65,1.65]){
+    janela(x,.65,1.67,1.53,1.68);
+    block(p,x,2.43,1.76,1.69,.10,.15,moldura);
+   }
+   for(const x of [-.68,.68])block(p,x,.19,1.70,.14,2.42,.09,escura);
+   block(p,0,.19,1.66,5.8,.25,.025,escura);
+  }
+  // Janelas laterais dentro da implantação existente; decoração sem colisão nova.
+  for(const lado of [-1,1]){
+   const co=Math.cos(p.angle),si=Math.sin(p.angle),q={...p,x:p.x+lado*2.9*co,z:p.z-lado*2.9*si,angle:p.angle+lado*Math.PI/2};
+   block(q,-.35,1.13,.018,t===0?.85:1.28,t===2?1.32:.93,.04,moldura);
+   block(q,-.35,1.20,.052,t===0?.71:1.12,t===2?1.18:.79,.025,vidro);
+   block(q,-.35,1.20,.071,.04,t===2?1.18:.79,.02,moldura);
+  }
  }
  function taxi(p){
   // Fallback visual caso o asset Hiace ainda não esteja disponível.
