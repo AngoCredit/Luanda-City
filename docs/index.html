@@ -106,7 +106,7 @@
 <div id="aviso-missao" role="status" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="interior-residencia.js?revisao=1"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=2"></script>
+<script src="interior-residencia.js?revisao=1"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
@@ -677,6 +677,23 @@ function sync(data){
  movimentoOnline.receber(peers);
 }
 const fachadasResidencias=new Map();
+ let mercadoResidencias={anuncios:[],arrendados:[]},mercadoUid=null,mercadoAtualizado=0,consultaMercado=null;
+ async function consultarMercado(){
+  const uid=me?.id;if(!estaOnline()||!uid)throw Error("Entra na tua conta.");
+  if(consultaMercado?.uid===uid)return consultaMercado.promise;
+  const pedido={uid};pedido.promise=(async()=>{const v=await cloudCall("/rest/v1/rpc/luanda_mercado_residencias",{acao:"estado"},await tokenJogador());if(me?.id===uid&&estaOnline()){mercadoResidencias=v;mercadoUid=uid;mercadoAtualizado=Date.now()}return v})().finally(()=>{if(consultaMercado===pedido)consultaMercado=null});consultaMercado=pedido;return pedido.promise
+ }
+ function acessoResidencia(casa){
+  if(!casa||!estaOnline()||mercadoUid!==me?.id)return false;
+  const contrato=mercadoResidencias.arrendados.find(a=>a.imovel===casa.id&&Date.parse(a.fim)>Date.now());
+  return contrato?contrato.inquilino:!!me?.residencias?.[casa.id];
+ }
+ async function agirMercado(acao,imovel,preco,tipo){
+  if(busy||!estaOnline())throw Error("Aguarda a operação anterior.");
+  busy=true;stateVersion++;
+  try{const uid=me.id;const r=await cloudCall("/rest/v1/rpc/luanda_mercado_residencias",{acao,imovel,preco,tipo},await tokenJogador());if(estaOnline()&&me?.id===uid){me=r.self;mercadoAtualizado=0;await consultarMercado()}}
+  finally{busy=false}
+ }
  let consultaResidencias=null;
  async function consultarResidencias(){
   consultaResidencias??=(async()=>{
@@ -1105,7 +1122,7 @@ function drawPeople(ocultarJogador=false){
  registarAplicacao({id:'agenda',nome:'Agenda',icone:'▦',abrir:criarAppAgenda({...contextoApps,abrirAplicacao})});
  registarAplicacao({id:'residencias',nome:'Residências',icone:'⌂',abrir:criarAppResidencias({
   perfil:()=>me,sessao:estaOnline,entrar:entrarNoModoVida,consultar:consultarResidencias,marcar:marcarNaCidade,
-  comprar:casa=>interagirResidencia(casa,'comprar',false)
+  comprar:casa=>interagirResidencia(casa,'comprar',false),consultarMercado,agirMercado
  })});
  gps.ligarResidencias(id=>{
   abrirTelefone.click();abrirAplicacao('residencias',id);
@@ -1645,7 +1662,7 @@ function drawPeople(ocultarJogador=false){
   interior3D=criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,
    abrirMobile:()=>abrirTelefone.click(),
    abrirRoupa:()=>{abrirTelefone.click();abrirAplicacao("guarda-roupa")},
-   dormir:async casa=>{if(!me?.residencias?.[casa.id])throw Error("Residência indisponível.");await interagirResidencia(casa,"dormir",true)},
+   dormir:async casa=>{if(!acessoResidencia(casa))throw Error("Residência indisponível.");await interagirResidencia(casa,"dormir",true)},
    guardar:()=>guardarSaida(),
    sair:()=>sairInterior3D(),
    qualidade:()=>definicoes.valores.qualidade,
@@ -1655,7 +1672,7 @@ function drawPeople(ocultarJogador=false){
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  function sairInterior3D(){interior3D?.fechar();origemInterior=null;keys.clear();joystickCidade.parar();distanciaVisual=null;alturaVisual=null;aberturaVisual=null;canvas.focus()}
  function entrarInterior3D(casa){
-  if(!interior3D||!estaOnline()||!me?.residencias?.[casa.id]||distanciaPorta(casa)>3)return false;
+  if(!interior3D||!estaOnline()||!acessoResidencia(casa)||distanciaPorta(casa)>3)return false;
   origemInterior=[x,z];keys.clear();joystickCidade.parar();interior3D.entrar(casa);return true
  }
  function vooNoSoloDisponivel(){
@@ -1740,15 +1757,17 @@ function drawPeople(ocultarJogador=false){
  }
  recolherNpc.onclick=()=>{const pe=peCombate();if(pe)void sic.saquear(pe);canvas.focus()};
  function atualizarInterior(){
-  const minha=!!me.residencias?.[casaInterior.id];
+  const minha=acessoResidencia(casaInterior);
   interiorResidencia.querySelector('p').textContent=minha?'Saúde · '+(me.pvp?.vida??100)+' / 100':situacaoResidencia(casaInterior);
   acaoInterior.textContent=minha?(interior3D?'Entrar na residência':'Dormir (+25 de saúde)'):'Comprar por '+kwanza(casaInterior.preco);
   acaoInterior.hidden=!minha&&!!casaInterior.proprietarios?.length;
   acaoInterior.disabled=minha&&!interior3D&&(me.pvp?.vida??100)>=100;
  }
- portaImovel.onclick=()=>{
-  if(!portaProxima||distanciaPorta(portaProxima)>3)return;
-  casaInterior=portaProxima;
+ portaImovel.onclick=async()=>{
+  const casa=portaProxima;if(!casa||distanciaPorta(casa)>3||busy)return;
+  try{await consultarMercado()}catch(e){note(e.message);return}
+  if(!estaOnline()||distanciaPorta(casa)>3||interior3D?.ativa)return;
+  casaInterior=casa;
   if(entrarInterior3D(casaInterior))return;
   keys.clear();joystickCidade.parar();
   interiorResidencia.querySelector('h2').textContent=casaInterior.nome;
@@ -1777,7 +1796,7 @@ function drawPeople(ocultarJogador=false){
  }
  acaoInterior.onclick=async()=>{
   const saida=interiorResidencia.querySelector('output'),casa=casaInterior;
-  const minha=!!me.residencias?.[casa.id];
+  const minha=acessoResidencia(casa);
   if(minha&&interior3D){interiorResidencia.close();entrarInterior3D(casa);return}
   saida.textContent='';acaoInterior.disabled=true;
   try{
@@ -1789,7 +1808,8 @@ function drawPeople(ocultarJogador=false){
  let instanteVooAnterior=performance.now();
  function frame(t){
   if(interior3D?.ativa){
-   if(!estaOnline()||!walking||rua.ativo||entrega?.ativo||servicos.passageiro||corridas.passageiro||voo||!me?.residencias?.[interior3D.casa.id]||!origemInterior||Math.hypot(x-origemInterior[0],z-origemInterior[1])>.5||sic.detido()||pvp.derrotado())sairInterior3D();
+   if(estaOnline()&&Date.now()-mercadoAtualizado>10000&&!consultaMercado){void consultarMercado().catch(()=>{if(Date.now()-mercadoAtualizado>30000)sairInterior3D()})}
+   if(!estaOnline()||!walking||rua.ativo||entrega?.ativo||servicos.passageiro||corridas.passageiro||voo||!acessoResidencia(interior3D.casa)||!origemInterior||Math.hypot(x-origemInterior[0],z-origemInterior[1])>.5||sic.detido()||pvp.derrotado())sairInterior3D();
    else{try{void voz.atualizar(t);interior3D.render(t);previous=t;requestAnimationFrame(frame);return}catch(erro){console.warn(erro);sairInterior3D();note('Interior indisponível. Regressaste à cidade.')}}
   }
   atualizarCarroGaragem();
