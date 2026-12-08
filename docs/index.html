@@ -113,7 +113,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=4"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=4"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -524,7 +524,7 @@ const luzUniform=loc("luzAmbiente"),emissao=loc("emissivo");
  function variacaoSetor(key){let a=2166136261;for(let i=0;i<key.length;i++)a=Math.imul(a^key.charCodeAt(i),16777619);return (a>>>0)/4294967296}
  gl.uniform1f(fachadaUniform,0);
 const luzes=await criarLuzesUrbanas(gl,prog,pos,col);
-const vegetacaoV4=criarVegetacaoV4(gl,pos,col),materiaisV4=criarMateriaisV4(gl,prog),semaforosV4=criarSemaforosV4(gl,prog,pos,col);
+const vegetacaoV4=criarVegetacaoV4(gl,pos,col),materiaisV4=criarMateriaisV4(gl,prog),semaforosV4=criarSemaforosV4(gl,prog,pos,col),detalhesV4=criarDetalhesV4(gl,pos,col);
 let luzAtual=1;
 const signalPalette=[0x53886b,0xb9984b,0xe45f49];
 async function loadTile(key){
@@ -541,7 +541,7 @@ async function loadTile(key){
    const estilo=estilosEdificios.indexOf(d.getUint32(offset-8,false)>>>8)+1;
     parts.push({rgb,count,offset,signal,lampada,estilo,corOriginal:d.getUint32(offset-8,false)>>>8});offset+=count*12;
   }
-  piso.setor(key,d,parts);const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);loaded.set(key,{gpu,parts,sinais,arvoresV4:extrairArvoresV4(d,parts),semaforosV4:extrairSemaforosV4(d,parts),variacao:variacaoSetor(key)});
+  piso.setor(key,d,parts);const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);loaded.set(key,{gpu,parts,sinais,arvoresV4:extrairArvoresV4(d,parts),semaforosV4:extrairSemaforosV4(d,parts),detalhesV4:extrairDetalhesV4(d,parts,key),variacao:variacaoSetor(key)});
   falhasSetor.delete(key);
  }catch(e){
   falhasSetor.set(key,performance.now()+5000);
@@ -584,7 +584,7 @@ function distanciaAoVermelho(p){
 }
 function drawRegion(t){
  const lit=corSemaforo(t);
- updateTiles();vegetacaoV4.atualizar(loaded,x,z,h,modoToque.matches);semaforosV4.atualizar(loaded,x,z,h,modoToque.matches);gl.disableVertexAttribArray(col);
+ updateTiles();vegetacaoV4.atualizar(loaded,x,z,h,modoToque.matches);semaforosV4.atualizar(loaded,x,z,h,modoToque.matches);detalhesV4.atualizar(loaded,x,z,h,modoToque.matches,piso.livre,[...fachadasResidencias.values()]);gl.disableVertexAttribArray(col);
  for(const {gpu,parts,variacao} of loaded.values()){
    gl.uniform1f(variacaoUniform,variacao);
   gl.bindBuffer(gl.ARRAY_BUFFER,gpu);
@@ -595,7 +595,7 @@ function drawRegion(t){
    materiaisV4.parte(part.corOriginal);if([0x485759,0x2e393a,...signalPalette].includes(part.corOriginal))semaforosV4.parte(part);else vegetacaoV4.parte(part);
   }
  }
- gl.uniform1f(fachadaUniform,0);gl.uniform1f(emissao,0);gl.enableVertexAttribArray(col);gl.uniform1f(variacaoUniform,.27);materiaisV4.limpar();vegetacaoV4.desenhar();semaforosV4.desenhar(lit);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ gl.uniform1f(fachadaUniform,0);gl.uniform1f(emissao,0);gl.enableVertexAttribArray(col);gl.uniform1f(variacaoUniform,.27);materiaisV4.limpar();vegetacaoV4.desenhar();semaforosV4.desenhar(lit);detalhesV4.desenhar();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
 }
 
 const statusLine = document.querySelector('#vida-status');
