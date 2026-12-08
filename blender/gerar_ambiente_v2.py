@@ -166,12 +166,13 @@ def road_curve():
     mesh("Curva 90 graus",v,f,asphalt)
 
 def lamp(residential=False):
-    h=5 if residential else 8
+    h=5 if residential else 7.12
+    arm=.95 if residential else 1.75
     box("Base",(0,0,.09),(.5,.5,.18),concrete)
     cone("Poste",(0,0,.18),(0,0,h),.095,.055,metal,12)
-    cone("Braco",(0,0,h),(0,-.85,h+.15),.05,.04,metal)
-    box("Luminaria",(0,-.95,h+.12),(.32,.68,.13),metal)
-    box("Difusor",(0,-.95,h+.035),(.24,.5,.045),white)
+    cone("Braco",(0,0,h),(0,-arm,h),.05,.04,metal)
+    box("Luminaria",(0,-arm,h),(.36,.68,.13),metal)
+    box("Difusor",(0,-arm,h-.085),(.24,.5,.045),white)
 
 def sign(kind):
     cone("Poste",(0,0,0),(0,0,2.5),.045,.045,metal)
