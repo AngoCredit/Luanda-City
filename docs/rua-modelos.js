@@ -107,6 +107,7 @@ function carregarCaoV4(){
 function streetModels(gl,pos,col){
  void carregarMoradiasBlenderV4();
  void carregarCaoV4();
+ if(typeof urbanV2!=='undefined')void urbanV2.carregar();
  const buffer=gl.createBuffer();let vertices=[];
  function face(p,a,b,c,color,shade=1){
   const co=Math.cos(p.angle),si=Math.sin(p.angle);
@@ -268,7 +269,7 @@ function streetModels(gl,pos,col){
  function casa(p){
   // Casas de missões sem preço conservam o modelo histórico.
   if(!Number.isFinite(p.preco)||p.preco<=0){casaOriginal(p);return}
-  const meshV4=modeloMoradiaV4(p);
+  const meshV4=modeloMoradiaV4(p)||(!residenciaLuxoTalatona(p)&&typeof urbanV2!=='undefined'?urbanV2.modelo(p):null);
   if(meshV4&&Number.isFinite(p.angle)){
    const co=Math.cos(p.angle),si=Math.sin(p.angle);
    for(let i=0;i<meshV4.length;i+=6){
