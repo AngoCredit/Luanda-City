@@ -75,3 +75,32 @@ jobs:
             /tmp/v42-piloto.png
             /tmp/piloto-http.log
           if-no-files-found: warn
+  preparar_publicacao_piloto:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ambiente-v42-superficie'
+    needs: [superficie, piloto]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: luanda-superficie-v42
+          path: /tmp/superficie
+      - name: Preparar área experimental isolada
+        run: |
+          set -euo pipefail
+          mkdir -p docs/laboratorio-v42
+          cp /tmp/superficie/jogar.html docs/laboratorio-v42/index.html
+          cp /tmp/superficie/index.html docs/laboratorio-v42/mapa.html
+          for f in luanda-ground-50m.bin manifest.json pilotos.json preview-data.js marginal-terreno-v42.glb talatona-terreno-v42.glb terreno-v42-runtime.js piso.js -1_0.bin -3_6.bin; do
+            cp -- "/tmp/superficie/$f" "docs/laboratorio-v42/$f"
+          done
+          git add -- docs/laboratorio-v42/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: guardar piloto V4.2 aprovado em CI"
+          git push origin HEAD:refs/heads/ambiente-v42-superficie
