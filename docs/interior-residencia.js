@@ -129,7 +129,7 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
   const o=opcoes();[acao,secundaria,terciaria].forEach((b,i)=>{b.hidden=!o[i];b.disabled=ocupado;if(o[i]&&b.textContent!==o[i][0])b.textContent=o[i][0]});
   indicador.textContent=ocupado?(postura?.tipo==="deitado"?"A dormir":"A descansar"):postura?.tipo==="sentado"?"Sentado no sofá":postura?.tipo==="deitado"?"Deitado na cama":"";
  }
- hud.querySelector("[data-mobile]").onclick=()=>{limpar();abrirMobile()};
+ hud.querySelector("[data-mobile]").onclick=()=>{if(!ocupado){limpar();abrirMobile()}};
  hud.querySelector("[data-sair]").onclick=()=>{if(!ocupado)sair()};acao.onclick=()=>void interagir();secundaria.onclick=()=>executarOpcao(1);terciaria.onclick=()=>executarOpcao(2);
  window.addEventListener("keydown",e=>{
   if(!casa||pausado()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
