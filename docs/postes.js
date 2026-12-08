@@ -9,7 +9,7 @@
   setores.get(id).push(k)
  }
  // Optional Blender export. Keep the existing renderer until a valid mesh arrives.
- let posteBlender=null,versao=0,versaoAtual=-1,verticesBlender=0;
+ let posteBlender=null,posteResidencial=null,versao=0,versaoAtual=-1,verticesBlender=0;
  const malhaBlender=gl.createBuffer();
  void (async()=>{
   try{
@@ -39,16 +39,36 @@
    posteBlender={corpo:new Float32Array(corpo),lente:new Float32Array(lente)};versao++;
   }catch{}
  })();
+ void (async()=>{
+  try{
+   const res=await fetch('assets/ambiente-v2/poste_residencial.bin?revisao=4',{signal:AbortSignal.timeout(6000)});
+   if(!res.ok)return;const bytes=await res.arrayBuffer();if(bytes.byteLength!==324*24)return;
+   const a=new Float32Array(bytes),corpo=[],lente=[];
+   for(let i=0;i<a.length;i+=18){
+    let vidro=true;
+    for(let j=i;j<i+18;j+=6){
+     if(!a.subarray(j,j+6).every(Number.isFinite)||Math.abs(a[j])>1||a[j+1]<0||a[j+1]>5.2||Math.abs(a[j+2])>1.4||a.subarray(j+3,j+6).some(v=>v<0||v>1))return;
+     if(a[j+1]<4.88||a[j+1]>4.95||a[j+2]<.69||a[j+2]>1.21||a[j+3]<.85||a[j+4]<.85||a[j+5]<.75)vidro=false;
+    }
+    for(let j=i;j<i+18;j+=6){if(vidro)lente.push(a[j],a[j+1],a[j+2]);else corpo.push(...a.subarray(j,j+6));}
+   }
+   if(corpo.length!==288*6||lente.length!==36*3)return;
+   posteResidencial={corpo:new Float32Array(corpo),lente:new Float32Array(lente)};versao++;
+  }catch{}
+ })();
  const tex=gl.createTexture(),malha=gl.createBuffer(),origem=gl.getUniformLocation(prog,'origemLuzes');
  const emissao=gl.getUniformLocation(prog,'emissivo');
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);
  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
  for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
  gl.uniform1i(gl.getUniformLocation(prog,'mapaLuzes'),2);gl.activeTexture(gl.TEXTURE0);
- let centroX=Infinity,centroZ=Infinity,corpos=0,lentes=0;
- function atualizar(x,z){
+ let centroX=Infinity,centroZ=Infinity,corpos=0,lentes=0,assinaturaResidencias="";
+ function atualizar(x,z,residencias=[]){
   const cx=Math.round(x/48)*48,cz=Math.round(z/48)*48;
-  if(cx===centroX&&cz===centroZ&&versaoAtual===versao)return;
+  const casas=posteResidencial?residencias.filter(p=>Math.hypot(p.x-cx,p.z-cz)<190):[];
+  const assinatura=casas.map(p=>p.x+":"+p.z).sort().join("|");
+  if(cx===centroX&&cz===centroZ&&versaoAtual===versao&&assinatura===assinaturaResidencias)return;
+  assinaturaResidencias=assinatura;
   versaoAtual=versao;
   centroX=cx;centroZ=cz;
   const ox=cx-192,oz=cz-192,pixels=new Uint8Array(128*128),metal=[],vidro=[],blender=[];
@@ -64,10 +84,12 @@
      const px=dados.getInt16(k,true),pz=dados.getInt16(k+2,true);
      if(Math.abs(px-cx)>217||Math.abs(pz-cz)>217)continue;
      const a=dados.getUint8(k+4)*Math.PI/128,mapeado=dados.getUint8(k+5);
-     const dx=mapeado?0:1.75*Math.sin(a),dz=mapeado?0:1.75*Math.cos(a);
+     const residencial=!mapeado&&posteResidencial&&Math.hypot(px-cx,pz-cz)<=115&&casas.some(p=>Math.hypot(p.x-px,p.z-pz)<35);
+     const modelo=residencial?posteResidencial:posteBlender,braco=residencial?.95:1.75;
+     const dx=mapeado?0:braco*Math.sin(a),dz=mapeado?0:braco*Math.cos(a);
      if(!mapeado){
-      if(posteBlender&&Math.hypot(px-cx,pz-cz)<=115){
-       const c=Math.cos(a),s=Math.sin(a),{corpo,lente}=posteBlender;
+      if(modelo&&Math.hypot(px-cx,pz-cz)<=115){
+       const c=Math.cos(a),s=Math.sin(a),{corpo,lente}=modelo;
        for(let i=0;i<corpo.length;i+=6){
         const u=corpo[i],h=corpo[i+1],v=corpo[i+2];
         blender.push(px+u*c+v*s,h+.03,pz-u*s+v*c,corpo[i+3],corpo[i+4],corpo[i+5]);
