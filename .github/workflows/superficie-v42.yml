@@ -7,6 +7,7 @@ on:
     paths:
       - 'tools/preparar-superficie-v42.py'
       - 'tools/visualizar-terreno-v42.html'
+      - 'tools/gerar-malhas-terreno-v42.py'
       - '.github/workflows/superficie-v42.yml'
   workflow_dispatch:
 permissions:
@@ -21,12 +22,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==2.2.6 rasterio==1.4.3
-      - run: python -m py_compile tools/gerar-terreno-v42.py tools/preparar-superficie-v42.py
+      - run: python -m py_compile tools/gerar-terreno-v42.py tools/preparar-superficie-v42.py tools/gerar-malhas-terreno-v42.py
       - name: Importar dados e gerar superfície transitável candidata
         run: |
           python tools/gerar-terreno-v42.py --output /tmp/dsm --cache /tmp/dem
           python tools/preparar-superficie-v42.py --input /tmp/dsm --output /tmp/superficie
           cp tools/visualizar-terreno-v42.html /tmp/superficie/index.html
+          python tools/gerar-malhas-terreno-v42.py --surface /tmp/superficie
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
