@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luanda City · Laboratório jogável V4.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b22;color:#eef3f6;font:15px system-ui}header{padding:12px 16px}h1{font-size:20px;margin:0}p{margin:6px 0;color:#b9c9d0}button,select{font:inherit;background:#253b45;color:white;border:1px solid #718a91;padding:9px;border-radius:6px}canvas{width:100%;height:65vh;display:block;background:#9fc4d8;touch-action:none}nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;align-items:center}output{padding:8px 16px;display:block}small{padding:12px 16px;display:block;color:#b9c9d0}button[data-key]{min-width:52px;touch-action:none}button[aria-pressed=true]{background:#496b58}
+</style>
+<header><h1>LUANDA CITY · V4.2</h1><p>Laboratório jogável de relevo real — não altera contas, missões ou o jogo principal.</p></header>
+<nav><label>Setor <select id="zona"><option value="marginal">Marginal</option><option value="talatona">Talatona</option></select></label><button id="mode" aria-pressed="false">A pé</button><button id="reset">Repor posição</button><label>Câmara <input id="camera" type="range" min="0" max="360" value="35"></label></nav>
+<canvas aria-label="Terreno 3D jogável"></canvas>
+<nav aria-label="Movimento"><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></nav>
+<output id="estado" aria-live="polite">A carregar modelos...</output>
+<small>WASD / setas ou botões táteis. A viatura de teste só circula nas superfícies rodoviárias. Edifícios cartográficos aproximados, sem interiores. Copernicus GLO-30 / OpenStreetMap ODbL. Os modelos de personagem e veículo são marcadores de teste.</small>
+<script src="terreno-v42-runtime.js"></script><script src="piso.js"></script>
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s),canvas=$('canvas'),status=$('#estado'),gl=canvas.getContext('webgl',{antialias:true});
+ if(!gl)throw Error('WebGL indisponível');
+ async function load(url,type='arrayBuffer'){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);return r[type]();}
+ const meta=await load('manifest.json','json'),bytes=await load('luanda-ground-50m.bin');
+ const terrain=criarTerrenoV42(meta,bytes),piso=criarPiso();
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ const prog=gl.createProgram();
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 p,c; uniform vec3 center; uniform vec2 angle; uniform float aspect,dist; varying vec3 color; void main(){vec3 d=p-center; float side=d.x*angle.y-d.z*angle.x; float along=d.x*angle.x+d.z*angle.y; float dep=dist-along*.82-d.y*.57236; float up=d.y*.82-along*.57236; gl_Position=vec4(side*1.6/aspect,up*1.6,dep*1.0001-.3,dep); color=c;}'));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 color; void main(){gl_FragColor=vec4(color,1.);}'));
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+ const pos=gl.getAttribLocation(prog,'p'),col=gl.getAttribLocation(prog,'c'),center=gl.getUniformLocation(prog,'center'),angle=gl.getUniformLocation(prog,'angle'),aspect=gl.getUniformLocation(prog,'aspect'),dist=gl.getUniformLocation(prog,'dist');
+ gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
+ const ground=gl.createBuffer(),actor=gl.createBuffer(),buildings=gl.createBuffer();let groundN=0,buildingN=0,state=null,current=null,car=false,loading=false,sequence=0;
+ const keys=new Set(),configs={marginal:{key:'-1_0',origin:[-2000,0]},talatona:{key:'-3_6',origin:[-6000,12000]}};
+ function upload(buf,data){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return data.length/6;}
+ function draw(buf,n){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,n);}
+ function inside(t,x,z){const f=(i,j)=>(t[j]-t[i])*(z-t[i+1])-(t[j+1]-t[i+1])*(x-t[i]);const a=f(0,2),b=f(2,4),c=f(4,0);return (a>=0&&b>=0&&c>=0)||(a<=0&&b<=0&&c<=0);}
+ function roadIndex(parts,view){
+  const grid=new Map(),cell=32,candidates=[];
+  for(const p of parts){if(![0x545b60,0xa99b83].includes(p.color))continue;
+   for(let i=0;i<p.count;i+=3){const t=[];for(let j=0;j<3;j++){t.push(view.getFloat32(p.offset+(i+j)*12,true),view.getFloat32(p.offset+(i+j)*12+8,true));}
+    if(Math.abs((t[2]-t[0])*(t[5]-t[1])-(t[4]-t[0])*(t[3]-t[1]))<.01)continue;
+    const x=(t[0]+t[2]+t[4])/3,z=(t[1]+t[3]+t[5])/3;
+    if(x>current.origin[0]+20&&x<current.origin[0]+1980&&z>current.origin[1]+20&&z<current.origin[1]+1980)candidates.push({x,z});
+    for(let a=Math.floor(Math.min(t[0],t[2],t[4])/cell);a<=Math.floor(Math.max(t[0],t[2],t[4])/cell);a++)
+     for(let b=Math.floor(Math.min(t[1],t[3],t[5])/cell);b<=Math.floor(Math.max(t[1],t[3],t[5])/cell);b++){const k=a+','+b;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(t);}
+   }
+  }
+  return {candidates,road:(x,z)=>(grid.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]).some(t=>inside(t,x,z))};
+ }
+ let roads=null;
+ function allowed(x,z){if(!current)return false;const [a,b]=current.origin;return x>a+1&&x<a+1999&&z>b+1&&z<b+1999&&piso.livre(x,z)&&(!car||roads.road(x,z));}
+ function spawn(){
+  const target=current.key==='-1_0'?[-250,350]:[-4332,12474];
+  const p=roads.candidates.filter(p=>allowed(p.x,p.z)).sort((a,b)=>Math.hypot(a.x-target[0],a.z-target[1])-Math.hypot(b.x-target[0],b.z-target[1]))[0];
+  if(!p)throw Error('Sem posição rodoviária válida');state={...p,y:terrain.altura(p.x,p.z),angle:0,pitch:0};
+ }
+ async function zone(name){
+  const ticket=++sequence;loading=true;state=null;status.textContent='A carregar setor...';const config=configs[name];
+  const [g,b]=await Promise.all([load(name+'-terreno-v42.glb'),load(config.key+'.bin')]);if(ticket!==sequence)return;
+  current=config;
+  const d=new DataView(g),n=d.getUint32(12,true),start=28+n;
+  if(d.getUint32(0,true)!==0x46546c67||d.getUint32(8,true)!==g.byteLength||start>g.byteLength)throw Error('GLB inválido');
+  const j=JSON.parse(new TextDecoder().decode(new Uint8Array(g,20,n))),out=[];
+  for(const p of j.meshes[0].primitives){
+   const a=j.accessors[p.attributes.POSITION],v=j.bufferViews[a.bufferView],off=start+(v.byteOffset??0)+(a.byteOffset??0);
+   const c=j.materials[p.material].pbrMetallicRoughness.baseColorFactor.slice(0,3).map(u=>u<=.0031308?12.92*u:1.055*Math.pow(u,1/2.4)-.055);
+   if(a.componentType!==5126||a.type!=='VEC3'||off+a.count*12>g.byteLength)throw Error('Malha inválida');
+   for(let i=0;i<a.count;i++){const x=d.getFloat32(off+i*12,true)+config.origin[0],y=d.getFloat32(off+i*12+4,true),z=d.getFloat32(off+i*12+8,true)+config.origin[1];out.push(x,y,z,...c);}
+  }
+  const view=new DataView(b),parts=[],walls=[];let off=4;
+  for(let i=0;i<view.getUint32(0,true);i++){
+   const color=view.getUint32(off,false)>>>8,count=view.getUint32(off+4,true);off+=8;parts.push({offset:off,count,color});
+   if([0xc79c84,0xc8b89c,0xb8afa3].includes(color)){
+    const c=[(color>>16&255)/255,(color>>8&255)/255,(color&255)/255];
+    for(let j=0;j<count;j+=3){const tri=[];for(let k=0;k<3;k++){const a=off+(j+k)*12;tri.push([view.getFloat32(a,true),view.getFloat32(a+4,true),view.getFloat32(a+8,true)]);}
+     // Pilot only: drape vertices; rigid foundations are a separate production task.
+     for(const [x,y,z] of tri)walls.push(x,y+(terrain.altura(x,z)??0),z,...c);
+    }
+   }off+=count*12;
+  }
+  piso.setor(config.key,view,parts);roads=roadIndex(parts,view);
+  groundN=upload(ground,out);buildingN=upload(buildings,walls);spawn();loading=false;
+ }
+ function marker(){
+  const w=car?.9:.28,l=car?1.8:.25,h=car?1.25:1.75,co=Math.cos(state.angle),si=Math.sin(state.angle),s=Math.sin(state.pitch??0),c=Math.cos(state.pitch??0);
+  const pts=[[-w,0,-l],[w,0,-l],[w,0,l],[-w,0,l],[-w,h,-l],[w,h,-l],[w,h,l],[-w,h,l]],out=[];
+  for(const i of [0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7,4,5,6,4,6,7,0,3,2,0,2,1]){
+   const [u,v,f]=pts[i],z=f*c-v*s,y=v*c+f*s;out.push(state.x+u*co+z*si,state.y+y+.32,state.z-u*si+z*co,...(car?[.94,.48,.12]:[.16,.35,.77]));
+  }
+  return upload(actor,out);
+ }
+ for(const key of ['keydown','keyup'])window.addEventListener(key,e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();if(key==='keydown')keys.add(e.code);else keys.delete(e.code);}});
+ window.addEventListener('blur',()=>keys.clear());
+ for(const b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));}
+ $('#zona').onchange=()=>zone($('#zona').value).catch(e=>{status.textContent=e.message;});
+ $('#mode').onclick=()=>{car=!car;$('#mode').textContent=car?'Viatura':'A pé';$('#mode').setAttribute('aria-pressed',String(car));if(state&&!allowed(state.x,state.z))spawn();};
+ $('#reset').onclick=()=>{if(!loading&&roads)spawn();};
+ let previous=0;
+ function frame(t){
+  const dt=Math.min(.05,Math.max(0,(t-previous)/1000));previous=t;
+  if(state&&!loading){
+   const a=Number($('#camera').value)*Math.PI/180,dx=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')),dz=Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
+   if(dx||dz)state=terrain.mover(state,dx*Math.cos(a)+dz*Math.sin(a),dz*Math.cos(a)-dx*Math.sin(a),dt,car?12:3.5,allowed);
+   const w=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,1.5)),h=Math.round(canvas.clientHeight*Math.min(devicePixelRatio,1.5));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+   gl.viewport(0,0,w,h);gl.clearColor(.62,.77,.85,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform3f(center,state.x,state.y+1,state.z);gl.uniform2f(angle,Math.sin(a),Math.cos(a));gl.uniform1f(aspect,w/Math.max(1,h));gl.uniform1f(dist,car?26:19);
+   draw(ground,groundN);draw(buildings,buildingN);draw(actor,marker());
+   status.textContent=(car?'Viatura':'A pé')+' · '+state.y.toFixed(2)+' m · X '+state.x.toFixed(2)+' / Z '+state.z.toFixed(2)+' · declive '+((Math.tan(state.pitch??0))*100).toFixed(1)+'%';
+   window.laboratorioV42={...state,groundN,buildingN,car,ready:true};
+  }
+  requestAnimationFrame(frame);
+ }
+ await zone('marginal');requestAnimationFrame(frame);
+})().catch(e=>{document.querySelector('#estado').textContent=e.message;console.error(e);});
+</script></html>
