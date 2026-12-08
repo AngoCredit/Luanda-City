@@ -45,7 +45,7 @@ function extrairArvoresV4(view,parts){
 }
 function criarVegetacaoV4(gl,pos,col){
  const buffer=gl.createBuffer(),models=new Map(),skip=new Map();
- let signature='',vertices=0;
+ let lastChosen=[],vertices=0;
  const ids=['arvore_acacia','arvore_mangueira','arvore_palmeira','arvore_baobab'];
  const ready=Promise.all(ids.map(async(id,i)=>{
   try{
@@ -74,9 +74,8 @@ function criarVegetacaoV4(gl,pos,col){
   }
   nearest.sort((a,b)=>a.dist-b.dist||a.key.localeCompare(b.key));
   const chosen=nearest.slice(0,mobile?6:12);
-  const sig=chosen.map(a=>a.key).sort().join('|');
-  if(sig===signature)return;
-  signature=sig;skip.clear();const out=[];
+  if(chosen.length===lastChosen.length&&chosen.every((a,i)=>a.t===lastChosen[i].t&&a.m===lastChosen[i].m))return;
+  lastChosen=chosen;skip.clear();const out=[];
   for(const {t,m,hash} of chosen){
    const angle=(hash%6283)/1000,c=Math.cos(angle),s=Math.sin(angle),width=t.radius/m.radius,height=t.height/m.height;
    for(let i=0;i<m.data.length;i+=6){
