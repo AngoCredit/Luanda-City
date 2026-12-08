@@ -28,7 +28,7 @@ const pecas=[
 [-5,.3,2.4,1,.6,2.5,0,1],[-5.4,.8,2.4,.25,.8,2.5,0,1],
 [3.3,1.4,5,5.4,2.8,.18,6,1],[-3.3,1.4,5,5.4,2.8,.18,6,1],[3.3,.4,2.8,.2,.8,.2,2],
 [4,1.04,.55,3.5,.08,.76,1],[-3.3,.025,2.4,2.5,.04,3,10],[-1.5,1.2,4,.12,.82,1.4,7],[0,2.55,5,1.2,.5,.18,6,1]];
-const pontos=[{id:"sleep",x:-3.5,z:-3.5,rotulo:"Descansar (+25 de saúde)"},{id:"save",x:-3.3,z:-3.7,rotulo:"Guardar posição exterior"},{id:"exit",x:0,z:4.65,rotulo:"Sair da residência"}];
+const pontos=[{id:"wardrobe",x:-2,z:-3.7,rotulo:"Abrir guarda-roupa"},{id:"sleep",x:-3.5,z:-3.5,rotulo:"Descansar (+25 de saúde)"},{id:"save",x:-3.3,z:-3.7,rotulo:"Guardar posição exterior"},{id:"exit",x:0,z:4.65,rotulo:"Sair da residência"}];
 function livre(x,z,raio=.22){
  if(Math.abs(x)>5.75||Math.abs(z)>4.75)return false;
  return !pecas.some(([a,b,c,w,h,d,m,col])=>col&&b+h/2>.12&&b-h/2<1.65&&Math.abs(x-a)<w/2+raio&&Math.abs(z-c)<d/2+raio);
@@ -50,7 +50,7 @@ function vertices(lista){
  }
  return new Float32Array(out);
 }
-function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobile,dormir,guardar,sair,avatar,qualidade}){
+function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobile,abrirRoupa,dormir,guardar,sair,avatar,qualidade}){
  const dados=vertices(pecas),gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.STATIC_DRAW);
  const estilo=document.createElement("style");estilo.textContent="body.lc-interior> :not(canvas):not(dialog):not(#lc-interior-hud):not(#hud-jogador){visibility:hidden!important} #lc-interior-hud{position:fixed;inset:0;z-index:10000;pointer-events:none;color:#fff;font:14px system-ui} #lc-interior-hud[hidden]{display:none} #lc-interior-hud button,#lc-interior-hud [data-joystick]{pointer-events:auto;touch-action:none} #lc-interior-hud button{background:#142a2aee;color:#fff;border:1px solid #ffffff50;border-radius:10px;padding:12px;font:inherit;cursor:pointer} #lc-interior-hud header{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#142a2aee;border-radius:10px;padding:10px;text-align:center;max-width:60vw} #lc-interior-hud nav{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:16px;display:grid;gap:8px} #lc-interior-hud output{display:block;max-width:280px} #lc-interior-hud [data-joystick]{display:none;position:absolute;bottom:26px;left:24px;width:112px;height:112px;background:#142a2a99;border:2px solid #ffffff70;border-radius:50%;place-items:center} #lc-interior-hud [data-joystick] span{width:42px;height:42px;background:#ffffffa0;border-radius:50%} @media(pointer:coarse){#lc-interior-hud [data-joystick]{display:grid} #lc-interior-hud header small{display:none}}";
  document.head.append(estilo);
@@ -64,6 +64,7 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
  async function interagir(){
   if(!casa||ocupado||pausado())return;const p=perto();if(!p)return;
   if(p.id==="exit"){sair();return}
+  if(p.id==="wardrobe"){limpar();abrirRoupa();return}
   if(p.id==="save"){guardar();saida.textContent="Posição exterior guardada neste dispositivo.";return}
   ocupado=true;try{await dormir(casa);saida.textContent="Descansaste. Saúde atualizada."}catch(e){saida.textContent=e.message}finally{ocupado=false}
  }
