@@ -38,7 +38,7 @@ const fetch=async u=>{
  return {ok:true,arrayBuffer:async()=>arrayBuffer(b)};
 };
 const ctx=vm.createContext({console,fetch,AbortSignal,TextDecoder,ArrayBuffer,Float32Array,DataView,Uint8Array});
-for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js','mar-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
+for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js','mar-v4.js','semaforos-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
 async function main(){
  await vm.runInContext('Promise.all([carregarMoradiasBlenderV4(),carregarCaoV4()])',ctx);
  const frames=vm.runInContext('caoV4Frames',ctx);
@@ -90,6 +90,21 @@ async function main(){
  for(let i=1;i<after.length;i+=3)assert(after[i]>=-.54&&after[i]<=-.26);
  assert(!sea.desenhar(0,0,500,0,true,false));assert(!sea.desenhar(0,0,500,1,true,true));
  console.log('OK Blender ocean morph animation and fallback');
+ const extractSignals=vm.runInContext('extrairSemaforosV4',ctx);
+ const sigTiles=new Map();
+ for(const [key,n] of [['0_0',157],['-2_5',1]]){
+  const view=new DataView(arrayBuffer(fs.readFileSync(path.join(root,'regiao',key+'.bin')))),parts=[];
+  let off=4;for(let i=0;i<view.getUint32(0,true);i++){
+   const corOriginal=view.getUint32(off,false)>>>8,count=view.getUint32(off+4,true);off+=8;
+   parts.push({corOriginal,count,offset:off});off+=count*12;
+  }
+  const semaforosV4=extractSignals(view,parts);assert.equal(semaforosV4.length,n);sigTiles.set(key,{semaforosV4});
+ }
+ const sig=vm.runInContext('criarSemaforosV4',ctx)(gl,{},0,1);await sig.ready;
+ const p=sigTiles.get('0_0').semaforosV4[0];draws.length=0;
+ sig.atualizar(sigTiles,p.x,p.z,8,false);sig.desenhar(0);
+ assert.equal(draws.length,4);assert(draws[0]>0);assert.equal(draws[1],draws[0]*2);assert.equal(draws[2],draws[1]);assert.equal(draws[3],draws[1]);
+ console.log('OK 158 matched signals and Blender mesh');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
  console.log('OK inline JavaScript syntax');
