@@ -50,16 +50,16 @@ function vertices(lista){
  }
  return new Float32Array(out);
 }
-function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobile,abrirRoupa,dormir,guardar,sair,avatar,qualidade}){
+function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobile,abrirRoupa,dormir,guardar,sair,qualidade}){
  let dados=vertices(pecas),tvLigada=false;const gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.STATIC_DRAW);
  const estilo=document.createElement("style");estilo.textContent="body.lc-interior> :not(canvas):not(dialog):not(#lc-interior-hud):not(#hud-jogador){visibility:hidden!important} #lc-interior-hud{position:fixed;inset:0;z-index:10000;pointer-events:none;color:#fff;font:14px system-ui} #lc-interior-hud[hidden]{display:none} #lc-interior-hud button,#lc-interior-hud [data-joystick]{pointer-events:auto;touch-action:none} #lc-interior-hud button{background:#142a2aee;color:#fff;border:1px solid #ffffff50;border-radius:10px;padding:12px;font:inherit;cursor:pointer} #lc-interior-hud header{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#142a2aee;border-radius:10px;padding:10px;text-align:center;max-width:60vw} #lc-interior-hud nav{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:16px;display:grid;gap:8px} #lc-interior-hud output{display:block;max-width:280px} #lc-interior-hud [data-joystick]{display:none;position:absolute;bottom:26px;left:24px;width:112px;height:112px;background:#142a2a99;border:2px solid #ffffff70;border-radius:50%;place-items:center} #lc-interior-hud [data-joystick] span{width:42px;height:42px;background:#ffffffa0;border-radius:50%} @media(pointer:coarse){#lc-interior-hud [data-joystick]{display:grid} #lc-interior-hud header small{display:none}}";
  document.head.append(estilo);
  const hud=document.createElement("section");hud.id="lc-interior-hud";hud.hidden=true;hud.innerHTML='<header><strong></strong><br><small>WASD / setas · arrasta a câmara · E interagir · T telemóvel</small><output role="status"></output></header><nav><button data-acao hidden>Interagir</button><button data-mobile>Telemóvel</button><button data-sair>Sair</button></nav><div data-joystick role="group" aria-label="Joystick"><span></span></div>';document.body.append(hud);
  const acao=hud.querySelector("[data-acao]"),saida=hud.querySelector("output"),joystick=hud.querySelector("[data-joystick]"),knob=joystick.firstElementChild,pressed=new Set();
  const teclas={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
- let casa=null,x=0,z=4,yaw=0,angulo=.35,rumo=Math.PI,fase=0,vel=0,joy=[0,0],pid=null,drag=null,ocupado=false,ultimo=0;
+ let casa=null,x=0,z=4,yaw=0,angulo=0,joy=[0,0],pid=null,drag=null,ocupado=false,ultimo=0;
  const pausado=()=>!!document.querySelector("dialog[open]");
- function limpar(){pressed.clear();joy=[0,0];pid=null;drag=null;knob.style.transform="";vel=0}
+ function limpar(){pressed.clear();joy=[0,0];pid=null;drag=null;knob.style.transform=""}
  function perto(){return pontos.filter(p=>Math.hypot(p.x-x,p.z-z)<=.85).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]}
  async function interagir(){
   if(!casa||ocupado||pausado())return;const p=perto();if(!p)return;
@@ -84,9 +84,9 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
  joystick.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;joystick.setPointerCapture(pid);arrastar(e)};
  joystick.onpointermove=arrastar;joystick.onlostpointercapture=()=>{pid=null;joy=[0,0];knob.style.transform=""};
  canvas.addEventListener("pointerdown",e=>{if(!casa||pausado()||e.button!==0)return;e.stopImmediatePropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)},true);
- canvas.addEventListener("pointermove",e=>{if(!casa||drag?.id!==e.pointerId)return;e.stopImmediatePropagation();yaw-=.006*(e.clientX-drag.x);angulo=Math.max(.08,Math.min(.6,angulo+.004*(e.clientY-drag.y)));drag.x=e.clientX;drag.y=e.clientY},true);
+ canvas.addEventListener("pointermove",e=>{if(!casa||drag?.id!==e.pointerId)return;e.stopImmediatePropagation();yaw-=.006*(e.clientX-drag.x);angulo=Math.max(-1.15,Math.min(1.15,angulo+.004*(e.clientY-drag.y)));drag.x=e.clientX;drag.y=e.clientY},true);
  canvas.addEventListener("lostpointercapture",()=>{drag=null},true);
- function entrar(c){casa=c;x=0;z=4;yaw=0;angulo=.35;rumo=Math.PI;fase=0;ultimo=0;limpar();saida.textContent="";hud.querySelector("strong").textContent=c.nome;hud.hidden=false;document.body.classList.add("lc-interior");canvas.focus()}
+ function entrar(c){casa=c;x=0;z=4;yaw=0;angulo=0;ultimo=0;limpar();saida.textContent="";hud.querySelector("strong").textContent=c.nome;hud.hidden=false;document.body.classList.add("lc-interior");canvas.focus()}
  function fechar(){casa=null;limpar();hud.hidden=true;document.body.classList.remove("lc-interior");canvas.focus()}
  function render(t){
   if(!casa)return;
@@ -95,22 +95,18 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
   let dx=joy[0],dz=joy[1];for(const k of pressed){dx+=teclas[k][0];dz+=teclas[k][1]}
   const norma=Math.max(1,Math.hypot(dx,dz));dx/=norma;dz/=norma;
   const mx=dx*Math.cos(yaw)+dz*Math.sin(yaw),mz=-dx*Math.sin(yaw)+dz*Math.cos(yaw),passo=dt*2.7;
-  const ax=x,az=z;if(livre(x+mx*passo,z))x+=mx*passo;if(livre(x,z+mz*passo))z+=mz*passo;
-  vel=dt>0?Math.hypot(x-ax,z-az)/dt:0;if(vel>.03){rumo=Math.atan2(x-ax,z-az);fase+=dt*vel*2}
+  if(livre(x+mx*passo,z))x+=mx*passo;if(livre(x,z+mz*passo))z+=mz*passo;
   const alvo=perto();acao.hidden=!alvo;if(alvo)acao.textContent=alvo.rotulo;
   const r=Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?1.5:2)*qualidade()/100,w=Math.max(1,Math.round(canvas.clientWidth*r)),h=Math.max(1,Math.round(canvas.clientHeight*r));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  // Câmara encurta junto das paredes, sem deslocar a posição exterior.
-  let dist=2.8;
-  for(let d=.25;d<dist;d+=.12){if(!livre(x+Math.sin(yaw)*d,z+Math.cos(yaw)*d,.08)){dist=Math.max(.15,d-.14);break}}
-  const primeira=dist<.95,inc=primeira?0:angulo;
+  // Primeira pessoa permanente: câmara na posição dos olhos, sem desenhar o avatar.
+  const inc=angulo;
   gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.viewport(0,0,w,h);gl.clearColor(.15,.16,.17,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
   for(const k of ["sombra","articulado","v1Ativo","agua","submerso","vapor","letreiro","emissivo"])gl.uniform1f(loc(k),0);
   gl.uniform2f(loc("jetpackVoo"),0,0);gl.uniform3f(loc("luzMissao"),0,0,0);gl.uniform2f(loc("abertura"),0,0);
   gl.uniform1f(loc("opacidadeEntidade"),1);gl.uniform1f(loc("luzAmbiente"),1);
-  gl.uniform2f(loc("center"),x,z);gl.uniform1f(loc("altura"),primeira?1.66:1.05);gl.uniform1f(loc("distanceToGround"),primeira?.07:dist);gl.uniform1f(loc("aspect"),w/h);gl.uniform1f(loc("planoProximo"),.045);gl.uniform1f(loc("projecao"),1.25);gl.uniform4f(loc("orbit"),Math.sin(yaw),Math.cos(yaw),Math.sin(inc),Math.cos(inc));
+  gl.uniform2f(loc("center"),x,z);gl.uniform1f(loc("altura"),1.66);gl.uniform1f(loc("distanceToGround"),0);gl.uniform1f(loc("aspect"),w/h);gl.uniform1f(loc("planoProximo"),.045);gl.uniform1f(loc("projecao"),1.25);gl.uniform4f(loc("orbit"),Math.sin(yaw),Math.cos(yaw),Math.sin(inc),Math.cos(inc));
   gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,dados.length/6);
-  if(!primeira)avatar({x,z,rumo,fase,vel,t});
  }
  return {entrar,fechar,render,get ativa(){return !!casa},get casa(){return casa}};
 }
