@@ -38,7 +38,7 @@ const fetch=async u=>{
  return {ok:true,arrayBuffer:async()=>arrayBuffer(b)};
 };
 const ctx=vm.createContext({console,fetch,AbortSignal,TextDecoder,ArrayBuffer,Float32Array,DataView,Uint8Array});
-for(const p of ['rua-modelos.js','postes.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
+for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
 async function main(){
  await vm.runInContext('Promise.all([carregarMoradiasBlenderV4(),carregarCaoV4()])',ctx);
  const frames=vm.runInContext('caoV4Frames',ctx);
@@ -62,6 +62,26 @@ async function main(){
  draws.length=0;lamps.atualizar(144,0);lamps.desenhar(1);
  assert.deepEqual(draws,[72,36]);
  console.log('OK renderer: variants, collision, animated dog, lamp near/far');
+ const extrair=vm.runInContext('extrairArvoresV4',ctx);
+ const tiles=new Map();
+ for(const [key,n] of [['0_0',34],['-3_6',570]]){
+  const view=new DataView(arrayBuffer(fs.readFileSync(path.join(root,'regiao',key+'.bin')))),parts=[];
+  let off=4;for(let i=0;i<view.getUint32(0,true);i++){
+   const corOriginal=view.getUint32(off,false)>>>8,count=view.getUint32(off+4,true);off+=8;
+   parts.push({corOriginal,count,offset:off});off+=count*12;
+  }
+  const arvoresV4=extrair(view,parts);assert.equal(arvoresV4.length,n);tiles.set(key,{parts,arvoresV4});
+ }
+ const veg=vm.runInContext('criarVegetacaoV4',ctx)(gl,0,1);await veg.ready;
+ draws.length=0;veg.atualizar(tiles,541,411,8,false);veg.desenhar();
+ assert(draws.at(-1)>0&&draws.at(-1)<=12*7170);
+ draws.length=0;veg.atualizar(tiles,541,411,200,false);veg.desenhar();assert.equal(draws.length,0);
+ const png=vm.runInContext('extrairTexturaV4',ctx);
+ for(const [id,names] of [['estrada_urbana',['Asfalto','Betao']],['estrada_rural',['Terra']],['terreno_praia',['Areia']],['relvado',['Relva']]]){
+  const b=arrayBuffer(fs.readFileSync(path.join(folder,id+'.glb')));
+  for(const name of names){const bytes=png(b,name),d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);assert.equal(d.getUint32(16),256);assert.equal(d.getUint32(20),256);}
+ }
+ console.log('OK 604 mapped trees, LOD, five embedded textures');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
  console.log('OK inline JavaScript syntax');
