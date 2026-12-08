@@ -57,7 +57,7 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
  estilo.textContent+=' #lc-tv .lc-tv-player{left:0;top:0;width:640px;height:360px;aspect-ratio:auto;transform-origin:0 0;transform:none} #lc-tv .lc-tv-heading{top:max(12px,env(safe-area-inset-top));bottom:auto} #lc-tv .lc-tv-controls{top:auto;bottom:max(15px,env(safe-area-inset-bottom))} #lc-interior-hud nav{max-width:min(65vw,300px)} #lc-interior-hud nav button[hidden]{display:none} #lc-interior-hud [data-postura]{font-weight:600;color:#b9e8d1} #lc-interior-hud .lc-sono{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .3s;pointer-events:none} #lc-interior-hud .lc-sono.ativa{opacity:1} #lc-interior-hud header,#lc-interior-hud nav{z-index:1} @media(prefers-reduced-motion:reduce){#lc-interior-hud .lc-sono{transition:none}}';
  document.head.append(estilo);
  const tv=document.createElement("dialog");tv.id="lc-tv";tv.setAttribute("aria-label","Televisão da residência — TPA Online");
- tv.innerHTML='<div class="lc-tv-heading">TPA Online · Televisão</div><div class="lc-tv-player"></div><div class="lc-tv-controls"><button type="button" data-tv-off>Desligar TV</button><button type="button" data-tv-stand>Levantar do sofá</button></div>';
+ tv.innerHTML='<div class="lc-tv-heading">TPA Online · Volume no leitor</div><div class="lc-tv-player"></div><div class="lc-tv-controls"><button type="button" data-tv-off>Desligar TV</button><button type="button" data-tv-stand>Levantar do sofá</button></div>';
  document.body.append(tv);const ecran=tv.querySelector(".lc-tv-player");let leitor=null;
  function desligarTV(){
   if(leitor){leitor.remove();leitor=null}
@@ -69,7 +69,7 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
   if(!casa||tv.open||ocupado)return;
   if(postura?.tipo!=="sentado"&&!sentar())return;
   limpar();leitor=document.createElement("iframe");leitor.title="TPA Online — leitor oficial Kick";leitor.allow="autoplay; fullscreen; picture-in-picture";leitor.allowFullscreen=true;leitor.referrerPolicy="strict-origin-when-cross-origin";
-  leitor.src="https://player.kick.com/tpaonline?autoplay=true&muted=true";
+  leitor.src="https://player.kick.com/tpaonline?autoplay=true&muted=false";
   ecran.append(leitor);
   try{tv.showModal();document.body.classList.add("lc-tv-ativa")}catch(e){desligarTV();saida.textContent="Não foi possível abrir a televisão."}
  }
