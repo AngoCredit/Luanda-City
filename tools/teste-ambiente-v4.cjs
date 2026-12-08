@@ -38,7 +38,7 @@ const fetch=async u=>{
  return {ok:true,arrayBuffer:async()=>arrayBuffer(b)};
 };
 const ctx=vm.createContext({console,fetch,AbortSignal,TextDecoder,ArrayBuffer,Float32Array,DataView,Uint8Array});
-for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
+for(const p of ['rua-modelos.js','postes.js','vegetacao-v4.js','materiais-v4.js','mar-v4.js'])vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),ctx,{filename:p});
 async function main(){
  await vm.runInContext('Promise.all([carregarMoradiasBlenderV4(),carregarCaoV4()])',ctx);
  const frames=vm.runInContext('caoV4Frames',ctx);
@@ -82,6 +82,14 @@ async function main(){
   for(const name of names){const bytes=png(b,name),d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);assert.equal(d.getUint32(16),256);assert.equal(d.getUint32(20),256);}
  }
  console.log('OK 604 mapped trees, LOD, five embedded textures');
+ const sea=vm.runInContext('criarMarV4',ctx)(gl,0);await sea.ready;
+ assert(sea.desenhar(0,0,0,1,true,false));assert.equal(draws.at(-1),13848);
+ const before=uploads.at(-1);
+ assert(sea.desenhar(0,0,500,1,true,false));const after=uploads.at(-1);
+ assert(after.some((v,i)=>v!==before[i]));
+ for(let i=1;i<after.length;i+=3)assert(after[i]>=-.54&&after[i]<=-.26);
+ assert(!sea.desenhar(0,0,500,0,true,false));assert(!sea.desenhar(0,0,500,1,true,true));
+ console.log('OK Blender ocean morph animation and fallback');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
  console.log('OK inline JavaScript syntax');
