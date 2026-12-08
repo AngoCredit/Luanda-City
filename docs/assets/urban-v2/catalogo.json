@@ -1,0 +1,114 @@
+{
+  "source": "luanda_urban_assets_v2(1).blend",
+  "source_sha256": "cae5e2f15e4f10c9c560984c8fcf4d49c8e83d5fb1e75d9dfed8fbe8620386d9",
+  "encoding": "gzip/base64: u16 count; u8 type, u8 material, int16-mm coords; type0 box, 1..6 signed planar rect, 7 triangle",
+  "palette": [
+    [
+      0.686685,
+      0.571125,
+      0.386429
+    ],
+    [
+      0.262251,
+      0.496933,
+      0.597202
+    ],
+    [
+      0.226966,
+      0.467784,
+      0.361307
+    ],
+    [
+      0.693872,
+      0.351533,
+      0.258183
+    ],
+    [
+      0.386429,
+      0.417885,
+      0.439657
+    ],
+    [
+      0.768151,
+      0.73791,
+      0.630757
+    ],
+    [
+      0.039546,
+      0.171441,
+      0.40724
+    ],
+    [
+      0.022174,
+      0.031896,
+      0.040915
+    ],
+    [
+      0.064803,
+      0.124772,
+      0.168269
+    ],
+    [
+      0.283149,
+      0.48515,
+      0.584078
+    ],
+    [
+      0.381326,
+      0.386429,
+      0.371238
+    ],
+    [
+      0.093059,
+      0.116971,
+      0.132868
+    ],
+    [
+      0.520996,
+      0.099899,
+      0.059511
+    ],
+    [
+      0.059511,
+      0.076185,
+      0.095307
+    ],
+    [
+      0.814847,
+      0.791298,
+      0.715693
+    ],
+    [
+      0.896269,
+      0.871367,
+      0.799103
+    ],
+    [
+      0.174647,
+      0.084376,
+      0.046665
+    ],
+    [
+      0.791298,
+      0.48515,
+      0.066626
+    ]
+  ],
+  "models": {
+    "residencia_popular_01": {
+      "triangles": 220,
+      "sha256": "3194f845a856da3d9455b575b79230672a51c6a177b2a4ffea1bad24249f248a",
+      "data": "H4sIAAAAAAAC/12RMWsUURDHZ+/ezb7N3G0ixlRBaxtBC7+AhXCkCVyiwYNYB7FYrAWbs/BIaWERCBxELvkAIqRZDJjGQPwALkGbNBY+sh63Ud8wN77VZpb//837/efN3gWYW/4BcHrxtT2EWwnMHVYAbXuvOYQnbYADN4Q3ZY8GlCGkby+fQoYPGytJjrDw8/I15Ggblf2GcOVa9Nyc46Pog2nGkN4ub5oMN6df4hxbNiu3zBFen+7ER9hKsvIlfvRq7GsrvTPZMse4OdmJj32CKdHfG05XjfWUXcOUEyuUM8OUbSuUM8OUbSuUXWTKJxTKM8OUygql726Yd9WBe2B7UcNuuMdmUm24JXs1aiTr7jNOqnV3gV6la/7s+681f7b8G9IlVzVf+Xv3zYsI0h4xZURMieweMWWPmBIlY2LKmJgSpfvElH0SSo+Yck5MiaHvBpTjiLgCvE9zFK9bsuqWfNIttU9O/vVECSHuCKPeXfeUyt7ifLfsu4Kkyl31eJbF+cATFfqEV5AmxR1NLGaVM4LH1MFfT3MlTz1RYT7+qhdmUTXbVae+pfoOVIU+vjWigqTqDlTpLPXc0Ce8Iuy+o4nFrHJG8PSPiqe5+g6d7P93BC/Mokpm+ANvD/4bngMAAA=="
+    },
+    "residencia_intermedia_01": {
+      "triangles": 288,
+      "sha256": "92e91a2fcbe0102a3c1fa6530693c3f34e420fd3b0af378ca2762476ab969057",
+      "data": "H4sIAAAAAAAC/zXNTytEURjH8efec+eZc5x7bzSx0JTyAmahSbHSKKRZWFyGTPECZHG3QlI2Zi1ZKKUICyvdFGmisJjFKK+AjcLC6c5Mjj/ncbM59e3X8zm9AG3ZD4B6/ORWICeg7UIDuHyYVWDBBftEVWCnEcgNGSL4h1+LEOK0XRRVhPbm1xZUkduaPyN0dForzgvOWtcOS4O/HJdYiBk9wKuY4pfxNrvB+mczfYMpcRkv4a2pXfOm/L7WNrvDuVYzfWd+mIjz5m5IrzKeBm8kLvMQx/UZfzPmKyNzXSRmziGzIBIz55BZEIm5h2TWMDGvGJmnIjHPGJnnIjHLqseJ9Ikq8cCy+Yyad1p6RnXxjGWLKfWALT2lYjTlT5rt/XvSbNkf8LuUZpvmbtRZs8APJCn7khSLH0hSDiQpljiSpBxJUiz/WJJyLBMlkKS8yD/FG1Mbsr8RyUH3EakG3QAjmff+i7a8FzWSihr3Ku8FZuuXVLRR7euiCLHMaqJb/AJrd3uC3gEAAA=="
+    },
+    "residencia_premium_01": {
+      "triangles": 420,
+      "sha256": "1907a45d578681f022dfafc645be31837f0b05059f8e42d83565885bb5ca4d4c",
+      "data": "H4sIAAAAAAAC/zXSMWgTURjA8Xd5ly/v5V2uyRUvS0BwzJChSNFBkHawg1SHa2pV0MVJEcmomGIdvcFFKQqCIFbSDnYpGdoi0Ugi4pCCo1OFtCAdfL3LkdfW9+XhcvDn4/s9PrgJQrKlv4T0ol0nJBVOsluKEIdN05Dcc0h6TYbkVRwIz68BcT8c3Sc1uJa6zFtA8oOjl6QFLKXYbyCFU1bd3ocb1hebZoj7OJqnNRhX51kL0mw7WqZt6A0HmTak+Xb0CDq63uhv2p1IlmkXbiWDTFe/cDU6q/cuqkXKtPKHovKUG6ViozLFjVKxUZniRnkLqPwAo3yiqHzkRrkpT9tNtSbnWWCl2IK8bSdqQfps3ErxqtyBRFVlBLrcOT07OJ7Ts9IJcX2p6DO9d8l+YhE3EKi8E6hYbEWgsiJQsXhDoNIQqFjuqkBlVRglEKjsC6N0oj2nBs9V7OFFPC7n2nBFbXh4EY938h1dUR4vepGUc134nGx4eNHr6Kve21KFHF70gKJyjhtlnaISM6OsU1RiZpQLgMpdMMo0ReUON8rS8LuoQd2edR4yIpaG4ViZ1e3eGNav4awzw4QKR7V7hFU4NrV3glUkpg4srFLK1CHFOmOPyq0ehvp/uR55vtSvv+dYjeyocjPS8yfjptj0f45q0w+gKfrF/4WzfrEZm2rG32S/GOjZpMDCWQD/AGxf66O+AgAA"
+    }
+  }
+}
