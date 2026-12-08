@@ -8,6 +8,22 @@
   if(!setores.has(id))setores.set(id,[]);
   setores.get(id).push(k)
  }
+ // Optional Blender export. Keep the existing renderer until a valid mesh arrives.
+ let posteBlender=null,versao=0,versaoAtual=-1,verticesBlender=0;
+ const malhaBlender=gl.createBuffer();
+ void (async()=>{
+  try{
+   const res=await fetch('assets/ambiente-v2/poste_urbano.bin',{signal:AbortSignal.timeout(6000)});
+   if(!res.ok)return;
+   const bytes=await res.arrayBuffer();
+   if(!bytes.byteLength||bytes.byteLength%72||bytes.byteLength>1440000)return;
+   const dados=new Float32Array(bytes);
+   for(let i=0;i<dados.length;i+=6){
+    if(!dados.subarray(i,i+6).every(Number.isFinite)||Math.abs(dados[i])>3||dados[i+1]<-.1||dados[i+1]>10||Math.abs(dados[i+2])>3||dados.subarray(i+3,i+6).some(v=>v<0||v>1))return;
+   }
+   posteBlender=dados;versao++;
+  }catch{}
+ })();
  const tex=gl.createTexture(),malha=gl.createBuffer(),origem=gl.getUniformLocation(prog,'origemLuzes');
  const emissao=gl.getUniformLocation(prog,'emissivo');
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -17,9 +33,10 @@
  let centroX=Infinity,centroZ=Infinity,corpos=0,lentes=0;
  function atualizar(x,z){
   const cx=Math.round(x/48)*48,cz=Math.round(z/48)*48;
-  if(cx===centroX&&cz===centroZ)return;
+  if(cx===centroX&&cz===centroZ&&versaoAtual===versao)return;
+  versaoAtual=versao;
   centroX=cx;centroZ=cz;
-  const ox=cx-192,oz=cz-192,pixels=new Uint8Array(128*128),metal=[],vidro=[];
+  const ox=cx-192,oz=cz-192,pixels=new Uint8Array(128*128),metal=[],vidro=[],blender=[];
   function caixa(lista,x,y,z,w,h,d){
    const pts=[[-w,0,-d],[w,0,-d],[w,0,d],[-w,0,d],[-w,h,-d],[w,h,-d],[w,h,d],[-w,h,d]];
    for(const i of [0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7,4,5,6,4,6,7,0,3,2,0,2,1]){
@@ -34,8 +51,16 @@
      const a=dados.getUint8(k+4)*Math.PI/128,mapeado=dados.getUint8(k+5);
      const dx=mapeado?0:1.75*Math.sin(a),dz=mapeado?0:1.75*Math.cos(a);
      if(!mapeado){
-      caixa(metal,px,.18,pz,.105,7,.105);
-      caixa(metal,px+dx/2,7.05,pz+dz/2,Math.abs(dx/2)+.08,.14,Math.abs(dz/2)+.08);
+      if(posteBlender){
+       const c=Math.cos(a),s=Math.sin(a);
+       for(let i=0;i<posteBlender.length;i+=6){
+        const [u,h,v,r,g,b]=posteBlender.subarray(i,i+6);
+        blender.push(px+u*c+v*s,h+.03,pz-u*s+v*c,r,g,b);
+       }
+      }else{
+       caixa(metal,px,.18,pz,.105,7,.105);
+       caixa(metal,px+dx/2,7.05,pz+dz/2,Math.abs(dx/2)+.08,.14,Math.abs(dz/2)+.08);
+      }
       caixa(vidro,px+dx,6.93,pz+dz,.42,.18,.35)
      }
      const u=(px+dx-ox)/3-.5,v=(pz+dz-oz)/3-.5;
@@ -48,10 +73,17 @@
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,128,128,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
   gl.activeTexture(gl.TEXTURE0);gl.uniform2f(origem,ox,oz);
+  verticesBlender=blender.length/6;
+  gl.bindBuffer(gl.ARRAY_BUFFER,malhaBlender);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(blender),gl.STATIC_DRAW);
   corpos=metal.length/3;lentes=vidro.length/3;
   gl.bindBuffer(gl.ARRAY_BUFFER,malha);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(metal.concat(vidro)),gl.STATIC_DRAW)
  }
  function desenhar(luz){
+  if(verticesBlender){
+   gl.bindBuffer(gl.ARRAY_BUFFER,malhaBlender);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);
+   gl.enableVertexAttribArray(col);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
+   gl.drawArrays(gl.TRIANGLES,0,verticesBlender);
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER,malha);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
   gl.disableVertexAttribArray(col);gl.vertexAttrib3f(col,.22,.24,.25);gl.drawArrays(gl.TRIANGLES,0,corpos);
   gl.uniform1f(emissao,luz<.8?1.5:0);gl.vertexAttrib3f(col,1,.82,.48);gl.drawArrays(gl.TRIANGLES,corpos,lentes);
