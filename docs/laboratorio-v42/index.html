@@ -5,12 +5,12 @@
 *{box-sizing:border-box}body{margin:0;background:#101b22;color:#eef3f6;font:15px system-ui}header{padding:12px 16px}h1{font-size:20px;margin:0}p{margin:6px 0;color:#b9c9d0}button,select{font:inherit;background:#253b45;color:white;border:1px solid #718a91;padding:9px;border-radius:6px}canvas{width:100%;height:65vh;display:block;background:#9fc4d8;touch-action:none}nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;align-items:center}output{padding:8px 16px;display:block}small{padding:12px 16px;display:block;color:#b9c9d0}button[data-key]{min-width:52px;touch-action:none}button[aria-pressed=true]{background:#496b58}
 </style>
 <header><h1>LUANDA CITY · V4.2</h1><p>Laboratório jogável de relevo real — não altera contas, missões ou o jogo principal.</p></header>
-<nav><label>Setor <select id="zona"><option value="marginal">Marginal</option><option value="talatona">Talatona</option></select></label><button id="mode" aria-pressed="false">A pé</button><button id="reset">Repor posição</button><label>Câmara <input id="camera" type="range" min="0" max="360" value="35"></label></nav>
+<nav><label>Setor <select id="zona"><option value="marginal">Marginal</option><option value="talatona">Talatona</option></select></label><button id="mode" aria-pressed="false">A pé</button><button id="reset">Repor posição</button><label>Câmara <input id="camera" type="range" min="0" max="360" value="35"></label><label>Modelo <select id="modelo"><option value="">Terreno cartográfico</option></select></label></nav>
 <canvas aria-label="Terreno 3D jogável"></canvas>
 <nav aria-label="Movimento"><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></nav>
 <output id="estado" aria-live="polite">A carregar modelos...</output>
 <small>WASD / setas ou botões táteis. A viatura de teste só circula nas superfícies rodoviárias. Edifícios cartográficos aproximados, sem interiores. Copernicus GLO-30 / OpenStreetMap ODbL. Os modelos de personagem e veículo são marcadores de teste.</small>
-<script src="terreno-v42-runtime.js"></script><script src="piso.js"></script>
+<script src="../carro-glb.js?revisao=2"></script><script src="mostruario-urbano.js"></script><script src="terreno-v42-runtime.js"></script><script src="piso.js"></script>
 <script>
 (async()=>{
  const $=s=>document.querySelector(s),canvas=$('canvas'),status=$('#estado'),gl=canvas.getContext('webgl',{antialias:true});
@@ -43,7 +43,30 @@
   }
   return {candidates,road:(x,z)=>(grid.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]).some(t=>inside(t,x,z))};
  }
- let roads=null;
+ let roads=null,recinto=null;
+ const mostruario=criarMostruarioUrbano(load),seletor=$('#modelo');
+ const nomes=['Residência popular','Residência intermédia','Residência premium','Edifício baixo',
+  'Edifício médio','Torre residencial','Supermercado','Café','Hamburgueria','Posto policial',
+  'Parque de estacionamento','Moradia Talatona 1','Moradia Talatona 2'];
+ void mostruario.catalogo().then(assets=>{
+  for(const [i,asset] of assets.entries())seletor.add(new Option(nomes[i],asset.id));
+  seletor.onchange=()=>mostrarModelo(assets.find(asset=>asset.id===seletor.value)).catch(erroModelo);
+ }).catch(erroModelo);
+ function erroModelo(e){status.textContent=e.message;console.error(e);}
+ function spawnModelo(){
+  const [x,,z]=recinto.entrada??[0,0,13];
+  state={x,y:0,z:z+3,angle:Math.PI,pitch:0};
+ }
+ async function mostrarModelo(asset){
+  if(!asset)return zone($('#zona').value);
+  const ticket=++sequence;loading=true;state=null;status.textContent='A carregar modelo…';
+  const malha=await mostruario.ler(asset);
+  if(ticket!==sequence)return;
+  recinto=recintoMostruario(asset);
+  car=false;$('#mode').disabled=true;$('#mode').textContent='A pé';$('#mode').setAttribute('aria-pressed','false');
+  groundN=upload(ground,recinto.piso);buildingN=upload(buildings,malha);
+  spawnModelo();loading=false;
+ }
  function allowed(x,z){if(!current)return false;const [a,b]=current.origin;return x>a+1&&x<a+1999&&z>b+1&&z<b+1999&&piso.livre(x,z)&&(!car||roads.road(x,z));}
  function spawn(){
   const target=current.key==='-1_0'?[-250,350]:[-4332,12474];
@@ -53,7 +76,7 @@
  async function zone(name){
   const ticket=++sequence;loading=true;state=null;status.textContent='A carregar setor...';const config=configs[name];
   const [g,b]=await Promise.all([load(name+'-terreno-v42.glb'),load(config.key+'.bin')]);if(ticket!==sequence)return;
-  current=config;
+  current=config;recinto=null;$('#mode').disabled=false;
   const d=new DataView(g),n=d.getUint32(12,true),start=28+n;
   if(d.getUint32(0,true)!==0x46546c67||d.getUint32(8,true)!==g.byteLength||start>g.byteLength)throw Error('GLB inválido');
   const j=JSON.parse(new TextDecoder().decode(new Uint8Array(g,20,n))),out=[];
@@ -88,21 +111,27 @@
  for(const key of ['keydown','keyup'])window.addEventListener(key,e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();if(key==='keydown')keys.add(e.code);else keys.delete(e.code);}});
  window.addEventListener('blur',()=>keys.clear());
  for(const b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));}
- $('#zona').onchange=()=>zone($('#zona').value).catch(e=>{status.textContent=e.message;});
+ $('#zona').onchange=()=>{seletor.value='';zone($('#zona').value).catch(erroModelo);};
  $('#mode').onclick=()=>{car=!car;$('#mode').textContent=car?'Viatura':'A pé';$('#mode').setAttribute('aria-pressed',String(car));if(state&&!allowed(state.x,state.z))spawn();};
- $('#reset').onclick=()=>{if(!loading&&roads)spawn();};
+ $('#reset').onclick=()=>{if(!loading){if(recinto)spawnModelo();else if(roads)spawn();}};
  let previous=0;
  function frame(t){
   const dt=Math.min(.05,Math.max(0,(t-previous)/1000));previous=t;
   if(state&&!loading){
    const a=Number($('#camera').value)*Math.PI/180,dx=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')),dz=Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
-   if(dx||dz)state=terrain.mover(state,dx*Math.cos(a)+dz*Math.sin(a),dz*Math.cos(a)-dx*Math.sin(a),dt,car?12:3.5,allowed);
+   if(dx||dz){
+    const u=dx*Math.cos(a)+dz*Math.sin(a),v=dz*Math.cos(a)-dx*Math.sin(a);
+    if(recinto){
+     const passo=3.5*dt/Math.hypot(u,v),x=state.x+u*passo,z=state.z+v*passo;
+     if(recinto.livre(x,z))state={...state,x,z,angle:Math.atan2(u,v)};
+    }else state=terrain.mover(state,u,v,dt,car?12:3.5,allowed);
+   }
    const w=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,1.5)),h=Math.round(canvas.clientHeight*Math.min(devicePixelRatio,1.5));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
    gl.viewport(0,0,w,h);gl.clearColor(.62,.77,.85,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform3f(center,state.x,state.y+1,state.z);gl.uniform2f(angle,Math.sin(a),Math.cos(a));gl.uniform1f(aspect,w/Math.max(1,h));gl.uniform1f(dist,car?26:19);
    draw(ground,groundN);draw(buildings,buildingN);draw(actor,marker());
-   status.textContent=(car?'Viatura':'A pé')+' · '+state.y.toFixed(2)+' m · X '+state.x.toFixed(2)+' / Z '+state.z.toFixed(2)+' · declive '+((Math.tan(state.pitch??0))*100).toFixed(1)+'%';
-   window.laboratorioV42={...state,groundN,buildingN,car,ready:true};
+   status.textContent=recinto?(recinto.pertoDaPorta(state.x,state.z)?'Porta da residência · interior disponível no jogo principal':'Mostruário · '+seletor.selectedOptions[0].textContent):(car?'Viatura':'A pé')+' · '+state.y.toFixed(2)+' m · X '+state.x.toFixed(2)+' / Z '+state.z.toFixed(2)+' · declive '+((Math.tan(state.pitch??0))*100).toFixed(1)+'%';
+   window.laboratorioV42={...state,groundN,buildingN,car,modelo:recinto?seletor.value:null,ready:true};
   }
   requestAnimationFrame(frame);
  }
