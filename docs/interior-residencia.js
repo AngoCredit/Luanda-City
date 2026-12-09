@@ -114,11 +114,14 @@ function criarInteriorResidencia({gl,prog,pos,col,loc,canvas,telefone,abrirMobil
   finally{if(g===geracao){ocupado=false;escuro.classList.remove("ativa")}}
  }
  function opcoes(){
+  if(casa.visita&&postura)return [["Levantar",levantar]];
   if(postura?.tipo==="sentado")return [["Descansar (+25 de saúde)",()=>recuperar()],["Assistir TPA Online",ligarTV],["Levantar",levantar]];
   if(postura?.tipo==="deitado")return [["Dormir (+25 de saúde)",()=>recuperar(true)],["Levantar",levantar],["Guardar posição",guardarAqui]];
   const p=perto();if(!p)return [];
   if(p.id==="sofa")return [[p.rotulo,sentar],["Sentar e assistir TPA",ligarTV]];
   if(p.id==="tv")return [[p.rotulo,ligarTV]];
+  if(casa.visita&&p.id==="bed")return [[p.rotulo,deitar]];
+  if(casa.visita&&p.id==="wardrobe")return [];
   if(p.id==="bed")return [[p.rotulo,deitar],["Dormir (+25 de saúde)",()=>{if(deitar())void recuperar(true)}],["Guardar posição",guardarAqui]];
   if(p.id==="wardrobe")return [[p.rotulo,()=>{limpar();abrirRoupa()}]];
   return [[p.rotulo,sair]];

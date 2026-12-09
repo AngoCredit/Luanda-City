@@ -10,7 +10,7 @@
 <nav aria-label="Movimento"><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></nav>
 <output id="estado" aria-live="polite">A carregar modelos...</output>
 <small>WASD / setas ou botões táteis. A viatura de teste só circula nas superfícies rodoviárias. Edifícios cartográficos aproximados, sem interiores. Copernicus GLO-30 / OpenStreetMap ODbL. Os modelos de personagem e veículo são marcadores de teste.</small>
-<script src="../carro-glb.js?revisao=2"></script><script src="mostruario-urbano.js"></script><script src="terreno-v42-runtime.js"></script><script src="piso.js"></script>
+<script src="../carro-glb.js?revisao=2"></script><script src="../modelos-urbanos.js"></script><script src="terreno-v42-runtime.js"></script><script src="piso.js"></script>
 <script>
 (async()=>{
  const $=s=>document.querySelector(s),canvas=$('canvas'),status=$('#estado'),gl=canvas.getContext('webgl',{antialias:true});
@@ -44,7 +44,8 @@
   return {candidates,road:(x,z)=>(grid.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]).some(t=>inside(t,x,z))};
  }
  let roads=null,recinto=null;
- const mostruario=criarMostruarioUrbano(load),seletor=$('#modelo');
+ const srgb=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;
+ const mostruario=criarMostruarioUrbano(load,'../assets/urban-v21/',srgb),seletor=$('#modelo');
  const nomes=['Residência popular','Residência intermédia','Residência premium','Edifício baixo',
   'Edifício médio','Torre residencial','Supermercado','Café','Hamburgueria','Posto policial',
   'Parque de estacionamento','Moradia Talatona 1','Moradia Talatona 2'];
