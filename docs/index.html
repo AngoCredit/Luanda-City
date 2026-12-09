@@ -111,7 +111,7 @@
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
-<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=2"></script><script src="modelos-urbanos.js"></script>
+<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=2"></script><script src="modelos-urbanos.js"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
 <script src="protagonista.js?revisao=6"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=5"></script><script src="som-cidade.js?revisao=2"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
@@ -129,6 +129,7 @@ async function abrir(){
  const response=await fetch('modelo.glb?revisao=2');if(!response.ok)throw Error('Modelo indisponível');
  const file=await response.arrayBuffer(),n=new DataView(file).getUint32(12,true);
  const model=JSON.parse(new TextDecoder().decode(new Uint8Array(file,20,n)));
+ substituirVolumesMonumentos(file,28+n,model);
  const piso=criarPiso();piso.centro(file,28+n,model);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(file,28+n),gl.STATIC_DRAW);
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
@@ -430,6 +431,7 @@ async function abrir(){
  const a=model.accessors[p.attributes.POSITION],v=model.bufferViews[a.bufferView],c=model.accessors[p.attributes.COLOR_0];
  return {building:p.building,count:a.count,offset:v.byteOffset||0,stride:v.byteStride,co:c.byteOffset||0};});
  const pos=gl.getAttribLocation(prog,'pos'),col=gl.getAttribLocation(prog,'col');gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
+ const monumentos=criarMonumentos(gl,pos,col);
  const region=await (await fetch('regiao/regiao.json?revisao=2')).json();
  const panoramaVoo=criarPanoramaVoo(gl,prog,pos,col,region.bounds);
  const jetpack=criarJetpackVoo(gl,loc,pos,col);
@@ -484,7 +486,10 @@ picker.onchange=()=>{
  irLocal.onclick=async()=>{
   if(entrega?.ativo||rua?.conduzindo||servicos?.passageiro){note('Sai da viatura ou termina a viagem primeiro.');return}
   const lugar=locais.find(p=>p.osm===picker.value);
-  const visita=pontosVisitaTalatona.get(picker.value);
+  const monumento=acessosMonumentos[lugar?.osm];
+  const visita=pontosVisitaTalatona.get(picker.value)??(monumento&&{
+   ponto:monumento.ponto,rumo:Math.atan2(monumento.fachada[0]-monumento.ponto[0],monumento.fachada[1]-monumento.ponto[1])
+  });
   const ponto=visita?.ponto??(lugar?[lugar.x,lugar.z]:region.places[picker.value]);
   if(!ponto)return;
   irLocal.disabled=true;
@@ -494,7 +499,7 @@ picker.onchange=()=>{
    const destino=ruaProxima?[ruaProxima.x,ruaProxima.z]:ponto;
    [x,z]=destino;
    if(rua?.ativo)rua.transportar({x,z,angle:visita?.rumo??yaw+Math.PI});
-   else if(walking)go(destino);
+   else if(walking){go(destino);if(visita)yaw=visita.rumo+Math.PI}
    else h=visita?44:lugar?160:region.detail_views?.[picker.value]??650;
    await updateTiles(true);
    telefone.close();canvas.focus();
@@ -1096,7 +1101,7 @@ function drawPeople(ocultarJogador=false){
   return alturaMobilia(x,z,.25)===0
  }
  function alturaMobilia(x,z,margem=0){
-  if(!piso.livre(x,z)||moradiasTalatona.colisao(x,z,margem))return Infinity;
+  if(!piso.livre(x,z)||monumentos.altura(x,z,margem)>0||moradiasTalatona.colisao(x,z,margem))return Infinity;
   for(const casa of fachadasResidencias.values()){
    if(colisaoLuxoTalatona(casa,x,z,margem))return Infinity;
    const dx=x-casa.x,dz=z-casa.z;
@@ -1980,7 +1985,7 @@ function drawPeople(ocultarJogador=false){
   panoramaVoo.carregar();
   const limite=limiteAltitudeVoo();
   if(vertical!==0||(destinoAltitude>0&&altitudeVoo>=Math.min(destinoAltitude,limite)))destinoAltitude=null;
-  const aterrar=destinoAltitude===0,telhado=piso.telhado(x,z);
+  const aterrar=destinoAltitude===0,telhado=Math.max(piso.telhado(x,z),monumentos.altura(x,z));
   const velocidadeVertical=36+Math.min(1900,altitudeVoo*.29);
   // A subida e a aterragem automáticas usam tempo real limitado.
   const passoCeu=dt>0?Math.min(.25,Math.max(0,(t-instanteVooAnterior)/1000)):0;
@@ -2008,7 +2013,7 @@ function drawPeople(ocultarJogador=false){
    const passo=movimentoVoo(dx,dz,referenciaVoo,altitudeVoo,dt);
    const px=x+passo.x,pz=z+passo.z;
    if(px>=oesteVista&&px<lesteVista&&pz>=norteVista&&pz<sulVista&&
-      altitudeVoo>Math.max(0,piso.telhado(px,pz))+.55){x=px;z=pz}
+      altitudeVoo>Math.max(0,piso.telhado(px,pz),monumentos.altura(px,pz))+.55){x=px;z=pz}
    const rumo=Math.atan2(passo.x,passo.z);
    if(dt>0){
     passadaVida.parar(rumo);
@@ -2074,7 +2079,7 @@ function drawPeople(ocultarJogador=false){
   const dx=Math.sin(yaw)*Math.cos(angle),dz=Math.cos(yaw)*Math.cos(angle);
   for(let d=2;d<alvoDistancia;d+=1.3){
    const px=x+dx*d,pz=z+dz*d;
-   if(voo?piso.telhado(px,pz)>altitudeVoo+Math.sin(angle)*d:piso.edificio(px,pz)){alvoDistancia=Math.max(2,d-.5);break}
+   if(voo?Math.max(piso.telhado(px,pz),monumentos.altura(px,pz))>altitudeVoo+Math.sin(angle)*d:piso.edificio(px,pz)||monumentos.altura(px,pz)>0){alvoDistancia=Math.max(2,d-.5);break}
   }
  }
  const mistura=emJogo&&!topView&&!rua.cinematica?1-Math.exp(-tempo*14):1;
@@ -2113,7 +2118,7 @@ function drawPeople(ocultarJogador=false){
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);gl.uniform1f(variacaoUniform,.27);for(const a of draw){gl.uniform1f(fachadaUniform,derivados&&a.building?4:0);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}gl.uniform1f(fachadaUniform,0);desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
- desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);luzesMissoes.desenhar(marcadoresMissoes,x,z,t);requestAnimationFrame(frame)}
+ monumentos.desenhar(x,z);desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);luzesMissoes.desenhar(marcadoresMissoes,x,z,t);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent=modoToque.matches?'Joystick para andar · Arrasta o cenário para controlar a câmara':'WASD para andar · J para voar · Espaço/Q para subir/descer · C para agachar · H para capoeira · Enter para falar';requestAnimationFrame(frame);
  acessoInicial.pronto({
   visitante: entrarRua,
