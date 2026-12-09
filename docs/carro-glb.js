@@ -1,4 +1,4 @@
-function empacotarCarroGlb(bytes){
+function lerMalhasGlb(bytes){
  const dados=new DataView(bytes);
  if(dados.byteLength<28||dados.getUint32(0,true)!==0x46546c67||dados.getUint32(4,true)!==2||
     dados.getUint32(8,true)!==dados.byteLength)throw Error('GLB inválido.');
@@ -52,6 +52,11 @@ function empacotarCarroGlb(bytes){
  }
  for(const i of g.scenes[g.scene??0].nodes)lerNo(i,identidade,0);
  if(total<3||totalIndices<3)throw Error('O GLB não contém triângulos.');
+ return {pecas,minimo,maximo,total,totalIndices,identidade};
+}
+
+function empacotarCarroGlb(bytes){
+ const {pecas,minimo,maximo,total,totalIndices,identidade}=lerMalhasGlb(bytes);
  const escala=Math.min(2.16/(maximo[0]-minimo[0]),2.8/(maximo[1]-minimo[1]),4.48/(maximo[2]-minimo[2]));
  if(!Number.isFinite(escala)||escala<=0)throw Error('Dimensões inválidas.');
  const x0=(maximo[0]+minimo[0])/2,z0=(maximo[2]+minimo[2])/2;

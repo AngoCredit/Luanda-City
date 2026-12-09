@@ -27,3 +27,13 @@ Dados © colaboradores do OpenStreetMap, disponíveis sob ODbL 1.0. O recorte ca
 O pavimento da missão usa [Asphalt 04, da Poly Haven](https://polyhaven.com/a/asphalt_04), disponibilizado sob [CC0](https://polyhaven.com/license).
 
 O painel em /admin.html usa Supabase Auth. Os convites ficam no esquema privado luanda_gestao e só se convertem em acesso após confirmação do email. As definições são versionadas e o jogo lê a versão publicada no arranque. Ao acrescentar uma opção de gestão, implementar a validação na base de dados, o campo em docs/admin.js e o comportamento no módulo do jogo, mantendo os valores atuais como predefinições.
+
+## Mostruário urbano V2.1
+
+Abre [o laboratório jogável](docs/laboratorio-v42/index.html) e escolhe um modelo no seletor **Modelo**. Os 13 GLB foram exportados em metros a partir do script original. Gera-os novamente com Blender 5.3 a partir da raiz do projeto:
+
+```sh
+blender --background --python-exit-code 1 --python tools/luanda_urban_assets_v2_1.py -- --output <pasta-de-exportacao>
+```
+
+As duas moradias são exploráveis a pé numa cena de teste, com os portões abertos e colisões na casa, nos muros e na piscina. Os lotes de 22 × 22 m precisam de validação cartográfica antes de entrar no mundo principal. O catálogo, os preços e o interior do jogo principal conservam o comportamento atual.
