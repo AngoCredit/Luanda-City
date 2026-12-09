@@ -28,6 +28,10 @@ O pavimento da missão usa [Asphalt 04, da Poly Haven](https://polyhaven.com/a/a
 
 O painel em /admin.html usa Supabase Auth. Os convites ficam no esquema privado luanda_gestao e só se convertem em acesso após confirmação do email. As definições são versionadas e o jogo lê a versão publicada no arranque. Ao acrescentar uma opção de gestão, implementar a validação na base de dados, o campo em docs/admin.js e o comportamento no módulo do jogo, mantendo os valores atuais como predefinições.
 
+## Percurso pela Marginal e Baixa
+
+Em **Telemóvel → Roteiros → Marginal e Baixa**, escolhe **Iniciar percurso**. O GPS indica as aproximações rodoviárias à Fortaleza de São Miguel, aos Coqueiros, à Mutamba, ao Museu da Moeda e ao Palácio de Ferro. O próximo destino aparece ao chegar. As paragens do jogo usam pontos OpenStreetMap, com aproximações rodoviárias junto aos locais.
+
 ## Mostruário urbano V2.1
 
 Abre [o laboratório jogável](docs/laboratorio-v42/index.html) e escolhe um modelo no seletor **Modelo**. Os 13 GLB foram exportados em metros a partir do script original. Gera-os novamente com Blender 5.3 a partir da raiz do projeto:
