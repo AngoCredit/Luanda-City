@@ -36,4 +36,6 @@ Abre [o laboratório jogável](docs/laboratorio-v42/index.html) e escolhe um mod
 blender --background --python-exit-code 1 --python tools/luanda_urban_assets_v2_1.py -- --output <pasta-de-exportacao>
 ```
 
-As duas moradias são exploráveis a pé numa cena de teste, com os portões abertos e colisões na casa, nos muros e na piscina. Os lotes de 22 × 22 m precisam de validação cartográfica antes de entrar no mundo principal. O catálogo, os preços e o interior do jogo principal conservam o comportamento atual.
+No jogo WebGL principal, abre o telemóvel e vai às opções de navegação. Seleciona **Moradia Talatona 1** ou **Moradia Talatona 2** em **Ir para**. Entra a pé pelo portão pedonal e carrega em **E** junto à porta para visitar o interior comum. A visita está disponível também para visitantes do jogo.
+
+Os dois lotes de 22 × 22 m foram verificados contra a geometria existente do setor `-3_6`, incluindo o terreno, as vias, os edifícios e as demais superfícies. São pontos de visita do mapa. O catálogo de imóveis, os preços e as permissões de compra ou arrendamento conservam o comportamento atual.
