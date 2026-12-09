@@ -32,6 +32,12 @@ O painel em /admin.html usa Supabase Auth. Os convites ficam no esquema privado 
 
 Em **Telemóvel → Roteiros → Marginal e Baixa**, escolhe **Iniciar percurso**. O GPS indica as aproximações rodoviárias à Fortaleza de São Miguel, aos Coqueiros, à Mutamba, ao Museu da Moeda e ao Palácio de Ferro. O próximo destino aparece ao chegar. As paragens do jogo usam pontos OpenStreetMap, com aproximações rodoviárias junto aos locais.
 
+### Palácio de Ferro e Fortaleza de São Miguel
+
+Os dois exteriores substituem os volumes genéricos do mapa WebGL. Em **Telemóvel → Jogo → Ir para**, escolhe **Palácio de Ferro** ou **Fortaleza de São Miguel de Luanda** para chegar pela rua. Também podes seguir o percurso pela Marginal e Baixa.
+
+A implantação segue os contornos OpenStreetMap [408043157](https://www.openstreetmap.org/way/408043157) e [1124468591](https://www.openstreetmap.org/way/1124468591), sob ODbL. Os pormenores das malhas foram modelados a partir de referências públicas do [Palácio](https://welcometoangola.co.ao/directorio/palacio-de-ferro/) e da [Fortaleza](https://www.museuexea.org/fortificacoes/fortaleza-de-sao-miguel). As alturas, volumes secundários e acabamentos são aproximações. A visita é exterior.
+
 ## Mostruário urbano V2.1
 
 Abre [o laboratório jogável](docs/laboratorio-v42/index.html) e escolhe um modelo no seletor **Modelo**. Os 13 GLB foram exportados em metros a partir do script original. Gera-os novamente com Blender 5.3 a partir da raiz do projeto:
