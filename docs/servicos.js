@@ -1,4 +1,21 @@
-﻿function criarServicos({bases,locais,gps,posicao,transportar,emCarro,identidade,modelos,marcarParagem,bloqueios=()=>[]}){
+function paragensCandongueiro(bases,gps){
+ const redeParagens=new Map([
+  ['node/14416227717','Mutamba'],
+  ['node/14416227716','Maianga'],
+  ['node/2323308723','IMEL'],
+  ['node/2323260445','Jumbo'],
+  ['node/14421431102','Catetão'],
+  ['node/14421334979','Cassequel'],
+  ['node/1489657257','Triângulo'],
+  ['node/14416165382','Rocha Pinto']
+ ]);
+ return bases.filter(b=>redeParagens.has(b.osm)).map(base=>{
+  const ponto=gps.pontoRodoviario(base.x,base.z);
+  return ponto&&{...ponto,osm:base.osm,name:redeParagens.get(base.osm),local:{x:base.x,z:base.z}};
+ }).filter(Boolean);
+}
+
+function criarServicos({bases,paragens,locais,gps,posicao,transportar,emCarro,identidade,modelos,marcarParagem,bloqueios=()=>[]}){
  const tipos={
   policia:['Polícia','Patrulha atendida'],bombeiros:['Bombeiros','Assistência prestada'],
   agua:['Cisterna de água','Água entregue'],comida:['Takeaway','Refeição entregue'],
@@ -12,21 +29,9 @@
  const aviso=document.createElement('button');aviso.id='pedido-ativo';aviso.hidden=true;document.body.append(aviso);
  aviso.onclick=()=>{document.querySelector('#abrir-telefone').click();document.querySelector('#telefone [data-servicos]').click()};
  for(const [id,[nome]] of Object.entries(tipos))tipo.add(new Option(nome,id));
- const redeParagens=new Map([
-  ['node/14416227717','Mutamba'],
-  ['node/14416227716','Maianga'],
-  ['node/2323308723','IMEL'],
-  ['node/2323260445','Jumbo'],
-  ['node/14421431102','Catetão'],
-  ['node/14421334979','Cassequel'],
-  ['node/1489657257','Triângulo'],
-  ['node/14416165382','Rocha Pinto']
- ]);
- const paragens=bases.filter(b=>redeParagens.has(b.osm)).map(base=>{
-  const ponto=gps.pontoRodoviario(base.x,base.z);
-  return ponto&&{...ponto,osm:base.osm,name:redeParagens.get(base.osm)};
- }).filter(Boolean);
- const viagem=id=>['yango','heetch','candongueiro'].includes(id),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const viagem=id=>['yango','heetch','candongueiro'].includes(id);
+ const tipoViatura=id=>id==='candongueiro'?'taxi':viagem(id)?'sedan':id;
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let pedido=null,mensagem='',tempoUI=0;
  for(const p of paragens)origem.add(new Option(p.name,p.osm));
  function configurarDestinos(sugerir=false){
@@ -149,7 +154,7 @@
     const [x,z]=p.rota[p.i],dx=x-p.pos.x,dz=z-p.pos.z,len=Math.hypot(dx,dz);
     if(len<=.01){p.i++;continue}
     const f=Math.min(1,restantes/len);
-    const atual={...p.pos,tipo:viagem(p.tipo)?'taxi':p.tipo};
+    const atual={...p.pos,tipo:tipoViatura(p.tipo)};
     const proximo={...atual,x:p.pos.x+dx*f,z:p.pos.z+dz*f,angle:Math.atan2(dx,dz)};
     if(obstaculos.some(v=>bloqueiaViatura(atual,proximo,v)))break;
     Object.assign(p.pos,proximo);
@@ -168,11 +173,12 @@
  function desenhar(){
   if(!pedido||dist(pedido.pos,posicao())>800)return;
   const p=pedido;
-  if(viagem(p.tipo))modelos.taxi(p.pos);
+  if(p.tipo==='candongueiro')modelos.taxi(p.pos);
+  else if(viagem(p.tipo))modelos.car(p.pos,p.tipo==='yango'?[.64,.52,.33]:[.22,.31,.36]);
   else modelos.servico(p.pos,p.tipo);
-  modelos.escape({...p.pos,tipo:p.tipo==='candongueiro'?'taxi':p.tipo});modelos.flush()
+  modelos.escape({...p.pos,tipo:tipoViatura(p.tipo)});modelos.flush()
  }
- function veiculo(){return pedido?{...pedido.pos,tipo:viagem(pedido.tipo)?'taxi':pedido.tipo}:null}
+ function veiculo(){return pedido?{...pedido.pos,tipo:tipoViatura(pedido.tipo)}:null}
  configurarDestinos();atualizar();return {passo,desenhar,
   get veiculo(){return veiculo()},
   get disponivel(){return pedido?.fase==='espera'?veiculo():null},

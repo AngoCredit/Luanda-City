@@ -51,3 +51,7 @@ No jogo WebGL principal, abre o telemóvel e vai às opções de navegação. Se
 Os dois lotes de 22 × 22 m foram verificados contra a geometria existente do setor `-3_6`, incluindo o terreno, as vias, os edifícios e as demais superfícies. São pontos de visita do mapa. O catálogo de imóveis, os preços e as permissões de compra ou arrendamento conservam o comportamento atual.
 
 Os efeitos gravados de trânsito, margem, vento, motor e passos têm as fontes e licenças no [ficheiro de créditos do áudio](docs/assets/audio-cidade/CREDITOS.md).
+
+## Paragens de candongueiro
+
+Em **Telemóvel → Jogo → Ir para**, o grupo **Paragens de candongueiro** leva à Mutamba, Maianga, IMEL, Jumbo, Catetão, Cassequel, Triângulo e Rocha Pinto. As placas de jogo e os peões à espera são colocados junto aos pontos cartográficos publicados no OpenStreetMap. Para embarcar, usa **Telemóvel → Serviços → Candongueiro**. O serviço de candongueiro usa o Hiace azul e branco. Os pedidos de viatura privada usam carros ligeiros.
