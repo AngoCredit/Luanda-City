@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Luanda City · Grande Luanda</title>
-<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=5"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
+<link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=6"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=10">
 <link rel="stylesheet" href="minimapa.css?revisao=5"><link rel="stylesheet" href="guia.css"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=4"><link rel="stylesheet" href="residencias.css?revisao=2"><link rel="stylesheet" href="vida-urbana.css?revisao=5">
@@ -113,7 +113,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=2"></script><script src="modelos-urbanos.js"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=8"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=11"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=8"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=12"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -177,7 +177,7 @@ async function abrir(){
  }`));
  const fragmentoUrbano=(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
  uniform vec3 luzMissao;uniform sampler2D arteLocal;uniform float letreiro,agua,tempoMar,ondas,submerso,faixaCosteira,opacidadeEntidade;uniform vec4 margemMar;
- uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform sampler2D mapaLuzes;varying vec3 localCarro;
+ uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform vec3 posicaoCamera;uniform sampler2D mapaLuzes;varying vec3 localCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform sampler2D texturaV4;uniform float materialV4;uniform float v1Ativo;varying vec2 roupaUV,pesosRoupa;uniform vec4 tintaCamisa,tintaCalcas;
  ${derivados?`uniform sampler2D normalProtagonista;
  uniform float relevoProtagonista;
@@ -222,7 +222,14 @@ async function abrir(){
   float janela=smoothstep(mx-aa,mx+aa,cel.x)*(1.-smoothstep(1.-mx-aa,1.-mx+aa,cel.x))*smoothstep(my-aa,my+aa,cel.y)*(1.-smoothstep(sy-aa,sy+aa,cel.y));
   float detalhe=(1.-smoothstep(.10,.12,aa))*smoothstep(.35,.8,world.y);
   vec3 vidro=tipo<1.5?vec3(.19,.28,.31):tipo<2.5?vec3(.16,.29,.34):vec3(.13,.25,.35);
-  vidro+=vec3(.055+.08*cel.y);
+  vec3 olhar=normalize(posicaoCamera-world);
+  vec3 refletido=reflect(-olhar,normal);
+  float ceu=smoothstep(-.28,.45,refletido.y);
+  float angulo=1.-abs(dot(olhar,normal));
+  float brilho=.20+.58*angulo*angulo;
+  vidro=mix(vidro,mix(vec3(.30,.28,.23),vec3(.62,.75,.85),ceu),brilho*luzAmbiente);
+  float rebaixo=smoothstep(my,my+.11,cel.y)*(1.-smoothstep(sy-.055,sy,cel.y));
+  vidro*=mix(.67,1.,rebaixo);
   vec3 cor=mix(parede,mix(parede,vec3(.88,.87,.82),.62),mold*detalhe);
   cor=mix(cor,vidro,janela*detalhe);
   float montante=1.-smoothstep(.012,.035+aa,abs(cel.x-.5));
@@ -553,7 +560,7 @@ function mostrarTerritorio(t){
 }
 const aereo=criarTrafegoAereo(gl,pos,col),ambiente=criarAmbienteLuanda(canvas);
 const luzUniform=loc("luzAmbiente"),emissao=loc("emissivo");
- const fachadaUniform=loc("fachadaUrbana"),variacaoUniform=loc("variacaoUrbana");
+ const fachadaUniform=loc("fachadaUrbana"),variacaoUniform=loc("variacaoUrbana"),cameraUniform=loc("posicaoCamera");
  const estilosEdificios=[0xc79c84,0xc8b89c,0xb8afa3];
  function variacaoSetor(key){let a=2166136261;for(let i=0;i<key.length;i++)a=Math.imul(a^key.charCodeAt(i),16777619);return (a>>>0)/4294967296}
  gl.uniform1f(fachadaUniform,0);
@@ -1155,7 +1162,7 @@ function drawPeople(ocultarJogador=false){
  const redeDados=await rede.arrayBuffer(),costa=criarCosta(redeDados),fauna=criarFauna(gl,pos,col,costa);
  const estabelecimentos=await (await fetch("estabelecimentos.json")).json();
  const publicidade=await criarPublicidade(gl,prog,pos,col,estabelecimentos);
- const gps=criarGPS(redeDados,locais,region.places);
+ const gps=criarGPS(redeDados,locais,region);
  const guia=criarGuiaJogo(modoToque);
  const {dlg:telefone,registarAplicacao,abrirAplicacao}=criarTelemovel(gps.toggle,definicoes,guia.reiniciar);
  const marcarNaCidade=ponto=>{telefone.close();gps.marcar(ponto);gps.toggle()};
@@ -2121,6 +2128,9 @@ function drawPeople(ocultarJogador=false){
  gl.uniform1f(altura,alturaVisual);gl.uniform2f(center,centroX,centroZ);gl.uniform1f(distance,distanciaVisual);gl.uniform1f(aspect,w/y);
  gl.uniform1f(planoProximo,vistaAerea?Math.max(1,(distanciaVisual+altitudeVoo)/9200):primeiraPessoa?.065:1);gl.uniform1f(projecao,aberturaVisual);
  gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
+ const distanciaHorizontal=distanciaVisual*Math.cos(angle);
+ gl.uniform3f(cameraUniform,centroX+Math.sin(yaw)*distanciaHorizontal,
+  alturaVisual+Math.sin(angle)*distanciaVisual,centroZ+Math.cos(yaw)*distanciaHorizontal);
  luzes.atualizar(x,z,[...fachadasResidencias.values()]);if(!configuracaoCidade.mundo.postes)gl.uniform2f(loc("origemLuzes"),1e6,1e6);luzAtual=ambiente.passo();gl.uniform1f(luzUniform,luzAtual);aereo.passo(tempo,x,z,yaw);
  nomesOnline.hidden=vistaAerea&&vistaGeral>=.2;
  posicaoVoo.hidden=vistaGeral<.8;
