@@ -1,4 +1,4 @@
-function criarGPS(bytes,locais,regioes={}){
+function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSetor}){
  const view=new DataView(bytes),n=view.getUint32(0,true),xy=new Int16Array(bytes,4,n*2);
  const adj=new Array(n),passeios=new Array(n),cells=new Map(),vias=[],quadras=new Map(),vertices=new Map(),size=500;
  const key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
@@ -77,7 +77,22 @@ function criarGPS(bytes,locais,regioes={}){
  const mini=painel.querySelector('canvas'),miniCtx=mini.getContext('2d'),distanciaHud=painel.querySelector('small');
  let ultimaPintura=-Infinity,ultimaVista=null;
  let player={x:0,z:0},mission,car,rot=0,target=null,path=[],last=null,center=[0,0],scale=.6,drag=null;
- function choose(pt){path=[];pt={...pt};pt.x=Math.min(30000,Math.max(-14000,pt.x));pt.z=Math.min(30000,Math.max(-10000,pt.z));target=pt;last=null;updatePath();paint()}
+ const [oeste,norte,leste,sul]=bounds;
+ const setoresDisponiveis=new Set(tiles),fundoMapa=new Map();
+ function imagemMapa(chave){
+  if(fundoMapa.has(chave)){
+   const imagem=fundoMapa.get(chave);
+   fundoMapa.delete(chave);fundoMapa.set(chave,imagem);
+   return imagem;
+  }
+  const imagem=new Image();
+  imagem.onload=()=>paint();
+  imagem.src='regiao/mapa/'+chave+'.png';
+  fundoMapa.set(chave,imagem);
+  if(fundoMapa.size>64)fundoMapa.delete(fundoMapa.keys().next().value);
+  return imagem;
+ }
+ function choose(pt){path=[];pt={...pt};pt.x=Math.min(leste,Math.max(oeste,pt.x));pt.z=Math.min(sul,Math.max(norte,pt.z));target=pt;last=null;updatePath();paint()}
  let arrivedAt=null;
  function updatePath(){const dest=target||mission;
   if(!dest){if(path.length)path=[];arrivedAt=null;last=null;if(status.textContent)status.textContent='';return}
@@ -96,16 +111,30 @@ function criarGPS(bytes,locais,regioes={}){
  const estrela=painel.querySelector('.sic-estrela'),legendaSic=dlg.querySelector('[data-legenda-sic]');
  let viatura=null,encontro=null,linhaServico=null,jogadoresMapa=[],missoesMapa=[],policiaMapa=[],busca=false;
  function draw(c,w,h,cx,cz,s,angle,full,dpi){
-  c.setTransform(dpi,0,0,dpi,0,0);c.fillStyle='#11191e';c.fillRect(0,0,w,h);
+  c.setTransform(dpi,0,0,dpi,0,0);c.fillStyle='#1c303d';c.fillRect(0,0,w,h);
   const centroY=h/2;
   c.save();c.translate(w/2,centroY);c.rotate(angle);c.scale(s,s);c.translate(-cx,-cz);
   const reach=full?Math.hypot(w,h)/2/s:Math.hypot(w,h)/s;
+  const geral=imagemMapa('luanda');
+  if(geral.complete&&geral.naturalWidth)c.drawImage(geral,oeste,norte,leste-oeste,sul-norte);
+  if(s>=Math.max(.12,Math.max(w,h)/(6*tamanhoSetor))){
+   const cos=Math.abs(Math.cos(angle)),sen=Math.abs(Math.sin(angle));
+   const raioX=(w*cos+h*sen)/(2*s),raioZ=(w*sen+h*cos)/(2*s);
+   for(let ix=Math.floor((cx-raioX)/tamanhoSetor);ix<=Math.floor((cx+raioX)/tamanhoSetor);ix++){
+    for(let iz=Math.floor((cz-raioZ)/tamanhoSetor);iz<=Math.floor((cz+raioZ)/tamanhoSetor);iz++){
+     const chave=ix+'_'+iz;
+     if(!setoresDisponiveis.has(chave))continue;
+     const imagem=imagemMapa(chave);
+     if(imagem.complete&&imagem.naturalWidth)c.drawImage(imagem,ix*tamanhoSetor,iz*tamanhoSetor,tamanhoSetor,tamanhoSetor);
+    }
+   }
+  }
   for(let k=0;k<3;k++){
    if(full&&s<.04&&k===1)continue;
-   c.strokeStyle=['#426b7c','#6a7a83','#b6c7cb'][k];c.lineWidth=(k===2?2.6:k===0?1.9:1.15)/s;
+   c.strokeStyle=['#567789','#858984','#ded2b1'][k];c.lineWidth=(k===2?2.6:k===0?1.4:1.05)/s;
    c.lineCap=c.lineJoin='round';
-   for(let ix=Math.max(-28,Math.floor((cx-reach)/size));ix<=Math.min(60,Math.floor((cx+reach)/size));ix++)
-    for(let iz=Math.max(-20,Math.floor((cz-reach)/size));iz<=Math.min(60,Math.floor((cz+reach)/size));iz++){const tile=cells.get(ix+','+iz);if(tile)c.stroke(tile[k])}
+   for(let ix=Math.floor(Math.max(oeste,cx-reach)/size);ix<=Math.floor(Math.min(leste,cx+reach)/size);ix++)
+    for(let iz=Math.floor(Math.max(norte,cz-reach)/size);iz<=Math.floor(Math.min(sul,cz+reach)/size);iz++){const tile=cells.get(ix+','+iz);if(tile)c.stroke(tile[k])}
   }
   function line(points){if(!points.length)return;c.beginPath();points.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.strokeStyle='#241e2a';c.lineWidth=8/s;c.stroke();c.strokeStyle='#df9ff2';c.lineWidth=4/s;c.stroke()}
   line(path);
@@ -149,7 +178,16 @@ function criarGPS(bytes,locais,regioes={}){
     if(a<42||a>w-42||b<25||b>h-15||usados.some(([u,v])=>Math.abs(a-u)<84&&Math.abs(b-v)<18))continue;
     c.strokeText(nome,a,b);c.fillText(nome,a,b);usados.push([a,b]);
    }
-   c.fillText('▲ N',w-28,20);
+   if(s>=.18){
+    c.font='600 11px system-ui';c.fillStyle='#e2d7bd';c.textAlign='left';
+    for(const l of locais){
+     const a=w/2+(l.x-cx)*s+7,b=h/2+(l.z-cz)*s-5;
+     if(a<8||b<15||b>h-15||a+c.measureText(l.name).width>w-8||
+       usados.some(([u,v])=>Math.abs(a-u)<115&&Math.abs(b-v)<18))continue;
+     c.strokeText(l.name,a,b);c.fillText(l.name,a,b);usados.push([a,b]);
+    }
+   }
+   c.textAlign='center';c.fillText('▲ N',w-28,20);
   }else{
    const raio=Math.max(9,Math.min(w/2-14,h/2-13)),nx=w/2+Math.sin(angle)*raio,ny=centroY-Math.cos(angle)*raio;
    c.font='700 10px system-ui';c.textAlign='center';c.textBaseline='middle';
@@ -206,12 +244,10 @@ function criarGPS(bytes,locais,regioes={}){
   target=null;last=null;select.value='';updatePath();paint();
  }
  dlg.querySelector('[data-clear]').onclick=()=>limparMarcacao();
- function zoom(f){scale=Math.max(.010,Math.min(2,scale*f));paint()}
+ function escalaGeral(){return Math.min(Math.max(1,canvas.clientWidth-48)/(leste-oeste),Math.max(1,canvas.clientHeight-48)/(sul-norte))}
+ function zoom(f){scale=Math.max(escalaGeral(),Math.min(2,scale*f));paint()}
  dlg.querySelector('[data-overview]').onclick=()=>{
-  const pontos=Object.values(regioes);
-  if(!pontos.length)return;
-  const xs=pontos.map(p=>p[0]),zs=pontos.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs);
-  center=[(a+b)/2,(c+d)/2];scale=Math.max(.010,Math.min((canvas.clientWidth-70)/(b-a),(canvas.clientHeight-70)/(d-c),.12));
+  center=[(oeste+leste)/2,(norte+sul)/2];scale=escalaGeral();
   paint()
  };
  dlg.querySelector('[data-plus]').onclick=()=>zoom(2);dlg.querySelector('[data-minus]').onclick=()=>zoom(.5);

@@ -22,6 +22,8 @@ O jetpack usa um modelo editável em `blender/jetpack-luanda.blend`. Para regene
 
 Dados © colaboradores do OpenStreetMap, disponíveis sob ODbL 1.0. O recorte cartográfico dos setores e do modelo deriva do extrato de Angola da Geofabrik. As alturas estimadas, a vegetação ilustrativa e as fases dos semáforos são aproximações para o jogo.
 
+Carrega em **M** ou toca no minimapa para abrir o mapa de Luanda. **Vista geral** enquadra toda a área jogável. Aproxima para ver os edifícios e locais. O fundo cartográfico usa a geometria dos setores 3D e o GPS mantém a rede rodoviária do jogo. Depois de alterar os setores, regenera o fundo e as imagens de detalhe com `python tools/gerar-mapa-luanda.py`.
+
 [OpenStreetMap e atribuição](https://www.openstreetmap.org/copyright) · [Extrato de Angola](https://download.geofabrik.de/africa/angola.html) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
 O pavimento da missão usa [Asphalt 04, da Poly Haven](https://polyhaven.com/a/asphalt_04), disponibilizado sob [CC0](https://polyhaven.com/license).
