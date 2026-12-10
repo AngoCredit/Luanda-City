@@ -16,7 +16,6 @@ const acessoInicial = (() => {
  const callback = new URL(location.pathname, location.origin).href;
  let modo = 'entrar';
  let ocupado = false;
- let somAtivo = true;
  let sessaoRetorno = null;
  let resolverJogo, rejeitarJogo;
  const jogo = new Promise((resolve, reject) => {
@@ -31,14 +30,9 @@ const acessoInicial = (() => {
   som.setAttribute('aria-pressed', String(!audio.paused));
  }
  async function tocar() {
-  if (!somAtivo || !dialogo.open || !audio.paused) return;
+  if (!dialogo.open || !audio.paused) return;
   try { await audio.play() } catch {}
   estadoSom();
- }
- function tocarNaInteracao(e) {
-  if (!dialogo.contains(e.target) || som.contains(e.target)) return;
-  if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'Tab')) return;
-  tocar();
  }
  function fechar() {
   dialogo.close();
@@ -46,16 +40,12 @@ const acessoInicial = (() => {
   document.querySelector('canvas').focus();
  }
  som.onclick = () => {
-  somAtivo = audio.paused;
-  if (somAtivo) tocar();
+  if (audio.paused) tocar();
   else audio.pause();
  };
  for (const evento of ['play', 'pause', 'error']) audio.addEventListener(evento, estadoSom);
- dialogo.addEventListener('click', tocarNaInteracao, true);
- dialogo.addEventListener('keydown', tocarNaInteracao, true);
  dialogo.addEventListener('cancel', e => e.preventDefault());
  dialogo.showModal();
- tocar();
 
  const textos = {
   entrar: ['Acesso ao jogo', 'Iniciar sessão'],

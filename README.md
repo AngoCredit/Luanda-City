@@ -54,6 +54,12 @@ Os dois lotes de 22 × 22 m foram verificados contra a geometria existente do se
 
 Os efeitos gravados de trânsito, margem, vento, motor e passos têm as fontes e licenças no [ficheiro de créditos do áudio](docs/assets/audio-cidade/CREDITOS.md).
 
+## Instalar a Luanda City
+
+No ecrã de acesso, escolhe **Instalar jogo**. No Safari para iPhone e iPad, usa **Partilhar → Adicionar ao ecrã principal**. No PC e no Android, o navegador pode mostrar a opção de instalação na barra de endereço ou no menu.
+
+O mapa carrega por ordem de proximidade, com até três pedidos de sectores em simultâneo em ecrãs tácteis e cinco nos restantes. O navegador pode reutilizar sectores e modelos versionados em arranques seguintes. As contas e o multiplayer continuam a usar a ligação online.
+
 ## Rifle de pulso
 
 O rifle inicial está disponível quando o jogador está a pé. Usa **X** para alternar a mira, **Q** para alternar entre **1×, 2×, 3× e 8×**, e **Z** para disparar. A roda do rato ajusta o zoom enquanto miras. Em ecrãs tácteis, usa **Mira**, **Zoom** e **Disparar**. A mira destaca a silhueta dos condutores do trânsito simulado.

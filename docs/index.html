@@ -1,6 +1,11 @@
 <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Luanda City · Grande Luanda</title>
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=6"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
-<link rel="stylesheet" href="acesso.css">
+<link rel="stylesheet" href="acesso.css?revisao=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/instalacao/luanda-192.png">
+<meta name="theme-color" content="#171f21">
+<script src="instalacao.js" defer></script>
+<script src="fila-setores.js"></script>
 <link rel="stylesheet" href="telefone.css?revisao=10">
 <link rel="stylesheet" href="arma-pulso.css?revisao=2">
 <script src="campanhas.js?revisao=2"></script>
@@ -14,11 +19,13 @@
   <div class="acesso-comandos">
    <div class="acesso-acoes">
     <button type="button" id="acesso-musica" aria-pressed="false">Ativar som · 50%</button>
+    <button type="button" id="acesso-instalar" aria-controls="acesso-instalacao" aria-expanded="false" hidden>Instalar jogo</button>
     <button type="button" id="acesso-continuar" hidden>Retomar sessão</button>
     <button type="button" id="acesso-visitante">Jogar como visitante</button>
     <button type="button" id="acesso-conta" aria-controls="acesso-cartao" aria-expanded="true">Ocultar formulário</button>
    </div>
    <p id="acesso-status" role="status" aria-live="polite"></p>
+   <p id="acesso-instalacao" role="status" hidden></p>
   </div>
   <section id="acesso-cartao" class="acesso-cartao" aria-labelledby="acesso-titulo">
    <h1 class="acesso-marca">Luanda <em>City</em></h1>
@@ -52,7 +59,7 @@
    </form>
   </section>
  </div>
- <audio id="acesso-audio" src="assets/interlude-luanda-city.mp3" preload="auto" loop></audio>
+ <audio id="acesso-audio" src="assets/interlude-luanda-city.mp3" preload="none" loop></audio>
 </dialog>
 <canvas tabindex="0" aria-label="Vista 3D da Grande Luanda"></canvas>
 <div id="hud-jogador" role="group" aria-label="Jogador e sessão" hidden>
@@ -117,7 +124,7 @@
 <div id="impacto-sic" aria-hidden="true" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js?revisao=2"></script><script src="combate.js?revisao=5"></script><script src="arma-pulso.js?revisao=4"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
+<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js?revisao=2"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js?revisao=2"></script><script src="combate.js?revisao=5"></script><script src="arma-pulso.js?revisao=4"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=4"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
 <script src="rotina.js?revisao=2"></script>
@@ -492,7 +499,7 @@ async function abrir(){
  const jetpack=criarJetpackVoo(gl,loc,pos,col);
  const [oesteVista,norteVista,lesteVista,sulVista]=region.bounds;
  const larguraVista=lesteVista-oesteVista,comprimentoVista=sulVista-norteVista;
-const available=new Set(region.tiles), loaded=new Map(), pending=new Map(), falhasSetor=new Map();
+const available=new Set(region.tiles), loaded=new Map(), falhasSetor=new Map();
 let desired=new Set(), lastCell='';
 const picker=document.querySelector('#local');
 for(const [name,point] of Object.entries(region.places)){
@@ -621,8 +628,8 @@ async function loadTile(key){
   falhasSetor.set(key,performance.now()+5000);
   document.querySelector('#estado').textContent='A aguardar o setor '+key;
  }
- finally{pending.delete(key)}
 }
+const pedirSetores=criarFilaSetores(loadTile,matchMedia('(pointer: coarse)').matches?3:5);
 function updateTiles(esperar=false){
  const a=Math.floor(x/region.size),b=Math.floor(z/region.size),cell=a+'_'+b;
  const raio=h>650?3:2, assinatura=cell+':'+raio;
@@ -638,13 +645,8 @@ function updateTiles(esperar=false){
   if(alcance(key)<=raio+1)continue;
   gl.deleteBuffer(tile.gpu);loaded.delete(key);piso.apagar(key);
  }
- const pedidos=[];
- for(const key of carregar){
-  if(loaded.has(key)||(falhasSetor.get(key)??0)>agora)continue;
-  if(!pending.has(key))pending.set(key,loadTile(key));
-  if(esperar&&alcance(key)<=1)pedidos.push(pending.get(key));
- }
- if(esperar)return Promise.all(pedidos);
+ const pedidos=pedirSetores(carregar.filter(key=>!loaded.has(key)&&(falhasSetor.get(key)??0)<=agora));
+ if(esperar)return Promise.all([...pedidos].filter(([key])=>alcance(key)<=1).map(([,pedido])=>pedido));
 }
 function corSemaforo(t){const s=t/1000%20;return s<9?0:s<11?1:2}
 function distanciaAoVermelho(p){

@@ -152,6 +152,11 @@
  overflow-wrap: anywhere;
 }
 #acesso-status:empty { display: none }
+#acesso-instalacao {
+ max-width: 28rem; margin: .6rem 0 0; padding: .5rem .75rem;
+ color: #f7f5ee; background: #171f21; border-radius: .6rem;
+ font: 500 14px/1.35 system-ui, sans-serif;
+}
 .acesso-comandos {
  position: absolute;
  z-index: 1;
