@@ -131,7 +131,7 @@ function estruturasDoMapa(estabelecimentos,bases){
   else if(tipo==='mercado'&&/supermerc|kero|kibabo|angomart|fresmart|shoprite|\bspar\b|intermarket/i.test(nome))
    asset='supermercado_01';
   else if(tipo==='restaurante'&&/burger|búrguer|hamburg/i.test(nome))asset='burger_01';
-  else if(tipo==='restaurante'&&/caf[eé]|pastelaria|coffee/i.test(nome))asset='cafe_01';
+  else if((tipo==='restaurante'||tipo==='bar')&&/caf[eé]|pastelaria|coffee/i.test(nome))asset='cafe_01';
   adicionar(id,nome,x,z,asset);
  }
  for(const {osm,tipo,nome,x,z} of bases){
