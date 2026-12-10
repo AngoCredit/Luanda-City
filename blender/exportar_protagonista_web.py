@@ -7,7 +7,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion, Vector
 from mathutils.kdtree import KDTree
 
 
@@ -17,6 +17,8 @@ AMOSTRAS = 12
 PEGAS = {'Reach': (.45, .29), 'Hold': (.34, .99), 'Carry': (.34, .99),
          'Lift': (.38, 1.39), 'OverBoot': (.84, 1.38), 'Stow': (.84, 1.04)}
 BASE = {'Reach': 'CrouchIdle', 'Carry': CLIPS[1]}
+INCLINACAO_OLHAR = {'Idle': -4, CLIPS[1]: -5, 'Run': -9, 'Wave': -4,
+                   'CrouchIdle': -15, 'CrouchWalk': -17}
 
 
 def coordenadas(obj):
@@ -49,7 +51,24 @@ def distancia_mao(coords, calcas, maos):
     return [min(arvore.find(coords[indice])[2] for indice in mao) for mao in maos]
 
 
-def exportar(out, *, dados_topologia=None, exportar_cor=True):
+def ajustar_olhar(rig, osso, frente_local, minimo):
+    matriz = rig.matrix_world @ osso.matrix
+    frente = matriz.to_quaternion() @ frente_local
+    horizontal = Vector((frente.x, frente.y, 0))
+    if horizontal.length < .001:
+        return
+    elevacao = math.atan2(frente.z, horizontal.length)
+    ajuste = math.radians(minimo) - elevacao
+    if ajuste <= 0:
+        return
+    eixo = horizontal.cross(Vector((0, 0, 1))).normalized()
+    corrigida = Quaternion(eixo, ajuste).to_matrix().to_4x4() @ matriz
+    corrigida.translation = matriz.translation
+    osso.matrix = rig.matrix_world.inverted() @ corrigida
+    bpy.context.view_layer.update()
+
+
+def exportar(out, *, dados_topologia=None, exportar_cor=True, corrigir_olhar=False):
     cena = bpy.context.scene
     rig, = (o for o in cena.objects if o.type == 'ARMATURE')
     obj, = (o for o in cena.objects if o.type == 'MESH' and o.find_armature() == rig)
@@ -72,6 +91,9 @@ def exportar(out, *, dados_topologia=None, exportar_cor=True):
     rig.data.pose_position = 'POSE'
     rig.animation_data.use_nla = False
     ossos = rig.pose.bones
+    if corrigir_olhar:
+        cabeca = ossos.get('mixamorig:Head') or ossos['Head']
+        frente_local = (rig.matrix_world @ cabeca.bone.matrix_local).to_quaternion().inverted() @ Vector((0, -1, 0))
     alvos = []
     for lado in ('Left', 'Right'):
         alvo = bpy.data.objects.new('Pega ' + lado, None)
@@ -113,6 +135,8 @@ def exportar(out, *, dados_topologia=None, exportar_cor=True):
                     alvo.location = lado * .30 / escala, -profundidade / escala, piso_base + altura / escala
                     ik.influence = 1
             bpy.context.view_layer.update()
+            if corrigir_olhar and clip in INCLINACAO_OLHAR:
+                ajustar_olhar(rig, cabeca, frente_local, INCLINACAO_OLHAR[clip])
             coords = coordenadas(obj)
             if clip in (CLIPS[0], CLIPS[1], 'Run'):
                 distancias.append(distancia_mao(coords, calcas, maos))

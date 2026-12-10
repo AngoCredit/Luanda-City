@@ -1,5 +1,5 @@
 {
-  "build": "f43220db88146b8c",
+  "build": "b26a37513d7f3071",
   "recursos": {
     "capoeira-luanda.bin": {
       "ficheiro": "capoeira-luanda.4b5665ef233c2a3e.bin",
@@ -22,8 +22,8 @@
       "sha256": "faf6d41a79d6a34782dd4c5df9452f530687b3f1503465d40f13704ca27ef50b"
     },
     "protagonista-luanda.bin": {
-      "ficheiro": "protagonista-luanda.34e397d5c9da8aa8.bin",
-      "sha256": "34e397d5c9da8aa8bfb20a156a24d8fcda6c4e65ca24bb3026507fd003ecfc80"
+      "ficheiro": "protagonista-luanda.5be12d16e665a7cc.bin",
+      "sha256": "5be12d16e665a7cc55087af7ec8e8c91a6bf618d33968b421d5b1f77818e82ff"
     }
   }
 }
