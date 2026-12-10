@@ -54,6 +54,12 @@ Os dois lotes de 22 × 22 m foram verificados contra a geometria existente do se
 
 Os efeitos gravados de trânsito, margem, vento, motor e passos têm as fontes e licenças no [ficheiro de créditos do áudio](docs/assets/audio-cidade/CREDITOS.md).
 
+## Rifle de pulso
+
+O rifle inicial está disponível quando o jogador está a pé. Usa **X** para alternar a mira e **Z** para disparar. Em ecrãs tácteis, usa **Mira** e **Disparar**. A mira destaca a silhueta dos condutores do trânsito simulado.
+
+O modelo [Sci-fi Weapon (Gameready Gun / Rifle)](https://sketchfab.com/3d-models/sci-fi-weapon-gameready-gun-rifle-eca46c628f49410081eb73391c62b4ca), de [gbarzu](https://sketchfab.com/gbarzu), tem licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Esta adaptação reduz a geometria, converte as texturas em cores por vértice e redimensiona a arma para o jogo.
+
 ## Paragens de candongueiro
 
 Em **Telemóvel → Jogo → Ir para**, o grupo **Paragens de candongueiro** leva à Mutamba, Maianga, IMEL, Jumbo, Catetão, Cassequel, Triângulo e Rocha Pinto. As placas de jogo e os peões à espera são colocados junto aos pontos cartográficos publicados no OpenStreetMap. Para embarcar, usa **Telemóvel → Serviços → Candongueiro**. O serviço de candongueiro usa o Hiace azul e branco. Os pedidos de viatura privada usam carros ligeiros.
