@@ -64,6 +64,11 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,reco
   denuncias.push({caso,testemunha:testemunha?.id??id,quando:tempo+2.6});
  }
  function morto(id){return feridos.get(id)?.vida===0}
+ function abaterNpc(alvo){
+  if(morto(alvo.id))return false;
+  feridos.set(alvo.id,{vida:0,impacto:tempo,base:{...alvo},recolhido:true});
+  return true
+ }
  function pose(id,p){
   const n=feridos.get(id);
   if(!n)return p;
@@ -180,5 +185,5 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,reco
   botao.onclick=async()=>{await libertar('pagar');if(!sinal.aborted)atualizar()};
   atualizar();
  }
- return {passo,atacar,pose,morto,detido,procurado,montar,saqueProximo,saquear};
+ return {passo,atacar,abaterNpc,pose,morto,detido,procurado,montar,saqueProximo,saquear};
 }

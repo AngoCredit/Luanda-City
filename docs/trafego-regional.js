@@ -163,6 +163,10 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao');
   if(!e||e.avariada)return false;
   e.retirado=true;return true
+ },destruir(id){
+  const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao'&&!ocupada(v.pos.origemRede));
+  if(!e)return false;
+  e.retirado=true;return true
  },get proximidade(){return Math.min(1,proximidade)},viaturas(c){
   return ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&e.tipo!=='peao'&&e.opacidade>.04&&distancia(e.pos,c)<55).map(e=>e.pos)
  }};

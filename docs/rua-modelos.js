@@ -167,8 +167,8 @@ function streetModels(gl,pos,col){
   }
   block(p,0,.42,-2.26,.46,.14,.04,[.77,.77,.65]);block(p,0,.44,2.20,.81,.12,.04,[.035,.037,.04])
  }
- function autocarro(p){
-  const azul=[.045,.24,.31],creme=[.77,.72,.56],vidro=[.036,.084,.103];
+ function autocarro(p,cor){
+  const azul=cor??[.045,.24,.31],creme=cor??[.77,.72,.56],vidro=[.036,.084,.103];
   shadow(p,1.26,3.55);
   for(const x of [-1.03,1.03])for(const z of [-2.05,2.1])wheel(p,x,z);
   shell(p,[[-3.4,1.04,.43,2.59,.98],[-3.18,1.14,.42,2.69,1.06],[2.98,1.14,.42,2.69,1.06],[3.4,1.03,.46,2.5,.95]],creme);
@@ -522,5 +522,12 @@ function streetModels(gl,pos,col){
 
  function flush(){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);vertices=[]}
- return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,avaria,beacon,flush,casa}
+ function condutor(p){
+  const alto=p.tipo==='autocarro',x=-.42,y=alto?1.32:.67,z=alto?2.45:.24;
+  const cor=[.12,.93,1],detalhe=[.25,.67,.72];
+  block(p,x,y,z,.31,.44,.22,detalhe);
+  block(p,x,y+.44,z,.22,.24,.21,cor);
+  for(const lado of [-1,1])block(p,x+lado*.145,y+.25,z+.19,.10,.10,.37,cor);
+ }
+ return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,avaria,beacon,flush,casa,condutor}
 }

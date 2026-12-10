@@ -682,6 +682,12 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   get casa(){return moradia?.base},
   get mapa(){return {rumo:(conduz?carro:pessoa).angle+Math.PI,alvo:conducaoLivre||fase===2?null:alvos(),carro:conduz?null:carro}},
   viaturas(c){return [...frotaVisivel().map(posicao),...estacionadas.filter(visivelRede),...(carro?[carro]:[])].filter(p=>distancia(p,c)<55)},
+  alvosTrafego(c){return frotaVisivel().map(posicao).filter(p=>distancia(p,c)<55)},
+  destruirViatura(origem){
+   const v=frotaVisivel().find(v=>"marginal:"+v.inicio===origem);
+   if(!v)return false;
+   frota.splice(frota.indexOf(v),1);return true
+  },
   obstaculos(){return [...estacionadas,...(carro?[carro]:[])]},
   perto(x,z){return ruta.some(([a,b])=>Math.hypot(a-x,b-z)<110)},
   pesoTrafego(c){return Math.min(1,frota.reduce((s,v)=>s+Math.max(0,1-distancia(c,posicao(v))/90),0))},
