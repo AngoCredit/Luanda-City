@@ -17,6 +17,15 @@
 #gps .gps-casa[hidden] { display: none }
 #gps .gps-casa:hover, #gps .gps-casa:focus-visible { z-index: 1; background: #367462 }
 #gps .gps-legenda-casa { color: #b6f2d9; font-size: 18px; line-height: 1 }
+#gps .gps-casa.gps-casa-propria {
+ z-index: 1;
+ color: #281903;
+ background: #ffc96e;
+ border: 2px solid #fff0cd;
+ box-shadow: 0 0 0 2px #553511;
+}
+#gps .gps-casa.gps-casa-propria:is(:hover,:focus-visible) { z-index: 2; background: #ffe3a7 }
+#gps .gps-legenda-proprias em { color: #ffc96e; font-size: 18px; line-height: 1 }
 .gps-casa-resumo {
  position: absolute; left: calc(100% + 5px); top: 50%; transform: translateY(-50%);
  width: max-content; max-width: min(36vw, 18rem); padding: 6px 9px;
