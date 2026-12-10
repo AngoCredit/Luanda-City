@@ -1,0 +1,29 @@
+{
+  "build": "f43220db88146b8c",
+  "recursos": {
+    "capoeira-luanda.bin": {
+      "ficheiro": "capoeira-luanda.4b5665ef233c2a3e.bin",
+      "sha256": "4b5665ef233c2a3ea579897109a4935055a3a0e0f4ff6fb58efc2cb0991e874b"
+    },
+    "foice-golpe-luanda.bin": {
+      "ficheiro": "foice-golpe-luanda.647b7e9306b9b3ad.bin",
+      "sha256": "647b7e9306b9b3ad87470f5487118f5570436ca86e286ee0cc4e325ba83c8040"
+    },
+    "golpe-luanda.bin": {
+      "ficheiro": "golpe-luanda.44af5ef594c58764.bin",
+      "sha256": "44af5ef594c58764fca277451bf09f08e873a4b381f60ae8a1bcd070355d75f0"
+    },
+    "morte-luanda.bin": {
+      "ficheiro": "morte-luanda.c2a49e194677cf9c.bin",
+      "sha256": "c2a49e194677cf9c9a8dc25d60a154e730b1fb187d7ca28fd391721283fed931"
+    },
+    "pegas-luanda.json": {
+      "ficheiro": "pegas-luanda.faf6d41a79d6a347.json",
+      "sha256": "faf6d41a79d6a34782dd4c5df9452f530687b3f1503465d40f13704ca27ef50b"
+    },
+    "protagonista-luanda.bin": {
+      "ficheiro": "protagonista-luanda.34e397d5c9da8aa8.bin",
+      "sha256": "34e397d5c9da8aa8bfb20a156a24d8fcda6c4e65ca24bb3026507fd003ecfc80"
+    }
+  }
+}

@@ -59,11 +59,11 @@ def braco(rig, lado, peso, extensao, escala, arco_foice=None):
         orientar(rig, mao, matriz.translation + eixo.normalized().lerp(direcao, peso))
 
 
-def exportar(destino, foice=False):
+def exportar(destino, foice=False, *, dados_topologia=None):
     cena = bpy.context.scene
     rig, = (o for o in cena.objects if o.type == 'ARMATURE')
     obj, = (o for o in cena.objects if o.type == 'MESH' and o.find_armature() == rig)
-    verts, _, _ = topologia(obj.data)
+    verts, _, _ = dados_topologia if dados_topologia is not None else topologia(obj.data)
 
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()

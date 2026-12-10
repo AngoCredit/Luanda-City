@@ -318,11 +318,12 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   viaturaEntrada=null;
   const direcao=via?.angle??pe.angle;
   const obstaculos=[...estacionadas,...frotaVisivel().map(posicao),...viaturasRegionais(),...frotaExterna.bloqueios?.(pe)??[],...peoes().filter(p=>!frotaExterna.mortoNpc?.(p.id)),...frotaExterna.peoes?.(pe)??[],servicoAtual(),carro].filter(Boolean);
-  for(const dist of [3.4,3.8])for(let i=0;i<8;i++){
+  for(const dist of [3.4,3.8,4.2])for(let i=0;i<8;i++){
    const rumo=direcao+i*Math.PI/4,angle=i%2?direcao:rumo;
    const novo={x:pe.x+dist*Math.cos(rumo),z:pe.z+dist*Math.sin(rumo),angle,tipo:'sedan',cor:[.16,.31,.40]};
    const [w,l]=dimensoesCarro(novo);
-   if([-w,0,w].every(lado=>[-l,0,l].every(frente=>{const p=relativo(novo,lado,frente);return livre(p.x,p.z)}))&&
+   if(distanciaCarro(pe,novo)<2.8&&
+     [-w,0,w].every(lado=>[-l,0,l].every(frente=>{const p=relativo(novo,lado,frente);return livre(p.x,p.z)}))&&
      !obstaculos.some(p=>tocaCarros(novo,p))){
     estacionadas.push(novo);viaturaEntrada=novo;return true
    }

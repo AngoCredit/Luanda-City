@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/teste-ambiente-v4.cjs
+      - run: node tools/teste-protagonista-web.cjs
       - name: Validar JavaScript alterado
         run: |
           node --check docs/postes.js

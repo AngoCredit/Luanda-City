@@ -111,9 +111,9 @@
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
-<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=2"></script><script src="modelos-urbanos.js"></script><script src="monumentos.js"></script>
+<script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=8"></script><script src="blender.js?revisao=3"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=8"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=12"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=11"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=11"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=9"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=12"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=12"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -135,14 +135,14 @@ async function abrir(){
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const derivados=gl.getExtension('OES_standard_derivatives');
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,juntas,v1Proximo,v1AnteriorA,v1AnteriorB;uniform vec2 v1Transicao;attribute vec2 v1UV,marcaRoupa;varying vec2 roupaUV,pesosRoupa;uniform float v1Ativo,v1Mistura,posturaNpc;
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,v1Proximo,v1AnteriorA,v1AnteriorB;attribute vec4 juntas;uniform vec2 v1Transicao;attribute vec2 v1UV,marcaRoupa;varying vec2 roupaUV,pesosRoupa;varying float brilhoCarro;uniform float v1Ativo,v1Mistura,posturaNpc;
  uniform vec2 abertura; uniform float rolagem,vapor,escalaVapor; varying vec3 localCarro;
  uniform mat4 ossos[20];uniform float articulado;uniform vec4 poseModelo;
  uniform mat3 eixosEquipamento;uniform vec3 origemEquipamento;
  uniform vec2 center; uniform vec4 orbit; uniform float distanceToGround,aspect,planoProximo,projecao;
  uniform float sombra,altura,alturaModelo; uniform vec3 luzMissao; uniform vec2 jetpackVoo; varying vec3 color,world; varying float haze;
  void main(){
-   roupaUV=v1UV;pesosRoupa=marcaRoupa;world=pos;localCarro=vec3(0.);
+   roupaUV=v1UV;pesosRoupa=marcaRoupa;world=pos;localCarro=vec3(0.);brilhoCarro=0.;
    if(v1Ativo>.5){
     vec3 atual=mix(pos,v1Proximo,v1Mistura);
     vec3 local=(v1Ativo>1.5 ? atual : mix(mix(v1AnteriorA,v1AnteriorB,v1Transicao.x),atual,v1Transicao.y))*.001;
@@ -156,7 +156,7 @@ async function abrir(){
    if(articulado>.5){
     vec4 v=vec4(pos,1.);
     vec3 local=mix((ossos[int(juntas.y)]*v).xyz,(ossos[int(juntas.x)]*v).xyz,juntas.z/255.);
-    localCarro=local;
+    localCarro=local;brilhoCarro=juntas.w/255.;
     local.xy=mat2(cos(rolagem),sin(rolagem),-sin(rolagem),cos(rolagem))*local.xy;
     world=vec3(poseModelo.x+local.x*poseModelo.z+local.z*poseModelo.w,local.y+.32+alturaModelo,poseModelo.y-local.x*poseModelo.w+local.z*poseModelo.z);
    }
@@ -177,7 +177,7 @@ async function abrir(){
  }`));
  const fragmentoUrbano=(derivados?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
  uniform vec3 luzMissao;uniform sampler2D arteLocal;uniform float letreiro,agua,tempoMar,ondas,submerso,faixaCosteira,opacidadeEntidade;uniform vec4 margemMar;
- uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform vec3 posicaoCamera;uniform sampler2D mapaLuzes;varying vec3 localCarro;
+ uniform vec2 abertura;uniform float vapor,luzAmbiente,emissivo,fachadaUrbana,variacaoUrbana;uniform vec2 origemLuzes;uniform vec3 posicaoCamera;uniform sampler2D mapaLuzes;varying vec3 localCarro;varying float brilhoCarro;
  varying vec3 world,color;varying float haze;uniform float sombra;uniform sampler2D asfalto,roupa;uniform sampler2D texturaV4;uniform float materialV4;uniform float v1Ativo;varying vec2 roupaUV,pesosRoupa;uniform vec4 tintaCamisa,tintaCalcas;
  ${derivados?`uniform sampler2D normalProtagonista;
  uniform float relevoProtagonista;
@@ -280,6 +280,15 @@ async function abrir(){
   if(fachadaUrbana>.5)srgb=acabamentoUrbano(srgb,n);
   float sun=dot(n,normalize(vec3(-.52,.83,-.25)));
   srgb*=vec3(1.05,1.,.93)*(.88+.19*sun);
+  ${derivados?`if(brilhoCarro>.01){
+   vec3 olhar=normalize(posicaoCamera-world);
+   vec3 refletido=reflect(-olhar,n);
+   vec3 ambiente=mix(vec3(.30,.27,.25),vec3(.59,.72,.84),smoothstep(-.12,.36,refletido.y));
+   float borda=1.-abs(dot(olhar,n));
+   float verniz=(.12+.31*borda*borda)*brilhoCarro;
+   float sol=pow(max(0.,dot(refletido,normalize(vec3(-.52,.83,-.25)))),mix(14.,42.,brilhoCarro));
+   srgb=mix(srgb,ambiente,verniz)+vec3(1.,.91,.73)*sol*brilhoCarro*luzAmbiente*.37;
+  }`:''}
   if(v1Ativo<.5 && abs(n.y)>.75 && world.y>=0. && world.y<.39 && max(max(srgb.r,srgb.g),srgb.b)<.55 && abs(srgb.r-srgb.b)<.1){
     vec3 surface=texture2D(asfalto,world.xz*.19).rgb;
     srgb=mix(srgb,surface*.78,.64);
@@ -1697,7 +1706,7 @@ function drawPeople(ocultarJogador=false){
   const dano=danoDeAtropelamento({x,z,angle:0,tipo:'peao'},antes,depois,velocidade);
   if(dano)void pvp.atropelar(dano);
  }
- trafegoRegional=criarTrafegoRegional(gps.rede,{livre:passagemLivre,distanciaAoVermelho,pertoDaMarginal:rua.perto,poseNpc:sic.pose,morto:sic.morto,ocupada:ocupadaOrigem,aoMoverViatura});
+ trafegoRegional=criarTrafegoRegional(gps.rede,{livre:passagemLivre,distanciaAoVermelho,pertoDaMarginal:rua.perto,poseNpc:sic.pose,morto:sic.morto,ocupada:ocupadaOrigem,aoMoverViatura,movel:()=>modoToque.matches});
  const botaoGolpe=document.querySelector('#golpear');
  botaoGolpe.textContent=modoToque.matches?'Golpear':'B · Golpear';
  botaoGolpe.onclick=golpear;
@@ -2182,7 +2191,7 @@ function drawPeople(ocultarJogador=false){
   async google(callback){
    const settings=await cloudCall('/auth/v1/settings',undefined,undefined,'GET');
    if(!settings.external?.google)return false;
-   const parametros=new URLSearchParams({provider:'google',redirect_to:callback});
+   const parametros=new URLSearchParams({provider:'google',redirect_to:callback,prompt:'select_account'});
    location.assign(cloud.url+'/auth/v1/authorize?'+parametros);
    return true;
   },

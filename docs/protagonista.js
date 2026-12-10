@@ -1,7 +1,16 @@
 async function carregarProtagonistaV1(gl,programa,pos){
+ const respostaManifesto=await fetch('modelos/protagonista-manifesto.json',{cache:'no-cache'});
+ if(!respostaManifesto.ok)throw Error('Manifesto do protagonista indisponível');
+ const manifesto=await respostaManifesto.json();
+ function recurso(nome){
+  const ficheiro=manifesto.recursos?.[nome]?.ficheiro;
+  if(typeof ficheiro!=='string'||!/^[a-z-]+\.[0-9a-f]{16}\.(bin|json)$/.test(ficheiro))
+   throw Error('Recurso inválido no manifesto do protagonista: '+nome);
+  return fetch('modelos/protagonista-versoes/'+ficheiro);
+ }
  const [res,foto,pegas,vestuario,ancoras]=await Promise.all([
-  fetch('modelos/protagonista-luanda.bin'),
-  (async()=>{const img=new Image();img.src='modelos/protagonista-luanda.jpg';await img.decode();return img})(),fetch("modelos/pegas-luanda.json").then(r=>r.json()),
+  recurso('protagonista-luanda.bin'),
+  (async()=>{const img=new Image();img.src='modelos/protagonista-luanda.jpg';await img.decode();return img})(),recurso('pegas-luanda.json').then(r=>r.json()),
   fetch("modelos/vestuario-luanda.bin").then(r=>r.arrayBuffer()).catch(()=>null),
   fetch("modelos/acessorios-luanda.json?revisao=2").then(r=>r.json()).catch(()=>null)
  ]);
@@ -67,7 +76,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
  }
  let capoeira=null,soco=null,golpeFoice=null,morte=null,pedidoCapoeira=null;
  async function carregarGesto(ficheiro){
-   const resposta=await fetch('modelos/'+ficheiro+'-luanda.bin');
+   const resposta=await recurso(ficheiro+'-luanda.bin');
    if(!resposta.ok)throw Error('Animação indisponível');
    const dados=await resposta.arrayBuffer();
    if(dados.byteLength<12)throw Error('Animação inválida');
@@ -206,5 +215,6 @@ async function carregarProtagonistaV1(gl,programa,pos){
   }
   return mao
  }
+ document.documentElement.dataset.buildProtagonista=manifesto.build;
  return Object.assign(desenhar,{carregarCapoeira})
 }
