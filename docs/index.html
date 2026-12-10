@@ -116,14 +116,14 @@
 <div id="impacto-sic" aria-hidden="true" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js?revisao=2"></script><script src="combate.js?revisao=4"></script><script src="arma-pulso.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
+<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js?revisao=2"></script><script src="combate.js?revisao=4"></script><script src="arma-pulso.js?revisao=3"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=4"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js?revisao=3"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=15"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=6"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=11"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=16"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=14"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=15"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=6"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=11"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=16"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=15"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -1074,7 +1074,7 @@ window.addEventListener('pagehide',()=>guardarSaida(true));
 const peopleBuffer=gl.createBuffer();
 const cloth={own:[.84,.21,.11],peer:[.09,.49,.52],skin:[.29,.135,.08],legs:[.04,.07,.095],hair:[.045,.032,.026]};
 const passadaVida=criarAndamento(),acoesVida=criarAcoesPe();
-function drawPeople(ocultarJogador=false){
+function drawPeople(ocultarJogador=false,rumoMira=undefined){
  if(!walking||ocultarJogador)return;
  const vertices=[];
  function cube(cx,cy,cz,w,d,height,color){
@@ -1096,9 +1096,12 @@ function drawPeople(ocultarJogador=false){
  }
  if(!ocultarJogador&&modelosBlender){
   const morte=pvp.idadeMorte(),caida=pvp.caida();
-  modelosBlender.morador({x,z,y:altitudeVoo+(acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65)),angle:passadaVida.rumo,caida},
+  const pose={x,z,y:altitudeVoo+(acoesVida.salto<0?0:.49*Math.sin(Math.PI*acoesVida.salto/1.65)),angle:rumoMira??passadaVida.rumo,caida};
+  const mirandoAoOmbro=rumoMira!==undefined;
+  const mao=modelosBlender.morador(pose,
    passadaVida.fase,caida||morte>=0?0:passadaVida.velocidade,passadaVida.corrida,performance.now()/1000,me.gestureUntil>clock(),
-   {...acoesVida,morte,arma:pvp.armado()},visualJogador(me));
+   {...acoesVida,morte,arma:!mirandoAoOmbro&&pvp.armado(),carga:mirandoAoOmbro||acoesVida.carga},visualJogador(me));
+  if(mirandoAoOmbro)armaPulso.apoiar(pose,mao);
  }else if(!ocultarJogador)avatar(x,z,true,me.gestureUntil>clock(),outfits[me.outfit]);
  gl.bindBuffer(gl.ARRAY_BUFFER,peopleBuffer);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
@@ -2242,7 +2245,8 @@ function drawPeople(ocultarJogador=false){
  quadroPanorama=vistaAerea?quadroPanorama+(alvoPanorama-quadroPanorama)*(1-Math.exp(-tempo*7)):0;
  const vistaGeral=Math.abs(alvoPanorama-quadroPanorama)<.002?alvoPanorama:quadroPanorama;
  const zoomPulso=niveisPulso[indiceZoomPulso];
- const plano=mirando?{fator:0,abertura:1.35*zoomPulso,angulo:0}:
+ const miraOmbro=mirando&&zoomPulso<=3,rumoMira=miraOmbro?yaw+Math.PI:undefined;
+ const plano=mirando?{fator:miraOmbro?1:0,abertura:1.35*zoomPulso,angulo:0}:
   emJogo&&!vistaAerea&&!topView&&!emPassageiro&&!rua.cinematica?planos[planoAtual]:planos[0];
  const primeiraPessoa=plano.fator===0,emCarro=rua.conduzindo||!!entrega?.ativo;
  const saltoVida=walking&&acoesVida.salto>=0?.49*Math.sin(Math.PI*acoesVida.salto/1.65):0;
@@ -2253,11 +2257,11 @@ function drawPeople(ocultarJogador=false){
   larguraVista*sVista+comprimentoVista*cVista);
  const baseDistancia=vistaAerea?8+Math.max(0,enquadramento-altitudeVoo)*vistaGeral:
   walking&&!rua.ativo&&!topView?Math.min(h,8):h;
- let alvoDistancia=baseDistancia*plano.fator;
+ let alvoDistancia=miraOmbro?3.5:baseDistancia*plano.fator;
  const pitchPadrao=entrega?.ativo ? .32 : rua.conduzindo ? .20 : rua.ativo ? .155 : .43;
  const inclinacaoVoo=voo?Math.max(pitch+plano.angulo,Math.min(1.38,.29+altitudeVoo/2100)):pitch+plano.angulo;
  const angle=topView&&!mirando?Math.PI/2:vistaAerea?inclinacaoVoo+(Math.PI/2-inclinacaoVoo)*vistaGeral:
-  primeiraPessoa?Math.max(-.5,Math.min(.6,pitch-pitchPadrao)):inclinacaoVoo;
+  primeiraPessoa||mirando?Math.max(-.5,Math.min(.6,pitch-pitchPadrao)):inclinacaoVoo;
  if(emJogo&&!vistaAerea&&!topView&&!primeiraPessoa&&!rua.cinematica){
   const dx=Math.sin(yaw)*Math.cos(angle),dz=Math.cos(yaw)*Math.cos(angle);
   for(let d=2;d<alvoDistancia;d+=1.3){
@@ -2267,13 +2271,15 @@ function drawPeople(ocultarJogador=false){
  }
  const mistura=emJogo&&!mirando&&!topView&&!rua.cinematica?1-Math.exp(-tempo*14):1;
  distanciaVisual=distanciaVisual===null?alvoDistancia:distanciaVisual+(alvoDistancia-distanciaVisual)*mistura;
- const alturaLocal=(primeiraPessoa?olhos:baseAltura)+altitudeVoo;
+ const alturaLocal=(primeiraPessoa||miraOmbro?olhos:baseAltura)+altitudeVoo;
  const alvoAltura=alturaLocal+(Math.min(alturaLocal,enquadramento*.96)-alturaLocal)*vistaGeral;
  alturaVisual=alturaVisual===null?alvoAltura:alturaVisual+(alvoAltura-alturaVisual)*mistura;
  aberturaVisual=aberturaVisual===null?plano.abertura:aberturaVisual+(plano.abertura-aberturaVisual)*mistura;
- const ocultarJogador=primeiraPessoa||emJogo&&distanciaVisual<1.5;
+ const ocultarJogador=!miraOmbro&&(primeiraPessoa||emJogo&&distanciaVisual<1.5);
  gl.viewport(0,0,w,y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
- const centroX=x+((oesteVista+lesteVista)/2-x)*vistaGeral,centroZ=z+((norteVista+sulVista)/2-z)*vistaGeral;
+ const ombro=miraOmbro?Math.min(.66,.62*(w/y)*distanciaVisual/aberturaVisual):0;
+ const centroX=x+((oesteVista+lesteVista)/2-x)*vistaGeral+Math.cos(yaw)*ombro;
+ const centroZ=z+((norteVista+sulVista)/2-z)*vistaGeral-Math.sin(yaw)*ombro;
  gl.uniform1f(altura,alturaVisual);gl.uniform2f(center,centroX,centroZ);gl.uniform1f(distance,distanciaVisual);gl.uniform1f(aspect,w/y);
  gl.uniform1f(planoProximo,vistaAerea?Math.max(1,(distanciaVisual+altitudeVoo)/9200):primeiraPessoa?.065:1);gl.uniform1f(projecao,aberturaVisual);
  gl.uniform4f(orbit,Math.sin(yaw),Math.cos(yaw),Math.sin(angle),Math.cos(angle));
@@ -2282,8 +2288,9 @@ function drawPeople(ocultarJogador=false){
   alturaVisual+Math.sin(angle)*distanciaVisual,centroZ+Math.cos(yaw)*distanciaHorizontal];
  gl.uniform3f(cameraUniform,...olho);
  if(mirando){
-  const alvo=armaPulso.atualizar(olho,yaw,angle,{x,z},zoomPulso);
-  miraPulso.toggleAttribute('data-telescopica',zoomPulso>=3);
+  const centroMira=miraOmbro?[centroX,alturaVisual,centroZ]:olho;
+  const alvo=armaPulso.atualizar(centroMira,yaw,angle,{x,y:olhos-.24,z},zoomPulso);
+  miraPulso.toggleAttribute('data-telescopica',!miraOmbro);
   miraPulso.toggleAttribute('data-disparo',t<clarãoPulsoAté);
   if(miraPulso.dataset.alvo!==alvo)miraPulso.dataset.alvo=alvo;
   const mensagem=t<fimImpactoPulso?impactoPulso:alvo==='condutor'?'Condutor identificado':'';
@@ -2304,13 +2311,13 @@ function drawPeople(ocultarJogador=false){
   mostrarTerritorio(t);panoramaVoo.desenhar();
   if(vistaGeral<.2){
    gl.uniform1f(planoProximo,1);
-   drawPeople(ocultarJogador);
+   drawPeople(ocultarJogador,rumoMira);
    desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y,centroX,centroZ,true);
   }
   requestAnimationFrame(frame);return
  }
  drawSea(t,margem);
- gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);gl.uniform1f(variacaoUniform,.27);for(const a of draw){gl.uniform1f(fachadaUniform,derivados&&a.building?4:0);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}gl.uniform1f(fachadaUniform,0);desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
+ gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);gl.uniform1f(variacaoUniform,.27);for(const a of draw){gl.uniform1f(fachadaUniform,derivados&&a.building?4:0);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}gl.uniform1f(fachadaUniform,0);desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador,rumoMira,armaPulso.apoiar);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador,rumoMira);
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
  if(estaOnline()&&temPersonagem())investigacaoKilamba.passos(t);

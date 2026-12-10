@@ -585,15 +585,18 @@ function criarRua(gl,pos,col,ruta,livre,gps,radio,blender,alturaMobilia,aoSair,s
   modelos.flush();
   if(p.tipo==='autocarro')frotaExterna.bannerAutocarro?.(p)
  }
- function draw(passageiro=false,ocultarJogador=false){
+ function draw(passageiro=false,ocultarJogador=false,rumoMira=undefined,apoiarRifle){
   const carroVisivel=!conduz||!ocultarJogador;
   const pessoaVisivel=!conduz&&!passageiro&&!cena?.oculto&&!ocultarJogador;
   if(carroVisivel){desenharViatura(carro);modelos.escape(carro)}
   if(blender){
    if(pessoaVisivel){
     const morte=frotaExterna.morte?.()??-1,caida=frotaExterna.caida?.();
-    const mao=blender.morador({...pessoa,caida},passo,caida||morte>=0?0:amplitudePasso,andamento.corrida,roda,false,
-     {...acoes,morte,arma:frotaExterna.armado?.()},frotaExterna.visual?.());
+    const pose={...pessoa,angle:rumoMira??pessoa.angle,caida};
+    const mirando=rumoMira!==undefined;
+    const mao=blender.morador(pose,passo,caida||morte>=0?0:amplitudePasso,andamento.corrida,roda,false,
+     {...acoes,morte,arma:!mirando&&frotaExterna.armado?.(),carga:mirando||acoes.carga},frotaExterna.visual?.());
+    if(mirando)apoiarRifle?.(pose,mao);
     modelos.shadow({...pessoa,y:Math.min(pessoa.y||0,superficie(pessoa.x,pessoa.z).y)},.32,.24);
     if(morte<0)desenharCarga(mao)
    }
