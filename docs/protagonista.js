@@ -113,7 +113,7 @@ async function carregarProtagonistaV1(gl,programa,pos){
   }
   let {ultimo,anterior,inicio}=historico.get(id);
   let clip=amplitude<.08?0:corrida?2:1,periodo=clip?fase/(2*Math.PI):tempo/3;
-  if(acoes?.salto>=0){clip=6;periodo=Math.min(.999,acoes.salto/1.65)}
+  if(acoes?.salto>=0){clip=6;periodo=acoes.salto/1.65}
   else if(acoes?.agachado){clip=amplitude<.08?4:5;periodo=clip===4?tempo/3:fase/(2*Math.PI)}
   else if(acoes?.aceno>=0||acenar){clip=3;periodo=acoes?.aceno>=0?acoes.aceno/3.8:tempo/3.8}
   if(acoes?.carga){clip=amplitude<.08?8:9;periodo=clip===8?tempo/3:fase/(2*Math.PI)}
@@ -125,10 +125,12 @@ async function carregarProtagonistaV1(gl,programa,pos){
   const falecido=morte&&acoes?.morte>=0;
   const pacote=falecido?morte:golpe||(danca?capoeira:principal),especial=pacote!==principal;
   const quadros=especial?pacote.quadros:amostras;
+  // Salto e aceno local terminam no último quadro disponível.
+  const semRepeticao=especial||clip===6||(clip===3&&acoes?.aceno>=0);
   const progresso=especial
    ?(falecido&&acoes.morte>=duracaoMorte?1:Math.min(1,(falecido?acoes.morte:golpe?acoes.soco:acoes.capoeira)/pacote.duracao))*(quadros-1)
-   :((periodo%1+1)%1)*quadros;
-  const i=Math.floor(progresso),j=especial?Math.min(i+1,quadros-1):(i+1)%quadros;
+   :semRepeticao?Math.min(quadros-1,periodo*quadros):((periodo%1+1)%1)*quadros;
+  const i=Math.floor(progresso),j=semRepeticao?Math.min(i+1,quadros-1):(i+1)%quadros;
   const base=pacote.frameOffset+(especial?0:clip*amostras*frameSize);
   const amostra={clip:falecido?'Morte':golpe?'Golpe':danca?'Capoeira':clip,pacote,a:base+i*frameSize,b:base+j*frameSize,t:progresso-i},agora=performance.now();
   if(ultimo&&ultimo.clip!==amostra.clip){anterior=ultimo;inicio=agora}
