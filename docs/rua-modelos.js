@@ -449,8 +449,8 @@ function streetModels(gl,pos,col){
    block(p,x,y,z,r,.038*f,r,cor);
   }
  }
- function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1){
-  const skin=[.35,.17,.095],pants=[.045,.068,.094];if(!p.y)shadow(p,.31,.23);
+ function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1,pants=[.045,.068,.094]){
+  const skin=[.35,.17,.095];if(!p.y)shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
   limb(p,[0,1.38,0],[0,1.48,0],.073,.08,skin);
   limb(p,[0,1.48,.01],[0,1.70,.015],.10,.137,skin);
