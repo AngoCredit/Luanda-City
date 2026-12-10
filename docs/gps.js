@@ -77,6 +77,11 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
  dlg.querySelector('footer small').before(earth);
  document.body.append(dlg);
  const camadaCasas=dlg.querySelector('.gps-residencias'),marcadoresCasas=new Map();
+ const legendaProprias=document.createElement('span'),iconeProprias=document.createElement('em');
+ legendaProprias.hidden=true;legendaProprias.className='gps-legenda-proprias';
+ iconeProprias.textContent='⌂';iconeProprias.setAttribute('aria-hidden','true');
+ legendaProprias.append(iconeProprias,' As minhas propriedades');
+ dlg.querySelector('.gps-legenda').append(' ',legendaProprias);
  let abrirCasa=null,aoAbrirMapa=null;
  const canvas=dlg.querySelector('canvas'),select=dlg.querySelector('select'),status=dlg.querySelector('output');
  locais.forEach((v,i)=>select.add(new Option(v.name,i)));
@@ -257,8 +262,9 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
    botao.classList.toggle('gps-casa-direita',x>w/2);
   }
  }
- function residencias(casas){
+ function residencias(casas,proprias={}){
   const vistos=new Set();
+  let temProprias=false;
   for(const casa of casas){
    vistos.add(casa.id);
    let item=marcadoresCasas.get(casa.id);
@@ -270,9 +276,13 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
     botao.onclick=()=>{dlg.close();abrirCasa?.(item.casa.id)};
    }
    item.casa=casa;
-   item.resumo.textContent=casa.nome+' · '+situacaoResidencia(casa);
+   const propria=!!proprias&&Object.hasOwn(proprias,casa.id);
+   if(propria)temProprias=true;
+   item.botao.classList.toggle('gps-casa-propria',propria);
+   item.resumo.textContent=casa.nome+' · '+(propria?'Minha propriedade':situacaoResidencia(casa));
   }
   for(const [id,item] of marcadoresCasas)if(!vistos.has(id)){item.botao.remove();marcadoresCasas.delete(id)}
+  legendaProprias.hidden=!temProprias;
   paint();
  }
  function paint(){
