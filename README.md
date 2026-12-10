@@ -49,3 +49,5 @@ blender --background --python-exit-code 1 --python tools/luanda_urban_assets_v2_
 No jogo WebGL principal, abre o telemóvel e vai às opções de navegação. Seleciona **Moradia Talatona 1** ou **Moradia Talatona 2** em **Ir para**. Entra a pé pelo portão pedonal e carrega em **E** junto à porta para visitar o interior comum. A visita está disponível também para visitantes do jogo.
 
 Os dois lotes de 22 × 22 m foram verificados contra a geometria existente do setor `-3_6`, incluindo o terreno, as vias, os edifícios e as demais superfícies. São pontos de visita do mapa. O catálogo de imóveis, os preços e as permissões de compra ou arrendamento conservam o comportamento atual.
+
+Os efeitos gravados de trânsito, margem, vento, motor e passos têm as fontes e licenças no [ficheiro de créditos do áudio](docs/assets/audio-cidade/CREDITOS.md).
