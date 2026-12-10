@@ -62,6 +62,10 @@ A câmara fica sobre o ombro do jogador em **1×**, **2×** e **3×**. Em **8×*
 
 O disparo produz som sintetizado, clarão e faíscas no primeiro impacto. A bala pode atingir peões, viaturas e superfícies com colisão no mapa. Os danos de NPCs e do trânsito são locais à sessão. Os sons do disparo, da manipulação e do zoom seguem o volume de efeitos do jogo.
 
+No trânsito simulado, a viatura começa a deitar fumo ao segundo impacto. Ao quarto fica imobilizada e arde durante 18 segundos. Depois de o fogo se apagar, o destroço escurecido continua a bloquear a passagem durante 30 minutos na sessão.
+
+Em **Telemóvel → Registo RP**, cada NPC abatido vale 1 RP, com mais 1 RP por acerto na cabeça. O registo é guardado neste navegador por perfil.
+
 O modelo [Sci-fi Weapon (Gameready Gun / Rifle)](https://sketchfab.com/3d-models/sci-fi-weapon-gameready-gun-rifle-eca46c628f49410081eb73391c62b4ca), de [gbarzu](https://sketchfab.com/gbarzu), tem licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Esta adaptação reduz a geometria, converte as texturas em cores por vértice e redimensiona a arma para o jogo.
 
 ## Paragens de candongueiro

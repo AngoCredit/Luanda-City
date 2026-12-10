@@ -21,7 +21,7 @@ function aplicarSicLocal(perfil,acao,ocorrencia,agora){
  return {...perfil,balance:saldo,sic:ficha}
 }
 
-function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,recolher,registarGolpe}){
+function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,recolher,registarGolpe,baixa=()=>{}}){
  const painel=document.createElement('dialog');
  painel.id='sic-detencao';painel.setAttribute('aria-labelledby','sic-titulo');
  painel.innerHTML='<h2 id="sic-titulo">Foi detido pelo SIC</h2><p data-ficha></p><p data-contagem></p><p data-saldo></p><div class="sic-acoes"><button type="button" data-pagar>Pagar caução</button><button type="button" data-cumprir>Sair com registo</button></div><output role="status"></output>';
@@ -55,7 +55,7 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,reco
   }
   caso.base=caso.vida===0?{...alvo,angle:p.angle+Math.PI}:null;
   feridos.set(id,caso);
-  if(caso.vida===0)notificar('Aproxima-te para recolher o dinheiro.');
+  if(caso.vida===0){baixa();notificar('Aproxima-te para recolher o dinheiro.')}
   if(caso.reportado)return;
   if(patrulhas.viu(p)){caso.reportado=true;revelar(caso.incidente,'A polícia viu a agressão.');return}
   if(caso.aDenunciar)return;
@@ -64,9 +64,10 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,reco
   denuncias.push({caso,testemunha:testemunha?.id??id,quando:tempo+2.6});
  }
  function morto(id){return feridos.get(id)?.vida===0}
- function abaterNpc(alvo){
+ function abaterNpc(alvo,cabeca=false){
   if(morto(alvo.id))return false;
   feridos.set(alvo.id,{vida:0,impacto:tempo,base:{...alvo},recolhido:true});
+  baixa(cabeca);
   return true
  }
  function pose(id,p){

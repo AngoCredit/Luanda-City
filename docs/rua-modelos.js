@@ -153,22 +153,24 @@ function streetModels(gl,pos,col){
   for(let i=0;i<24;i++){let a=i*Math.PI/12,b=(i+1)*Math.PI/12;face(p,[0,-.045,0],[Math.cos(a)*rx,-.045,Math.sin(a)*rz],[Math.cos(b)*rx,-.045,Math.sin(b)*rz],[.045,.049,.048])}
  }
  function car(p,paint=[.50,.095,.037]){
+  const destruido=p.origemColisao==='destroco',apagado=[.027,.023,.022];
   shadow(p,1.08,2.38);
   for(const x of [-.88,.88])for(const z of [-1.34,1.32])wheel(p,x,z);
   shell(p,[[-2.25,.78,.34,.78,.70],[-1.95,.94,.30,.89,.83],[-1.12,.98,.30,.96,.89],[.9,.97,.30,.95,.89],[1.84,.93,.34,.83,.84],[2.20,.78,.36,.67,.71]],paint);
-  shell(p,[[-1.52,.79,.87,.94,.72],[-.83,.80,.91,1.51,.66],[.34,.80,.91,1.54,.66],[1.05,.82,.91,.98,.78]],[.055,.115,.15]);
+  shell(p,[[-1.52,.79,.87,.94,.72],[-.83,.80,.91,1.51,.66],[.34,.80,.91,1.54,.66],[1.05,.82,.91,.98,.78]],destruido?apagado:[.055,.115,.15]);
   shell(p,[[-.82,.64,1.49,1.54,.59],[.32,.64,1.52,1.56,.60]],paint);
   for(const sign of [-1,1]){
    block(p,sign*.80,.93,-.16,.045,.51,.10,paint);
    block(p,sign*.98,.96,.60,.21,.13,.24,paint);
-   block(p,sign*.66,.59,2.18,.34,.12,.08,[.96,.89,.62]);
-   block(p,sign*.57,.62,-2.24,.39,.115,.07,[.91,.042,.022]);
+   block(p,sign*.66,.59,2.18,.34,.12,.08,destruido?apagado:[.96,.89,.62]);
+   block(p,sign*.57,.62,-2.24,.39,.115,.07,destruido?apagado:[.91,.042,.022]);
    block(p,sign*.925,.77,-.32,.04,.035,.16,[.32,.34,.35])
   }
   block(p,0,.42,-2.26,.46,.14,.04,[.77,.77,.65]);block(p,0,.44,2.20,.81,.12,.04,[.035,.037,.04])
  }
  function autocarro(p,cor){
-  const azul=cor??[.045,.24,.31],creme=cor??[.77,.72,.56],vidro=[.036,.084,.103];
+  const destruido=p.origemColisao==='destroco',vidro=destruido?[.027,.023,.022]:[.036,.084,.103];
+  const azul=cor??[.045,.24,.31],creme=cor??[.77,.72,.56];
   shadow(p,1.26,3.55);
   for(const x of [-1.03,1.03])for(const z of [-2.05,2.1])wheel(p,x,z);
   shell(p,[[-3.4,1.04,.43,2.59,.98],[-3.18,1.14,.42,2.69,1.06],[2.98,1.14,.42,2.69,1.06],[3.4,1.03,.46,2.5,.95]],creme);
@@ -176,8 +178,8 @@ function streetModels(gl,pos,col){
    block(p,lado*1.14,.78,0,.026,.29,6.23,azul);
    for(let i=0;i<5;i++)block(p,lado*1.145,1.57,-2.52+i*1.01,.035,.78,.89,vidro);
    block(p,lado*1.15,.50,2.56,.04,1.91,.73,vidro);
-   block(p,lado*.77,.75,3.40,.28,.15,.035,[1,.87,.49]);
-   block(p,lado*.76,.78,-3.40,.21,.23,.035,[.84,.045,.02]);
+   block(p,lado*.77,.75,3.40,.28,.15,.035,destruido?vidro:[1,.87,.49]);
+   block(p,lado*.76,.78,-3.40,.21,.23,.035,destruido?vidro:[.84,.045,.02]);
   }
   block(p,0,1.56,3.40,1.87,.85,.035,vidro);
   block(p,0,1.63,-3.40,1.81,.70,.035,vidro);
@@ -523,7 +525,9 @@ function streetModels(gl,pos,col){
   const dados=[];
   for(const p of particulas){
    const f=p.t/p.vida;
-   dados.push(p.x,p.y,p.z,.12+f*.42,.36*(1-f),0)
+   const tipo=p.tipo??0;
+   dados.push(p.x,p.y,p.z,tipo===2?.55-.29*f:.12+f*(tipo===1?.83:.42),
+    (tipo===2?.87:tipo===1?.48:.36)*(1-f),tipo)
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dados),gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
