@@ -1,6 +1,6 @@
 function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor},{territorios=[],referencias=[],estabelecimentos=[]}={}){
  const view=new DataView(bytes),n=view.getUint32(0,true),xy=new Int16Array(bytes,4,n*2);
- const adj=new Array(n),passeios=new Array(n),cells=new Map(),vias=[],quadras=new Map(),vertices=new Map(),size=500;
+ const adj=new Array(n),passeios=new Array(n),cells=new Map(),vias=[],quadras=new Map(),redeLocal=new Map(),vertices=new Map(),size=500;
  const key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
  const coord=i=>[xy[i*2],xy[i*2+1]];
  const link=(a,b)=>(adj[a]??=[]).push(b);
@@ -9,7 +9,7 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
   let a=view.getUint32(off,true);off+=4;
   for(let i=1;i<len;i++,off+=4){
    const b=view.getUint32(off,true),[x,z]=coord(a),[u,v]=coord(b);
-   if(kind===2&&dir)vias.push([a,b]);
+   if(dir)vias.push([a,b,kind]);
    if(dir&1)link(a,b);if(dir&2)link(b,a);
    if(dir){(passeios[a]??=[]).push(b);(passeios[b]??=[]).push(a)}
    if(dir){for(const id of [a,b])if(!vertices.has(id))vertices.set(id,true)}
@@ -22,11 +22,18 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
    a=b
   }
  }
- for(const [a,b] of vias){
+ for(const [a,b,tipo] of vias){
   const [x,z]=coord(a),[u,v]=coord(b),r=[x,z,u,v,(passeios[a]?.length??0)>=3];
+  const segmento=[x,z,u,v,tipo];
   for(let i=Math.floor(Math.min(x,u)/120);i<=Math.floor(Math.max(x,u)/120);i++){
    for(let j=Math.floor(Math.min(z,v)/120);j<=Math.floor(Math.max(z,v)/120);j++){
-    const chave=i+':'+j;if(!quadras.has(chave))quadras.set(chave,[]);quadras.get(chave).push(r);
+    const chave=i+':'+j;
+    if(!redeLocal.has(chave))redeLocal.set(chave,[]);
+    redeLocal.get(chave).push(segmento);
+    if(tipo===2){
+     if(!quadras.has(chave))quadras.set(chave,[]);
+     quadras.get(chave).push(r);
+    }
    }
   }
  }
@@ -311,7 +318,14 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
  canvas.onpointercancel=()=>drag=null;
  dlg.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.querySelector('body>canvas').focus()});
  new ResizeObserver(paint).observe(canvas);
- return {toggle,residencias,ligarResidencias(abrir,atualizar){abrirCasa=abrir;aoAbrirMapa=atualizar},pontoRodoviario,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,missoes(pontos){missoesMapa=pontos;paint()},jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
+ function ruasProximas(x,z,raio){
+  const ruas=new Set();
+  for(let a=Math.floor((x-raio)/120);a<=Math.floor((x+raio)/120);a++)
+   for(let b=Math.floor((z-raio)/120);b<=Math.floor((z+raio)/120);b++)
+    for(const trecho of redeLocal.get(a+':'+b)??[])ruas.add(trecho);
+  return [...ruas];
+ }
+ return {toggle,residencias,ligarResidencias(abrir,atualizar){abrirCasa=abrir;aoAbrirMapa=atualizar},pontoRodoviario,ruasProximas,viasPrincipais:(a,b)=>quadras.get(a+':'+b)||[],marcar:choose,limparMarcacao,missoes(pontos){missoesMapa=pontos;paint()},jogadores(pontos){jogadoresMapa=pontos;paint()},rede:{size,coord,nos:(i,j)=>grid.get(i+','+j)||[],vizinhos:(id,peao)=>(peao?passeios:adj)[id]||[]},
  policia(pontos,ativa){
   policiaMapa=pontos;
   if(busca===ativa)return;

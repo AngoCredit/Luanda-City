@@ -505,7 +505,9 @@ function streetModels(gl,pos,col){
  }
  function desenharVapor(particulas){
   if(!particulas.length)return;
-  const shader=gl.getParameter(gl.CURRENT_PROGRAM),vapor=gl.getUniformLocation(shader,'vapor');
+  const shader=gl.getParameter(gl.CURRENT_PROGRAM);
+  if(!shader)return;
+  const vapor=gl.getUniformLocation(shader,'vapor');
   const dados=[];
   for(const p of particulas){
    const f=p.t/p.vida;
