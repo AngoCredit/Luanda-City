@@ -56,7 +56,9 @@ Os efeitos gravados de trânsito, margem, vento, motor e passos têm as fontes e
 
 ## Rifle de pulso
 
-O rifle inicial está disponível quando o jogador está a pé. Usa **X** para alternar a mira e **Z** para disparar. Em ecrãs tácteis, usa **Mira** e **Disparar**. A mira destaca a silhueta dos condutores do trânsito simulado.
+O rifle inicial está disponível quando o jogador está a pé. Usa **X** para alternar a mira, **Q** para alternar entre **1×, 2×, 3× e 8×**, e **Z** para disparar. A roda do rato ajusta o zoom enquanto miras. Em ecrãs tácteis, usa **Mira**, **Zoom** e **Disparar**. A mira destaca a silhueta dos condutores do trânsito simulado.
+
+O disparo produz som sintetizado, clarão e faíscas no primeiro impacto. A bala pode atingir peões, viaturas e superfícies com colisão no mapa. Os danos de NPCs e do trânsito são locais à sessão. Os sons do disparo, da manipulação e do zoom seguem o volume de efeitos do jogo.
 
 O modelo [Sci-fi Weapon (Gameready Gun / Rifle)](https://sketchfab.com/3d-models/sci-fi-weapon-gameready-gun-rifle-eca46c628f49410081eb73391c62b4ca), de [gbarzu](https://sketchfab.com/gbarzu), tem licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Esta adaptação reduz a geometria, converte as texturas em cores por vértice e redimensiona a arma para o jogo.
 

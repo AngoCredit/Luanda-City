@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="entrega.css"><link rel="stylesheet" href="rua.css?revisao=6"><style>*{box-sizing:border-box}body{margin:0;background:#3b929b;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:fixed;bottom:18px;left:18px;background:#132527e6;padding:12px 16px;border-radius:8px}a{color:inherit}#vida-panel{position:fixed;top:16px;right:16px;width:min(330px,90vw);max-height:80vh;overflow:auto;background:#173333f7;color:white;padding:16px;border-radius:12px}#vida-panel h2{margin:.5em 0}button,select,input{font:inherit}button{padding:.35em .6em;margin:3px;cursor:pointer}#vida-panel label{display:block;margin:.7em 0}.room{display:grid;grid-template-columns:repeat(4,1fr);background:#c19b75;padding:10px;gap:4px;min-height:44px}.room span{font-size:22px;text-align:center}#vida-status{display:block;max-width:45vw}</style>
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=10">
-<link rel="stylesheet" href="arma-pulso.css">
+<link rel="stylesheet" href="arma-pulso.css?revisao=2">
 <script src="campanhas.js?revisao=2"></script>
 <script src="investigacao-kilamba.js"></script>
 <link rel="stylesheet" href="minimapa.css?revisao=5"><link rel="stylesheet" href="guia.css?revisao=2"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=4"><link rel="stylesheet" href="residencias.css?revisao=2"><link rel="stylesheet" href="vida-urbana.css?revisao=5">
@@ -103,6 +103,7 @@
  <button id="subir-voo" data-pedal="subir" type="button" hidden>Subir</button><button id="descer-voo" data-pedal="descer" type="button" hidden>Descer</button>
  <button id="porta-imovel" type="button" aria-keyshortcuts="E" hidden></button><button id="recolher-npc" type="button" aria-keyshortcuts="R" hidden></button>
  <button id="mirar-pulso" type="button" aria-keyshortcuts="X" aria-pressed="false" hidden>Mira</button>
+ <button id="zoom-pulso" type="button" aria-keyshortcuts="Q" hidden>Zoom 1×</button>
  <button id="disparar-pulso" type="button" aria-keyshortcuts="Z" hidden>Disparar</button>
  <button id="denunciar-kilamba" type="button" aria-keyshortcuts="Y" hidden>Denunciar peão</button></div>
  <div id="mira-pulso" hidden><span class="reticulo" aria-hidden="true"></span><output role="status"></output></div>
@@ -113,14 +114,14 @@
 <div id="aviso-missao" role="status" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
-<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=3"></script><script src="arma-pulso.js"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
+<script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=3"></script><script src="arma-pulso.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
 <script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=4"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js?revisao=3"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=14"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=10"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=15"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=13"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=14"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=5"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=11"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=16"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=14"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -390,10 +391,12 @@ async function abrir(){
   prazoCamera=performance.now()+1650;
  }
  botaoCamera.onclick=trocarCamera;
+ const botaoZoom=document.querySelector('#zoom-pulso');
+ let indiceZoomPulso=0;
  function setTop(value){topView=value;modeButton.textContent=value?'Voltar à vista 3D':'Vista de cima'}
  function olharCenario(dx,dy){
   if(!(dx||dy))return;
-  const sensibilidade=definicoes.valores.camera/100;
+  const sensibilidade=definicoes.valores.camera/100/(botaoZoom.hidden?1:niveisPulso[indiceZoomPulso]);
   dx*=sensibilidade;dy*=sensibilidade;
   if(rua?.ativo)rua.olhar(dx,dy);
   else if(entrega?.ativo)entrega.olhar(dx,dy);
@@ -429,6 +432,7 @@ async function abrir(){
   if(document.querySelector('#interior-residencia[open]')||acessoInicial.aberto||sic?.detido()||pvp?.derrotado()||document.querySelector('#telefone[open],#gps[open],#modo-transporte[open]'))return;
   if(!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true],dialog')){
    if(e.code==='KeyX'&&!botaoMira.hidden){e.preventDefault();if(!e.repeat)botaoMira.click();return}
+   if(e.code==='KeyQ'&&!botaoZoom.hidden){e.preventDefault();if(!e.repeat)botaoZoom.click();return}
    if(e.code==='KeyZ'&&!botaoDisparo.hidden){e.preventDefault();if(!e.repeat)botaoDisparo.click();return}
    if(e.code==='KeyY'&&!botaoDenuncia.hidden){e.preventDefault();if(!e.repeat)botaoDenuncia.click();return}
    if(e.code==='KeyJ'&&podeVoar()){e.preventDefault();if(!e.repeat)alternarVoo();return}
@@ -465,7 +469,10 @@ async function abrir(){
   if(movement[e.code]||(walking&&e.code.startsWith("Shift"))){e.preventDefault();keys.add(e.code)}
  };
  onkeyup=e=>{if(!rua?.input(e,false)&&!entrega?.tecla(e,false))keys.delete(e.code)};onblur=()=>keys.clear();
- canvas.onwheel=e=>{e.preventDefault();if(entrega?.ativo)return;h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))};
+ canvas.onwheel=e=>{e.preventDefault();if(entrega?.ativo)return;
+  if(!botaoZoom.hidden){mudarZoomPulso(Math.sign(e.deltaY)*-1);return}
+  h=Math.max(12,Math.min(1400,h*Math.exp(Math.sign(e.deltaY)*.2)))
+ };
  const loc=name=>gl.getUniformLocation(prog,name);
  const sombra=loc('sombra'),altura=loc('altura'),orbit=loc('orbit'),center=loc('center'),distance=loc('distanceToGround'),aspect=loc('aspect');
  const planoProximo=loc('planoProximo'),projecao=loc('projecao');
@@ -1496,9 +1503,9 @@ function drawPeople(ocultarJogador=false){
    if(c.id!==corridas.minha&&c.motorista!==me?.id&&perto(c))frota.push(c);
   return frota
  }
- function viaturasNoMundo(p){
+ function viaturasNoMundo(p,alcance=55){
   const servico=servicos?.veiculo;
-  return [...rua.viaturas(p),...trafegoRegional.viaturas(p),...viaturasExternas(p),...(servico?[{...servico,origemColisao:'servico'}]:[])];
+  return [...rua.viaturas(p,alcance),...trafegoRegional.viaturas(p,alcance),...viaturasExternas(p),...(servico?[{...servico,origemColisao:'servico'}]:[])];
  }
  function peaoJogador(){
   if(voo||entrega?.ativo||servicos?.passageiro||corridas?.passageiro)return null;
@@ -1770,24 +1777,36 @@ function drawPeople(ocultarJogador=false){
   if(!pvp.atacar(p,animar))sic.atacar(p,animar)
  }
  const miraPulso=document.querySelector('#mira-pulso'),estadoPulso=miraPulso.querySelector('output');
- let mirando=false,impactoPulso='',fimImpactoPulso=0;
- const armaPulso=criarArmaPulso(gl,pos,col,{linha:vistaLivre,modelos:streetModels(gl,pos,col),alvos(p){
-  const marginal=rua.alvosTrafego(p),regional=trafegoRegional.viaturas(p);
+ let mirando=false,impactoPulso='',fimImpactoPulso=0,clarãoPulsoAté=0;
+ const armaPulso=criarArmaPulso(gl,pos,col,{linha:vistaLivre,modelos:streetModels(gl,pos,col),som:somCidade.arma,
+ superficie:(ax,az)=>piso.telhado(ax,az)||Math.max(monumentos.altura(ax,az),alturaMobilia(ax,az)),alvos(p){
+  const marginal=rua.alvosTrafego(p,alcancePulso),regional=trafegoRegional.viaturas(p,alcancePulso);
   const veiculos=[...marginal,...regional].map(v=>({p:v,dimensoes:dimensoesCarro(v),tipo:'condutor',
    atingir:()=>v.idViatura===undefined?rua.destruirViatura(v.origemRede):trafegoRegional.destruir(v.idViatura)}));
   const trafego=new Set(veiculos.map(v=>v.p.origemRede));
-  const barreiras=viaturasNoMundo(p).filter(v=>!trafego.has(v.origemRede)).map(v=>({p:v,dimensoes:dimensoesCarro(v)}));
-  const peoes=[...rua.peoes(),...trafegoRegional.peoes(p)].filter(n=>!sic.morto(n.id))
+  const barreiras=viaturasNoMundo(p,alcancePulso).filter(v=>!trafego.has(v.origemRede)).map(v=>({p:v,dimensoes:dimensoesCarro(v)}));
+  const peoes=[...rua.peoes(),...trafegoRegional.peoes(p,alcancePulso)].filter(n=>!sic.morto(n.id))
    .map(n=>({p:n,dimensoes:[.31,.27,1.73],tipo:'npc',atingir:()=>sic.abaterNpc(n)}));
+  for(const n of peoesOnline(p,alcancePulso))barreiras.push({p:n,dimensoes:[.31,.27,1.73]});
+  for(const n of patrulhas.pontos(p))if(!n.tipo)barreiras.push({p:n,dimensoes:[.31,.27,1.73]});
   return [...veiculos,...barreiras,...peoes]
  }});
  const podeMirar=()=>!acessoInicial.aberto&&!telefone.open&&!gps.aberto&&!corridas.menuAberto&&!panel&&
   !document.querySelector('dialog[open]')&&!!peCombate();
  botaoMira.textContent=modoToque.matches?'Mira':'X · Mira';
  botaoDisparo.textContent=modoToque.matches?'Disparar':'Z · Disparar';
+ function mudarZoomPulso(passo,ciclar=false){
+  if(!mirando||!podeMirar())return;
+  const n=niveisPulso.length,indice=indiceZoomPulso+passo;
+  indiceZoomPulso=ciclar?(indice+n)%n:Math.max(0,Math.min(n-1,indice));
+  const rotulo='Zoom '+niveisPulso[indiceZoomPulso]+'×';
+  if(botaoZoom.textContent!==rotulo){botaoZoom.textContent=rotulo;somCidade.arma('zoom')}
+ }
+ botaoZoom.onclick=()=>{mudarZoomPulso(1,true);canvas.focus()};
  botaoMira.onclick=()=>{
   if(!podeMirar())return;
   mirando=!mirando;
+  somCidade.arma('manipular');
   if(mirando)setTop(false);
   else armaPulso.limpar();
   canvas.focus()
@@ -1795,7 +1814,7 @@ function drawPeople(ocultarJogador=false){
  botaoDisparo.onclick=()=>{
   if(!mirando||!podeMirar())return;
   const agora=performance.now(),efeito=armaPulso.disparar(agora);
-  if(efeito){impactoPulso=efeito;fimImpactoPulso=agora+900}
+  if(efeito){impactoPulso=efeito;fimImpactoPulso=agora+900;clarãoPulsoAté=agora+85}
   canvas.focus()
  };
  const bases=await (await fetch('bases-servicos.json')).json();
@@ -2081,7 +2100,7 @@ function drawPeople(ocultarJogador=false){
   const podeUsarPulso=!menu&&podeMirar();
   if(!podeUsarPulso)mirando=false;
   botaoMira.hidden=!podeUsarPulso;
-  botaoDisparo.hidden=miraPulso.hidden=!mirando;
+  botaoZoom.hidden=botaoDisparo.hidden=miraPulso.hidden=!mirando;
   if(botaoMira.getAttribute('aria-pressed')!==String(mirando))botaoMira.setAttribute('aria-pressed',String(mirando));
   const ofertaProxima=corridas.interacaoLocal(!voo&&!menu&&!panel&&!emPassageiro&&emJogo);
   const nomeViatura=!voo&&!ofertaProxima&&!ocultarToque&&walking&&acoesVida.salto<0?rua.viaturaProxima({x,z}):null;
@@ -2195,7 +2214,8 @@ function drawPeople(ocultarJogador=false){
  const alvoPanorama=vistaAerea?(vistaVoo===null?Math.max(0,Math.min(1,(altitudeVoo-3500)/5500)):Number(vistaVoo)):0;
  quadroPanorama=vistaAerea?quadroPanorama+(alvoPanorama-quadroPanorama)*(1-Math.exp(-tempo*7)):0;
  const vistaGeral=Math.abs(alvoPanorama-quadroPanorama)<.002?alvoPanorama:quadroPanorama;
- const plano=mirando?{fator:0,abertura:2.55,angulo:0}:
+ const zoomPulso=niveisPulso[indiceZoomPulso];
+ const plano=mirando?{fator:0,abertura:1.35*zoomPulso,angulo:0}:
   emJogo&&!vistaAerea&&!topView&&!emPassageiro&&!rua.cinematica?planos[planoAtual]:planos[0];
  const primeiraPessoa=plano.fator===0,emCarro=rua.conduzindo||!!entrega?.ativo;
  const saltoVida=walking&&acoesVida.salto>=0?.49*Math.sin(Math.PI*acoesVida.salto/1.65):0;
@@ -2235,7 +2255,9 @@ function drawPeople(ocultarJogador=false){
   alturaVisual+Math.sin(angle)*distanciaVisual,centroZ+Math.cos(yaw)*distanciaHorizontal];
  gl.uniform3f(cameraUniform,...olho);
  if(mirando){
-  const alvo=armaPulso.atualizar(olho,yaw,angle,{x,z});
+  const alvo=armaPulso.atualizar(olho,yaw,angle,{x,z},zoomPulso);
+  miraPulso.toggleAttribute('data-telescopica',zoomPulso>=3);
+  miraPulso.toggleAttribute('data-disparo',t<clarãoPulsoAté);
   if(miraPulso.dataset.alvo!==alvo)miraPulso.dataset.alvo=alvo;
   const mensagem=t<fimImpactoPulso?impactoPulso:alvo==='condutor'?'Condutor identificado':'';
   if(estadoPulso.textContent!==mensagem)estadoPulso.textContent=mensagem;
