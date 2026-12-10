@@ -108,7 +108,7 @@
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="interior-residencia.js?revisao=6"></script><script src="acesso.js"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js"></script><script src="combate.js?revisao=2"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
-<script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script>
+<script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=3"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js?revisao=3"></script><script src="monumentos.js"></script>
@@ -1240,6 +1240,22 @@ function drawPeople(ocultarJogador=false){
  gps.ligarResidencias(id=>{
   abrirTelefone.click();abrirAplicacao('residencias',id);
  },()=>{if(estaOnline())void consultarResidencias().catch(()=>{})});
+ const mercadoEstabelecimentos='/rest/v1/rpc/luanda_estabelecimentos';
+ registarAplicacao({id:'estabelecimentos',nome:'Estabelecimentos',icone:'▦',abrir:criarAppEstabelecimentos({
+  sessao:estaOnline,entrar:entrarNoModoVida,marcar:marcarNaCidade,
+  consultar:async()=>cloudCall(mercadoEstabelecimentos,{acao:'estado'},await tokenJogador()),
+  comprar:async(local)=>{
+   if(!estaOnline()||busy)throw Error('Entra em Vida em Luanda ou aguarda a ação anterior.');
+   const uid=me.id;
+   busy=true;stateVersion++;
+   try{
+    const resultado=await cloudCall(mercadoEstabelecimentos,
+     {acao:'comprar',estabelecimento:local.id,preco_esperado:local.preco},await tokenJogador());
+    if(estaOnline()&&me.id===uid){stateVersion++;me.balance=resultado.saldo}
+    return resultado;
+   }finally{busy=false}
+  }
+ })});
  registarAplicacao({id:'biscates',nome:'Biscates',icone:'▣',abrir:criarAppBiscates({
   ...contextoApps,jogador:()=>temPersonagem()?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
   agir:(acao,opcao)=>acaoDaPersonagem('luanda_biscate',acao,opcao,
