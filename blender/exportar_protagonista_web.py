@@ -60,19 +60,26 @@ def exportar(out):
     piso_base = repouso[:, 2].min()
     altura_base = repouso[:, 2].max() - piso_base
     escala = 1.8 / float(altura_base)
-    calcas = np.flatnonzero(repouso[:, 2] < piso_base + altura_base * .575)
-    maos = [np.flatnonzero((repouso[:, 0] * lado > altura_base * .34) &
-                           (repouso[:, 2] > piso_base + altura_base * .69)) for lado in (1, -1)]
+    maos = []
+    for lado in ('Left', 'Right'):
+        prefixos = ('mixamorig:' + lado + 'Hand', lado + '_Hand',
+                    *(lado + '_' + dedo for dedo in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')))
+        grupos = {g.index for g in obj.vertex_groups if g.name.startswith(prefixos)}
+        maos.append([v.index for v in obj.data.vertices
+                     if sum(g.weight for g in v.groups if g.group in grupos) > .5])
+    calcas = np.setdiff1d(np.flatnonzero(repouso[:, 2] < piso_base + altura_base * .575),
+                        maos[0] + maos[1])
     rig.data.pose_position = 'POSE'
     rig.animation_data.use_nla = False
+    ossos = rig.pose.bones
     alvos = []
     for lado in ('Left', 'Right'):
         alvo = bpy.data.objects.new('Pega ' + lado, None)
         cena.collection.objects.link(alvo)
-        osso = rig.pose.bones['mixamorig:' + lado + 'Hand']
+        osso = ossos.get('mixamorig:' + lado + 'Hand') or ossos[lado + '_Hand']
         ik = osso.constraints.new('IK')
         # A posição da palma é medida a partir do punho e da base do dedo médio.
-        indicador = rig.pose.bones['mixamorig:' + lado + 'HandMiddle1']
+        indicador = ossos.get('mixamorig:' + lado + 'HandMiddle1') or ossos[lado + '_MiddleProximal']
         ik.target = alvo
         ik.chain_count = 3
         ik.use_stretch = False
@@ -95,7 +102,7 @@ def exportar(out):
                 ik.influence = 0
             cena.frame_set(frame, subframe=tempo - frame)
             if clip in ('Reach', 'OverBoot', 'Stow'):
-                coluna = rig.pose.bones['mixamorig:Spine']
+                coluna = ossos.get('mixamorig:Spine') or ossos['Spine']
                 matriz = rig.matrix_world @ coluna.matrix
                 dobrada = Matrix.Rotation(math.radians(70 if clip == 'Reach' else 48), 4, 'X') @ matriz
                 dobrada.translation = matriz.translation
