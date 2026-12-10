@@ -136,7 +136,7 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
   status.textContent=(dest.name||'Objetivo da missão')+(path.length?'':' · Sem ligação rodoviária')
  }
  const estrela=painel.querySelector('.sic-estrela'),legendaSic=dlg.querySelector('[data-legenda-sic]');
- let viatura=null,encontro=null,linhaServico=null,jogadoresMapa=[],missoesMapa=[],policiaMapa=[],busca=false;
+ let viatura=null,encontro=null,linhaServico=null,jogadoresMapa=[],missoesMapa=[],policiaMapa=[],busca=false,ultimaBusca=-Infinity;
  function draw(c,w,h,cx,cz,s,angle,full,dpi){
   c.setTransform(dpi,0,0,dpi,0,0);c.fillStyle='#1c303d';c.fillRect(0,0,w,h);
   const centroY=h/2;
@@ -194,7 +194,16 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
     c.fillText(p.nome,p.x+10/s,p.z+3/s);
    }
   }
-  if(busca)for(const p of policiaMapa){dot(p,'#192a45',6);dot(p,'#8dc6ff',3.3)}
+  if(busca){
+   c.beginPath();c.arc(player.x,player.z,14/s,0,Math.PI*2);
+   c.fillStyle='#ff394e38';c.fill();c.strokeStyle='#ff6579';c.lineWidth=1.5/s;c.stroke();
+   for(const p of policiaMapa){
+    dot(p,'#111a2b',7);
+    c.save();c.translate(p.x,p.z);c.rotate(-angle);
+    c.fillStyle='#ff5369';c.fillRect(-5/s,-2.5/s,5/s,5/s);
+    c.fillStyle='#569bff';c.fillRect(0,-2.5/s,5/s,5/s);c.restore();
+   }
+  }
   c.translate(player.x,player.z);c.rotate(-rot);c.fillStyle='white';c.strokeStyle='#172327';c.lineWidth=1.5/s;c.beginPath();c.moveTo(0,-8/s);c.lineTo(5/s,5/s);c.lineTo(0,3/s);c.lineTo(-5/s,5/s);c.closePath();c.fill();c.stroke();c.restore();
   if(full){
    c.font='600 12px system-ui';c.fillStyle='#ddf2eb';c.strokeStyle='#192327';c.lineWidth=3;c.textAlign='center';
@@ -348,8 +357,12 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
   if(!objetivoMudou&&tempo-ultimaPintura<58)return;
   ultimaPintura=tempo;
   updatePath();
-  if(dlg.open&&(!ultimaVista||Math.hypot(p.x-ultimaVista.x,p.z-ultimaVista.z)>.5||
-   Math.abs(Math.sin(rot-ultimaVista.rot))>.02||path!==ultimaVista.path||mission!==ultimaVista.mission||car!==ultimaVista.car))paint();
+  const buscaMudou=busca&&tempo-ultimaBusca>=400;
+  if(dlg.open&&(buscaMudou||!ultimaVista||Math.hypot(p.x-ultimaVista.x,p.z-ultimaVista.z)>.5||
+   Math.abs(Math.sin(rot-ultimaVista.rot))>.02||path!==ultimaVista.path||mission!==ultimaVista.mission||car!==ultimaVista.car)){
+   if(buscaMudou)ultimaBusca=tempo;
+   paint();
+  }
   if(!mostrar)return;
   const {w,h,dpi}=medidas(mini);
   draw(miniCtx,w,h,p.x,p.z,w/alcance,rot,false,dpi);

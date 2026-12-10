@@ -1,3 +1,6 @@
+const alcancePulso=150;
+const niveisPulso=[1,2,3,8];
+
 function cruzarAlvoPulso(olho, frente, alvo, dimensoes){
  const c=Math.cos(alvo.angle||0),s=Math.sin(alvo.angle||0);
  const x=olho[0]-alvo.x,z=olho[2]-alvo.z;
@@ -5,7 +8,7 @@ function cruzarAlvoPulso(olho, frente, alvo, dimensoes){
  const direcao=[frente[0]*c-frente[2]*s,frente[1],frente[0]*s+frente[2]*c];
  const [largura,comprimento,altura]=dimensoes;
  const min=[-largura,0,-comprimento],max=[largura,altura,comprimento];
- let entrada=.12,saida=55;
+ let entrada=.12,saida=alcancePulso;
  for(let i=0;i<3;i++){
   if(Math.abs(direcao[i])<.00001){
    if(origem[i]<min[i]||origem[i]>max[i])return Infinity;
@@ -19,9 +22,9 @@ function cruzarAlvoPulso(olho, frente, alvo, dimensoes){
 }
 
 function selecionarAlvoPulso(olho,frente,alvos,linha){
- let melhor=null,alcance=55;
+ let melhor=null,alcance=alcancePulso;
  for(const alvo of alvos){
-  if(Math.hypot(alvo.p.x-olho[0],alvo.p.z-olho[2])>59)continue;
+  if(Math.hypot(alvo.p.x-olho[0],alvo.p.z-olho[2])>alcancePulso+4)continue;
   const d=cruzarAlvoPulso(olho,frente,alvo.p,alvo.dimensoes);
   if(d>=alcance)continue;
   alcance=d;melhor=alvo;
@@ -31,9 +34,27 @@ function selecionarAlvoPulso(olho,frente,alvos,linha){
  return linha(a,b)?melhor:null
 }
 
-function criarArmaPulso(gl,pos,col,{alvos,linha,modelos}){
+function impactoPulsoNoMundo(olho,frente,limite,superficie){
+ const ponto=d=>olho.map((v,i)=>v+frente[i]*d);
+ const bloqueado=([x,y,z])=>y<=superficie(x,z);
+ let antes=.12;
+ for(let d=Math.min(.32,limite);;d=Math.min(d+.32,limite)){
+  if(bloqueado(ponto(d))){
+   let a=antes,b=d;
+   for(let i=0;i<5;i++){
+    const m=(a+b)*.5;
+    if(bloqueado(ponto(m)))b=m;else a=m;
+   }
+   return {d:b,p:ponto(a)}
+  }
+  if(d>=limite)return null;
+  antes=d;
+ }
+}
+
+function criarArmaPulso(gl,pos,col,{alvos,linha,superficie=()=>-Infinity,modelos,som=()=>{}}){
  const buffer=gl.createBuffer(),destrocos=[];
- let vertices=null,quadro=null,disparo=-Infinity;
+ let vertices=null,quadro=null,disparo=-Infinity,trajeto=null;
  fetch('modelos/rifle-pulso.bin').then(r=>{
   if(!r.ok)throw Error('Modelo do rifle indisponível');
   return r.arrayBuffer()
@@ -42,20 +63,33 @@ function criarArmaPulso(gl,pos,col,{alvos,linha,modelos}){
   const malha=new Float32Array(bytes);
   vertices={malha,dados:malha.slice()};
  }).catch(console.warn);
- function atualizar(olho,yaw,angle,p){
+ function atualizar(olho,yaw,angle,p,zoom=1){
   const s=Math.sin(yaw),c=Math.cos(yaw),i=Math.sin(angle),j=Math.cos(angle);
   const frente=[-s*j,-i,-c*j],direita=[c,0,-s],cima=[-s*i,j,-c*i];
-  quadro=p?{olho,frente,direita,cima,alvo:selecionarAlvoPulso(olho,frente,alvos(p),linha)}:null;
+  quadro=p?{olho,frente,direita,cima,p,zoom,alvo:selecionarAlvoPulso(olho,frente,alvos(p),linha)}:null;
   return quadro?.alvo?.tipo??''
  }
  function disparar(agora){
   if(!quadro||agora-disparo<360)return '';
   disparo=agora;
-  const alvo=quadro.alvo;
-  if(!alvo?.atingir?.())return 'Disparo';
+  const {olho,frente,direita,p}=quadro;
+  const alvo=selecionarAlvoPulso(olho,frente,alvos(p),()=>true);
+  const d=alvo?cruzarAlvoPulso(olho,frente,alvo.p,alvo.dimensoes):alcancePulso;
+  const parede=impactoPulsoNoMundo(olho,frente,d,superficie);
+  const fim=parede?.p??olho.map((v,i)=>v+frente[i]*d);
+  const distancia=parede?.d??d;
+  trajeto={fim,impacto:!!(parede||alvo),origem:olho.map((v,i)=>v+frente[i]*1.05+direita[i]*.15)};
+  som('disparo',distancia);
+  if(parede)return 'Impacto na superfície';
+  if(!alvo?.atingir?.())return alvo?'Impacto':'Disparo';
   if(alvo.tipo==='condutor')destrocos.push({p:alvo.p,ate:agora+12000});
   quadro.alvo=null;
   return alvo.tipo==='condutor'?'Viatura destruída':'NPC abatido'
+ }
+ function desenharMalha(dados,modo){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
+  gl.drawArrays(modo,0,dados.length/6);
  }
  function desenhar(agora){
   while(destrocos.length&&destrocos[0].ate<=agora)destrocos.shift();
@@ -70,20 +104,40 @@ function criarArmaPulso(gl,pos,col,{alvos,linha,modelos}){
    }
   }
   if(destrocos.length){modelos.flush();modelos.desenharVapor(fumo)}
+  const idade=agora-disparo;
+  if(trajeto&&idade>=0&&idade<160){
+   const {origem,fim,impacto}=trajeto,dados=[];
+   if(idade<65)dados.push(...origem,1,.59,.12,...fim,1,.86,.54);
+   if(impacto)for(let i=0;i<9;i++){
+    const a=i*2.399,d=.035+idade*.00155;
+    dados.push(...fim,1,.82,.39,fim[0]+Math.cos(a)*d,fim[1]+(i%4-1)*d*.55,fim[2]+Math.sin(a)*d,1,.30,.055);
+   }
+   if(dados.length)desenharMalha(new Float32Array(dados),gl.LINES);
+  }
   if(!quadro)return;
   const {olho,frente,direita,cima,alvo}=quadro;
   const profundidade=gl.isEnabled(gl.DEPTH_TEST);
   gl.disable(gl.DEPTH_TEST);
   if(alvo?.tipo==='condutor'){modelos.condutor(alvo.p);modelos.flush()}
-  if(vertices){
+  if(vertices&&quadro.zoom<=2){
    const {malha,dados}=vertices,recuo=.085*Math.max(0,1-(agora-disparo)/145);
    for(let i=0;i<malha.length;i+=6){
     const x=malha[i]+.155,y=malha[i+1]-.155,z=malha[i+2]+.38-recuo;
     for(let n=0;n<3;n++)dados[i+n]=olho[n]+direita[n]*x+cima[n]*y+frente[n]*z;
    }
-   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.DYNAMIC_DRAW);
-   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
-   gl.drawArrays(gl.TRIANGLES,0,dados.length/6);
+   desenharMalha(dados,gl.TRIANGLES);
+  }
+  if(idade>=0&&idade<85&&quadro.zoom<=2){
+   const centro=olho.map((v,i)=>v+frente[i]*1.08+direita[i]*.155-cima[i]*.10);
+   const dados=[];
+   for(let i=0;i<12;i++){
+    const ponta=j=>centro.map((v,n)=>{
+     const a=j*Math.PI/6,raio=(j%2?.035:.14)*(1-idade/120);
+     return v+raio*(direita[n]*Math.cos(a)+cima[n]*Math.sin(a))
+    });
+    dados.push(...centro,1,1,.76,...ponta(i),1,.40,.025,...ponta(i+1),1,.40,.025);
+   }
+   desenharMalha(new Float32Array(dados),gl.TRIANGLES);
   }
   if(profundidade)gl.enable(gl.DEPTH_TEST)
  }

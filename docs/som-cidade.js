@@ -125,12 +125,31 @@ function criarSomCidade(definicoes){
   fonte.onended=()=>{fonte.disconnect();volume.disconnect()};
   fonte.start();return true;
  }
- function batida(frequencia,volume,duracao,tipo){
+ function batida(frequencia,volume,duracao,tipo,pan=0){
   if(volume<.002)return;
   const inicio=ctx.currentTime,fonte=ctx.createBufferSource(),g=ganho();
-  fonte.buffer=som.buf;fonte.connect(filtro(tipo,frequencia)).connect(g).connect(som.efeitos);
+  const banda=filtro(tipo,frequencia),posicao=pan&&ctx.createStereoPanner?.();
+  fonte.buffer=som.buf;fonte.connect(banda).connect(g);
+  if(posicao){posicao.pan.value=pan;g.connect(posicao).connect(som.efeitos)}
+  else g.connect(som.efeitos);
+  fonte.onended=()=>{fonte.disconnect();banda.disconnect();g.disconnect();posicao?.disconnect?.()};
   g.gain.setValueAtTime(volume,inicio);g.gain.exponentialRampToValueAtTime(.001,inicio+duracao);
   fonte.start(inicio,Math.random()*2);fonte.stop(inicio+duracao);
+ }
+ function arma(tipo,distancia=0){
+  if(!graus.som||!graus.volume)return;
+  desbloquear();
+  if(!som)return;
+  if(tipo==='disparo'){
+   batida(3400,.68,.095,'highpass',.17);
+   batida(290,.53,.24,'lowpass',.12);
+   if(distancia<150)batida(1650,.14/(1+distancia/18),.11,'bandpass');
+  }else if(tipo==='zoom'){
+   batida(2750,.19,.043,'bandpass',.15);
+  }else{
+   batida(1150,.24,.086,'bandpass',.21);
+   batida(4200,.15,.035,'highpass',.22)
+  }
  }
  function atualizar({ativo,distanciaMar,velocidade,motorLigado,acelerar,trafego,esterco=0,passoPe=null,
   voo=false,altitude=0,impulso=0,config=somMundoPadrao}){
@@ -183,5 +202,5 @@ function criarSomCidade(definicoes){
   }
   passoAnterior=passo;
  }
- return {desbloquear,atualizar};
+ return {desbloquear,atualizar,arma};
 }

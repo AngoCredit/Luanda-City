@@ -156,8 +156,8 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   }
   opacidade(1);
  }
- return {passo,desenhar,peoes(c){
-  return ativos.filter(e=>e.tipo==='peao'&&e.opacidade>.04&&distancia(e.pos,c)<70)
+ return {passo,desenhar,peoes(c,alcance=70){
+  return ativos.filter(e=>e.tipo==='peao'&&e.opacidade>.04&&distancia(e.pos,c)<alcance)
    .map(e=>({...e.pos,id:'regiao:'+e.id}))
  },retirar(id){
   const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao');
@@ -167,7 +167,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   const e=ativos.find(v=>v.id===id&&!v.retirado&&v.tipo!=='peao'&&!ocupada(v.pos.origemRede));
   if(!e)return false;
   e.retirado=true;return true
- },get proximidade(){return Math.min(1,proximidade)},viaturas(c){
-  return ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&e.tipo!=='peao'&&e.opacidade>.04&&distancia(e.pos,c)<55).map(e=>e.pos)
+ },get proximidade(){return Math.min(1,proximidade)},viaturas(c,alcance=55){
+  return ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&e.tipo!=='peao'&&e.opacidade>.04&&distancia(e.pos,c)<alcance).map(e=>e.pos)
  }};
 }
