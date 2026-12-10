@@ -57,7 +57,7 @@ def gerar(referencia, morte, destino):
     versoes.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=destino) as temporario:
         pasta = Path(temporario)
-        exportar_protagonista_web.exportar(pasta, dados_topologia=topologia, exportar_cor=False)
+        exportar_protagonista_web.exportar(pasta, dados_topologia=topologia, exportar_cor=False, corrigir_olhar=True)
         atualizar_gestos.capoeira_web(cena, rig, malha, bpy.data.actions['Capoeira'], pasta,
                                      dados_topologia=topologia, tempo_publicado=(quadros, duracao))
         exportar_golpe.exportar(pasta / 'golpe-luanda.bin', dados_topologia=topologia)
