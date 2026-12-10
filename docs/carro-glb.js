@@ -36,7 +36,10 @@ function lerMalhasGlb(bytes){
     const pos=acesso(p.attributes.POSITION,3),indices=p.indices===undefined?null:acesso(p.indices,1);
     total+=pos.count;totalIndices+=indices?.count??pos.count;
     if(total>65535||totalIndices>220000)throw Error('O carro tem demasiada geometria para a versão web.');
-    const cor=g.materials?.[p.material]?.pbrMetallicRoughness?.baseColorFactor??[.68,.7,.7,1],vertices=[];
+    const material=g.materials?.[p.material],pbr=material?.pbrMetallicRoughness;
+    const cor=pbr?.baseColorFactor??[.68,.7,.7,1],vertices=[];
+    const rugosidade=Math.max(0,Math.min(1,pbr?.roughnessFactor??1));
+    const brilho=Math.round((1-rugosidade)*220);
     const colores=p.attributes.COLOR_0===undefined?null:acesso(p.attributes.COLOR_0,g.accessors[p.attributes.COLOR_0].type==='VEC4'?4:3);
     for(let i=0;i<pos.count;i++){
      const x=pos.ler(i,0),y=pos.ler(i,1),z=pos.ler(i,2);
@@ -45,7 +48,7 @@ function lerMalhasGlb(bytes){
      for(let j=0;j<3;j++){minimo[j]=Math.min(v[j],minimo[j]);maximo[j]=Math.max(v[j],maximo[j])}
      vertices.push([...v,...cor.slice(0,3).map((c,k)=>Math.round(255*Math.max(0,Math.min(1,c*(colores?colores.ler(i,k):1)))))]);
     }
-    pecas.push({vertices,indices,pareceRoda:/wheel|pneu|tyre|tire|roda/i.test(rotulo+' '+(g.materials?.[p.material]?.name??''))});
+    pecas.push({vertices,indices,brilho,pareceRoda:/wheel|pneu|tyre|tire|roda/i.test(rotulo+' '+(material?.name??''))});
    }
   }
   for(const filho of no.children??[])lerNo(filho,m,profundidade+1);
@@ -78,7 +81,7 @@ function empacotarCarroGlb(bytes){
    const d=16+k++*20;
    o.setFloat32(d,(x-x0)*escala,true);o.setFloat32(d+4,(y-minimo[1])*escala,true);o.setFloat32(d+8,(z-z0)*escala,true);
    const bone=p.junta??0;
-   [r,g,b,255,bone,bone,255,0].forEach((v,i)=>o.setUint8(d+12+i,v));
+   [r,g,b,255,bone,bone,255,p.pareceRoda?0:p.brilho].forEach((v,i)=>o.setUint8(d+12+i,v));
   }
   const n=p.indices?.count??p.vertices.length;
   for(let i=0;i<n;i++){
