@@ -1,4 +1,4 @@
-function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSetor}){
+function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor},{territorios=[],referencias=[],estabelecimentos=[]}={}){
  const view=new DataView(bytes),n=view.getUint32(0,true),xy=new Int16Array(bytes,4,n*2);
  const adj=new Array(n),passeios=new Array(n),cells=new Map(),vias=[],quadras=new Map(),vertices=new Map(),size=500;
  const key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
@@ -63,6 +63,11 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSeto
  }
  const dlg=document.createElement('dialog');dlg.id='gps';
  dlg.innerHTML='<header><div><strong>Mapa de Luanda</strong><small class="gps-legenda"><b></b> Via principal <b></b> Rua <b></b> Costa <i></i> Jogador online <em>◆</em> Missão <span data-legenda-sic hidden>★ SIC</span> <em class="gps-legenda-casa">⌂</em> Residência</small></div><button data-close>Voltar ao jogo</button></header><div class="gps-area"><canvas aria-label="Mapa de ruas de Luanda"></canvas><div class="gps-residencias" role="group" aria-label="Residências no mapa"></div></div><footer><select aria-label="Marcar local"><option value="">Escolher um local</option></select><button data-minus aria-label="Afastar">−</button><button data-plus aria-label="Aproximar">+</button><button data-overview>Vista geral</button><button data-clear>Limpar destino</button><output></output><small>© colaboradores do OpenStreetMap · ODbL</small></footer>';
+ const earth=document.createElement('a');
+ earth.href='https://earth.google.com/web/search/Luanda/';
+ earth.target='_blank';earth.rel='noopener noreferrer';
+ earth.textContent='Ver Luanda no Google Earth';
+ dlg.querySelector('footer small').before(earth);
  document.body.append(dlg);
  const camadaCasas=dlg.querySelector('.gps-residencias'),marcadoresCasas=new Map();
  let abrirCasa=null,aoAbrirMapa=null;
@@ -78,6 +83,21 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSeto
  let ultimaPintura=-Infinity,ultimaVista=null;
  let player={x:0,z:0},mission,car,rot=0,target=null,path=[],last=null,center=[0,0],scale=.6,drag=null;
  const [oeste,norte,leste,sul]=bounds;
+ const categorias={aeroporto:'Aeroporto',porto:'Porto',hospital:'Saúde',faculdade:'Ensino superior',
+  escola:'Escola',mercado:'Mercado',shopping:'Centro comercial',hotel:'Hotel',restaurante:'Restaurante',
+  empresa:'Empresa',futebol:'Desporto',cemiterio:'Cemitério',bar:'Bar',barbeiro:'Barbearia',discoteca:'Discoteca',barcos:'Cais'};
+ const essenciais=new Set(['aeroporto','porto','hospital','faculdade','mercado','shopping']);
+ const pontosMapa=[
+  ...locais.map(p=>({...p,zoom:.075})),
+  ...referencias.map(([x,z,name])=>({x,z,name,zoom:.13})),
+  ...estabelecimentos.filter(([, ,nome])=>nome.trim()).map(([osm,tipo,name,x,z])=>
+   ({osm,tipo,name,x,z,zoom:essenciais.has(tipo)?.18:.36}))
+ ];
+ const rotulosTerritoriais=[
+  ...territorios.filter(t=>t.tipo==='Município'),
+  ...territorios.filter(t=>t.tipo==='Bairro')
+ ];
+ let pontosVisiveis=[];
  const setoresDisponiveis=new Set(tiles),fundoMapa=new Map();
  function imagemMapa(chave){
   if(fundoMapa.has(chave)){
@@ -144,7 +164,6 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSeto
    c.strokeStyle='#27d3ac';c.lineWidth=3.5/s;c.stroke();
   }
   function dot(p,color,r){if(!p)return;c.fillStyle=color;c.beginPath();c.arc(p.x,p.z,r/s,0,Math.PI*2);c.fill()}
-  if(full&&s>=.075)for(const l of locais)if(Math.hypot(l.x-cx,l.z-cz)<reach)dot(l,'#80caca',3);
   for(const p of missoesMapa){
    if(Math.hypot(p.x-cx,p.z-cz)>reach)continue;
    const r=(full?5:3.7)/s;
@@ -173,19 +192,31 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSeto
   if(full){
    c.font='600 12px system-ui';c.fillStyle='#ddf2eb';c.strokeStyle='#192327';c.lineWidth=3;c.textAlign='center';
    const usados=[];
-   for(const [nome,[x,z]] of Object.entries(regioes)){
-    const a=w/2+(x-cx)*s,b=h/2+(z-cz)*s;
-    if(a<42||a>w-42||b<25||b>h-15||usados.some(([u,v])=>Math.abs(a-u)<84&&Math.abs(b-v)<18))continue;
-    c.strokeText(nome,a,b);c.fillText(nome,a,b);usados.push([a,b]);
+   function legenda(nome,a,b,centrar){
+    const largura=c.measureText(nome).width,esq=centrar?a-largura/2:a;
+    const dir=esq+largura;
+    if(esq<8||dir>w-8||b<24||b>h-15||(b<39&&dir>w-49)||
+      usados.some(([x,y,d])=>esq<d+9&&dir>x-9&&Math.abs(b-y)<18))return false;
+    c.strokeText(nome,a,b);c.fillText(nome,a,b);usados.push([esq,b,dir]);
+    return true;
    }
-   if(s>=.18){
-    c.font='600 11px system-ui';c.fillStyle='#e2d7bd';c.textAlign='left';
-    for(const l of locais){
-     const a=w/2+(l.x-cx)*s+7,b=h/2+(l.z-cz)*s-5;
-     if(a<8||b<15||b>h-15||a+c.measureText(l.name).width>w-8||
-       usados.some(([u,v])=>Math.abs(a-u)<115&&Math.abs(b-v)<18))continue;
-     c.strokeText(l.name,a,b);c.fillText(l.name,a,b);usados.push([a,b]);
-    }
+   const nomes=new Set();
+   for(const {nome,tipo,limites:[x,z,u,v]} of rotulosTerritoriais){
+    if(tipo==='Bairro'&&s<.045)continue;
+    if(legenda(nome,w/2+((x+u)/2-cx)*s,h/2+((z+v)/2-cz)*s,true))nomes.add(nome);
+   }
+   for(const [nome,[x,z]] of Object.entries(regioes)){
+    if(!nomes.has(nome))legenda(nome,w/2+(x-cx)*s,h/2+(z-cz)*s,true);
+   }
+   c.font='600 11px system-ui';c.fillStyle='#e2d7bd';c.textAlign='left';
+   pontosVisiveis=[];
+   for(const ponto of pontosMapa){
+    if(s<ponto.zoom)continue;
+    const a=w/2+(ponto.x-cx)*s,b=h/2+(ponto.z-cz)*s;
+    c.fillStyle=ponto.tipo?'#f0c47e':'#bde6e3';
+    if(a<7||a>w-7||b<7||b>h-7||!legenda(ponto.name,a+7,b+4,false))continue;
+    c.beginPath();c.arc(a,b,3,0,Math.PI*2);c.fill();
+    pontosVisiveis.push({ponto,a,b,largura:c.measureText(ponto.name).width});
    }
    c.textAlign='center';c.fillText('▲ N',w-28,20);
   }else{
@@ -262,6 +293,16 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles, size:tamanhoSeto
    for(const p of missoesMapa){
     const d=Math.hypot(p.x-x,p.z-z);
     if(d<dist){dist=d;destino=p}
+   }
+   const horizontal=e.clientX-r.left,vertical=e.clientY-r.top;
+   for(const {ponto,a,b,largura} of pontosVisiveis){
+    const d=Math.hypot(ponto.x-x,ponto.z-z);
+    const naLegenda=horizontal>=a+7&&horizontal<=a+7+largura&&vertical>=b-8&&vertical<=b+6;
+    if(naLegenda||d<dist){
+     dist=d;
+     destino={...ponto,name:ponto.tipo?ponto.name+' · '+categorias[ponto.tipo]:ponto.name};
+     if(naLegenda)break;
+    }
    }
    select.value='';choose(destino||{x,z,name:'Ponto marcado'});
   }
