@@ -1,12 +1,14 @@
-function pontosLuzMissoes(missoes,progresso,dia){
+function pontosLuzMissoes(missoes,progresso,dia,minuto){
  const atual=progresso?.ativo,feitas=progresso?.dia===dia?progresso?.feitos:null;
  return missoes.flatMap(missao=>{
   if(atual){
    if(atual.id!==missao.id)return [];
    const recolhida=atual.desde!=null;
+   if(!recolhida&&missao.horario&&!missaoNoHorario(missao.horario,minuto))return [];
    return [{missao,ponto:recolhida?missao.fim:missao.inicio,acao:recolhida?'entregar':'recolher',objetivo:true}];
   }
-  return feitas?.[missao.id]?[]:[{missao,ponto:missao.inicio,acao:'iniciar',objetivo:false}];
+  if(feitas?.[missao.id]||missao.horario&&!missaoNoHorario(missao.horario,minuto))return [];
+  return [{missao,ponto:missao.inicio,acao:'iniciar',objetivo:false}];
  });
 }
 

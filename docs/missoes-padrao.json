@@ -2,6 +2,7 @@
   {
     "id": "baixa-cultural",
     "nome": "Percurso cultural na Baixa",
+    "horario": { "inicio": "08:00", "fim": "17:00" },
     "inicio": {
       "name": "Palácio de Ferro",
       "x": 567,
@@ -36,6 +37,7 @@
   {
     "id": "viana-mercado",
     "nome": "Entrega para o Mercado de Viana",
+    "horario": { "inicio": "06:00", "fim": "12:00" },
     "inicio": {
       "name": "Jardim de Viana",
       "x": 15420,

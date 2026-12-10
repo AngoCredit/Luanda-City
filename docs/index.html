@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#171f21">
 <script src="instalacao.js" defer></script>
 <script src="fila-setores.js"></script>
+<script src="horarios-missoes.js"></script>
+<link rel="stylesheet" href="conclusao-missao.css">
 <link rel="stylesheet" href="telefone.css?revisao=10">
 <link rel="stylesheet" href="arma-pulso.css?revisao=2">
 <script src="campanhas.js?revisao=2"></script>
-<script src="investigacao-kilamba.js"></script>
+<script src="investigacao-kilamba.js?revisao=2"></script>
 <script src="registo-rp.js"></script>
 <link rel="stylesheet" href="minimapa.css?revisao=5"><link rel="stylesheet" href="guia.css?revisao=2"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css?revisao=2"><link rel="stylesheet" href="jogadores.css?revisao=4"><link rel="stylesheet" href="residencias.css?revisao=3"><link rel="stylesheet" href="vida-urbana.css?revisao=5">
 <dialog id="acesso-overlay" aria-label="Luanda City">
@@ -120,18 +122,21 @@
  <button id="golpear" type="button" aria-keyshortcuts="B" hidden>Golpear</button>
 <button id="trocar-camera" class="acao-hud" type="button" aria-label="Mudar plano da câmara" aria-keyshortcuts="V" title="Mudar plano da câmara · V" hidden><span class="icone-camera" aria-hidden="true"></span></button>
 <div id="aviso-missao" role="status" hidden></div>
+<section id="conclusao-missao" role="status" hidden>
+ <strong>Missão completada</strong><span data-nome></span><span data-premio></span>
+</section>
 <div id="radio-sic" role="status" hidden></div>
 <div id="impacto-sic" aria-hidden="true" hidden></div>
 <div id="aviso-camera" role="status" hidden></div>
 <div id="aviso-global" role="status" hidden></div><section id="vida-panel" hidden></section><section id="entrega-hud" hidden><h2>Entrega na Marginal</h2><p data-objetivo></p><progress max="1" value="0" aria-label="Percurso"></progress><p class="dados"></p><p class="entrega-teclado">W acelera · S trava ou recua · A/D mudam de faixa · Espaço trava</p><button data-interagir>Recolher (E)</button><button data-livre>Condução livre</button><button data-pausa>Pausa</button><button data-reiniciar>Repetir</button><button data-sair>Sair da missão</button><div class="toque toque-jogo"><div class="joystick" data-joystick role="group" aria-label="Direção"><span aria-hidden="true"></span></div><div class="toque-direita"><button type="button" data-pedal="KeyS">Travar / recuar</button><button type="button" data-pedal="KeyW">Acelerar</button></div></div></section><button id="iniciar-entrega" type="button" hidden disabled>Jogar · Entrega na Marginal</button><aside id="painel-jogo" hidden><button id="camera-mode" aria-label="Alternar entre vista 3D e vista de cima">Vista de cima</button><span id="vida-status"></span><label>Ir para <select id="local" aria-label="Local na Grande Luanda"></select></label><br><span id="estado">A carregar…</span><br><small>© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a></small></aside>
 <script src="interior-residencia.js?revisao=6"></script><script src="acesso.js?revisao=2"></script><script src="guia.js"></script><script src="corridas.js?revisao=3"></script><script src="patrulhas.js?revisao=2"></script><script src="combate.js?revisao=5"></script><script src="arma-pulso.js?revisao=4"></script><script src="jogadores.js?revisao=5"></script><script src="residencias.js?revisao=3"></script>
 <script src="cidadaos.js?revisao=3"></script>
-<script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=4"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
+<script src="apps-cidade.js"></script><script src="agenda.js"></script><script src="biscates.js?revisao=5"></script><script src="roteiros.js?revisao=2"></script><script src="penaltis.js"></script><script src="estabelecimentos-loja.js"></script>
 <script src="rotina.js?revisao=2"></script>
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js?revisao=3"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=16"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=6"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=11"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=17"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=15"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=16"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=7"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=3"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=11"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=17"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=15"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -1300,8 +1305,17 @@ function drawPeople(ocultarJogador=false,rumoMira=undefined){
    finally{busy=false}
   }
  })});
- let missoesAtuais=[],marcadoresMissoes=[],diaLuzesMissoes,consultarDiaLuzesEm=0,avisoMissaoEm=0;
+ let missoesAtuais=[],marcadoresMissoes=[],tempoLuzesMissoes,consultarDiaLuzesEm=0,avisoMissaoEm=0,ocultarConclusao;
  const luzesMissoes=criarLuzesMissoes(gl,loc,pos,col,passagemLivre),avisoMissao=document.querySelector('#aviso-missao');
+ const conclusaoMissao=document.querySelector('#conclusao-missao');
+ function mostrarConclusaoMissao(nome,premio){
+  conclusaoMissao.querySelector('[data-nome]').textContent=nome;
+  conclusaoMissao.querySelector('[data-premio]').textContent=premio;
+  conclusaoMissao.hidden=false;
+  clearTimeout(ocultarConclusao);
+  ocultarConclusao=setTimeout(()=>{conclusaoMissao.hidden=true},4600);
+  somCidade.missaoCompletada()
+ }
  function avisarMissao(texto){
   avisoMissao.textContent=texto;avisoMissao.hidden=false;avisoMissaoEm=performance.now()+5200;
  }
@@ -1322,7 +1336,7 @@ function drawPeople(ocultarJogador=false,rumoMira=undefined){
   }else await acaoDaPersonagem('luanda_missao',acao,'',alterarMissaoLocal,posicao);
   if(acao==='entregar'){
    gps.limparMarcacao(ponto);
-   avisarMissao('Missão concluída · '+kwanza(missao.premio)+' recebidos.');
+   mostrarConclusaoMissao(missao.nome,kwanza(missao.premio)+' recebidos');
   }else{
    gps.marcar({...missao.fim,name:missao.nome+' · '+missao.fim.name});
    avisarMissao('Missão iniciada · '+missao.nome);
@@ -1332,8 +1346,8 @@ function drawPeople(ocultarJogador=false,rumoMira=undefined){
  function atualizarEntradaMissoes(t,emJogo){
   if(!avisoMissao.hidden&&t>=avisoMissaoEm)avisoMissao.hidden=true;
   const agora=clock(),perfil=temPersonagem()?me:null;
-  if(t>=consultarDiaLuzesEm){diaLuzesMissoes=tempoLuanda(agora).dia;consultarDiaLuzesEm=t+1000}
-  marcadoresMissoes=pontosLuzMissoes(missoesAtuais,perfil?.missoes,diaLuzesMissoes);
+  if(!tempoLuzesMissoes||t>=consultarDiaLuzesEm){tempoLuzesMissoes=tempoLuanda(agora);consultarDiaLuzesEm=t+1000}
+  marcadoresMissoes=pontosLuzMissoes(missoesAtuais,perfil?.missoes,tempoLuzesMissoes.dia,tempoLuzesMissoes.minuto);
   detetarEntradaMissao({marcadores:marcadoresMissoes,perfil,identidade:perfil?mode+':'+perfil.id:null,x,z,agora,
    ativo:!!perfil&&emJogo&&walking&&!!peaoJogador(),ocupado:busy});
  }
@@ -1351,7 +1365,7 @@ function drawPeople(ocultarJogador=false,rumoMira=undefined){
   jogador:()=>estaOnline()?me?.id:null,
   posicao:()=>estaOnline()&&temPersonagem()&&!sic?.detido()&&!pvp?.derrotado()?peaoJogador():null,
   entrar:p=>{go(p);void updateTiles(true);telefone.close();canvas.focus()},
-  modelos:streetModels(gl,pos,col),avisar:avisarMissao,focar:()=>canvas.focus()
+  modelos:streetModels(gl,pos,col),avisar:avisarMissao,focar:()=>canvas.focus(),concluir:mostrarConclusaoMissao
  });
  const montarCampanhas=criarPainelCampanhas({
   consultar:async (acao,missao=null)=>cloudCall('/rest/v1/rpc/luanda_campanha',{acao,missao},await tokenJogador()),
@@ -1360,7 +1374,11 @@ function drawPeople(ocultarJogador=false,rumoMira=undefined){
  const secaoMissoes=criarAppBiscates({
   ...contextoApps,jogador:()=>temPersonagem()?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
   campo:'missoes',tituloApp:'Missões',rotas:()=>missoesAtuais,guiar:(p,nome)=>gps.marcar({...p,name:nome+' · '+p.name}),
-  agir:(acao,opcao)=>acaoDaPersonagem('luanda_missao',acao,opcao,alterarMissaoLocal),
+  agir:async (acao,opcao)=>{
+   const missao=acao==='entregar'?missoesAtuais.find(m=>m.id===me?.missoes?.ativo?.id):null;
+   await acaoDaPersonagem('luanda_missao',acao,opcao,alterarMissaoLocal);
+   if(missao){telefone.close();canvas.focus();mostrarConclusaoMissao(missao.nome,kwanza(missao.premio)+' recebidos')}
+  },
   complemento:(area,sinal)=>{if(estaOnline()&&temPersonagem())void montarCampanhas(area,sinal)}
  });
  let consultaMissoes=null;
