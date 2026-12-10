@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}body{margin:0;background:#f1f3eb;color:#172d2a;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f1f3eb;color:#172d2a;font:16px/1.5 system-ui,sans-serif}
 header{background:#173932;color:white;display:flex;gap:24px;padding:14px max(5vw,16px);align-items:center}header a{color:white;font-weight:750}header button{margin-left:auto}
 main{width:min(920px,94%);margin:38px auto}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 22px}h2{font-size:22px;margin:0 0 12px}
 form,.historico,.resumo>div{background:white;border:1px solid #cfd7cb;border-radius:12px;padding:24px}#login{max-width:440px;margin:auto}label{display:grid;gap:5px;margin:12px 0;font-weight:600}
@@ -12,10 +12,12 @@ fieldset{border:1px solid #879990;padding:1rem;margin:1rem 0}#mundo{display:grid
 :is(#taxi-amostra,#autocarro-amostra)[hidden] { display: none }
 #gestao-som,.campos-missao{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
 #lista-missoes fieldset{margin-top:12px;border-radius:8px}
-#gestao-residencias form { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(120px,1fr) minmax(120px,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-top:1px solid #ccd9d5 }
-#gestao-residencias form label { margin:0 }
-#gestao-residencias form button { justify-self:start }
+:is(#gestao-residencias,#gestao-estabelecimentos) form { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(120px,1fr) minmax(120px,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-top:1px solid #ccd9d5 }
+:is(#gestao-residencias,#gestao-estabelecimentos) form label { margin:0 }
+:is(#gestao-residencias,#gestao-estabelecimentos) form button { justify-self:start }
 @media(max-width:750px){
- #gestao-residencias form { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
- #gestao-residencias form strong { grid-column:1/-1 }
+ :is(#gestao-residencias,#gestao-estabelecimentos) form { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+ :is(#gestao-residencias,#gestao-estabelecimentos) form strong { grid-column:1/-1 }
 }
+
+#gestao-estabelecimentos form[hidden] { display:none }
