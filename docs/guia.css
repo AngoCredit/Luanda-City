@@ -16,6 +16,7 @@
 @media (pointer: coarse) {
  #guia-jogo { top: auto; bottom: calc(var(--toque-rodape) + var(--tamanho-joystick) + 72px); width: min(360px,calc(100vw - 24px)) }
  #guia-jogo button { min-height: 44px }
+ body:has(#voar[aria-pressed="true"]) #guia-jogo { display: none }
 }
 @media (pointer: coarse) and (max-height: 490px) {
  #guia-jogo { width: min(340px,50vw); bottom: calc(var(--toque-rodape) + 10px) }
