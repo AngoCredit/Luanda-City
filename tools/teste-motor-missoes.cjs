@@ -112,6 +112,36 @@ async function testar() {
   assert.equal((await consultar(jogador,'consultar')).historico[0].estado,'expirada');
   await consultar(jogador,'aceitar','TESTE-03');
   assert.equal((await consultar(jogador,'abandonar','TESTE-03')).historico[0].estado,'abandonada');
+  await db.exec(readFileSync(join(__dirname,'../supabase/migrations/20261210203441_lc001_kilamba.sql'),'utf8'));
+  await assert.rejects(consultar(jogador,'aceitar','LC-001'),/Campanha indisponível/);
+  await db.exec("update luanda_missoes.missions set publicada=true where id='LC-001'");
+  await consultar(jogador,'aceitar','LC-001');
+  const busca = async (id, acao, x=null, z=null, peao=null) => {
+   await db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`);
+   try {
+    return (await db.query('select public.luanda_kilamba($1,$2,$3,$4) as dados',[acao,x,z,peao])).rows[0].dados;
+   } finally { await db.exec('reset role') }
+  };
+  await assert.rejects(busca(jogador,'iniciar'),/Vai a pé/);
+  await db.query("update luanda_vida.players set state=state||'{\"pos\":[3892,21265],\"altitude\":0,\"pvp\":{\"emPe\":true}}' where id=$1",[jogador]);
+  const iniciada = await busca(jogador,'iniciar');
+  assert.equal(iniciada.estado,'activa');
+  assert.equal(iniciada.peoes.length,3);
+  assert.equal(await busca(outro,'consultar'),null);
+  const saltoInvalido=await busca(jogador,'andar',3913,21310);
+  assert.deepEqual(saltoInvalido.pos,iniciada.pos);
+  await db.exec("update luanda_missoes.kilamba set suspeito=2,fase=30,inicio=now(),actualizado=now()-interval '500 milliseconds'");
+  const passo=await busca(jogador,'andar',3892,21264);
+  assert.deepEqual(passo.pos,[3892,21264]);
+  assert.equal((await busca(jogador,'denunciar',null,null,0)).estado,'activa');
+  await assert.rejects(busca(jogador,'denunciar',null,null,0),/Aguarda/);
+  await db.exec("update luanda_missoes.kilamba set suspeito=0,fase=30,inicio=now(),retomar=now()");
+  const denuncia=await busca(jogador,'denunciar',null,null,0);
+  assert.equal(denuncia.estado,'concluida');
+  assert.equal(await busca(jogador,'denunciar',null,null,0),null);
+  const kilamba=await consultar(jogador,'consultar');
+  assert.equal(kilamba.historico[0].kwanza,150000);
+  assert.equal(kilamba.xp,600);
   console.log('Campanhas: permissões, dependências, alternativas, persistência, expiração e prémio idempotente validados.');
  } finally { await db.close() }
 }

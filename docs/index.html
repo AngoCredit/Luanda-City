@@ -3,7 +3,8 @@
 <link rel="stylesheet" href="acesso.css">
 <link rel="stylesheet" href="telefone.css?revisao=10">
 <link rel="stylesheet" href="arma-pulso.css">
-<script src="campanhas.js"></script>
+<script src="campanhas.js?revisao=2"></script>
+<script src="investigacao-kilamba.js"></script>
 <link rel="stylesheet" href="minimapa.css?revisao=5"><link rel="stylesheet" href="guia.css?revisao=2"><link rel="stylesheet" href="corridas.css?revisao=2"><link rel="stylesheet" href="combate.css"><link rel="stylesheet" href="jogadores.css?revisao=4"><link rel="stylesheet" href="residencias.css?revisao=2"><link rel="stylesheet" href="vida-urbana.css?revisao=5">
 <dialog id="acesso-overlay" aria-label="Luanda City">
  <div class="acesso-palco">
@@ -102,7 +103,8 @@
  <button id="subir-voo" data-pedal="subir" type="button" hidden>Subir</button><button id="descer-voo" data-pedal="descer" type="button" hidden>Descer</button>
  <button id="porta-imovel" type="button" aria-keyshortcuts="E" hidden></button><button id="recolher-npc" type="button" aria-keyshortcuts="R" hidden></button>
  <button id="mirar-pulso" type="button" aria-keyshortcuts="X" aria-pressed="false" hidden>Mira</button>
- <button id="disparar-pulso" type="button" aria-keyshortcuts="Z" hidden>Disparar</button></div>
+ <button id="disparar-pulso" type="button" aria-keyshortcuts="Z" hidden>Disparar</button>
+ <button id="denunciar-kilamba" type="button" aria-keyshortcuts="Y" hidden>Denunciar peão</button></div>
  <div id="mira-pulso" hidden><span class="reticulo" aria-hidden="true"></span><output role="status"></output></div>
  <dialog id="interior-residencia"><h2></h2><p></p><button type="button" data-acao></button><button type="button" data-sair>Sair</button><output role="status"></output></dialog>
  <div id="posicao-voo" aria-hidden="true" hidden></div>
@@ -118,7 +120,7 @@
 <script src="caes.js"></script>
 <script src="nascimento.js"></script><script src="marcas-vias.js"></script><script src="pneus.js"></script><script src="social.js?revisao=8"></script><script src="garagem.js"></script><script src="carro-glb.js?revisao=3"></script><script src="modelos-urbanos.js?revisao=3"></script><script src="monumentos.js"></script>
 <script src="taxi-publicidade.js?revisao=3"></script>
-<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=13"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=10"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=15"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=13"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
+<script src="protagonista.js?revisao=9"></script><script src="blender.js?revisao=4"></script><script src="rua-modelos.js?revisao=14"></script><script src="servicos.js?revisao=6"></script><script src="paragens-cidade.js"></script><script src="som-cidade.js?revisao=4"></script><script src="voo.js?revisao=4"></script><script src="jetpack.js"></script><script src="luzes-missoes.js?revisao=2"></script><script src="microfone.js?revisao=2"></script><script src="voz.js"></script><script src="trafego-regional.js?revisao=10"></script><script src="telefone.js?revisao=10"></script><script src="gps.js?revisao=15"></script><script src="radio.js"></script><script src="andamento.js?revisao=3"></script><script src="mundo.js?revisao=3"></script><script src="publicidade.js"></script><script src="costa.js"></script><script src="postes.js?revisao=5"></script><script src="vegetacao-v4.js?revisao=1"></script><script src="materiais-v4.js?revisao=1"></script><script src="mar-v4.js?revisao=1"></script><script src="semaforos-v4.js?revisao=1"></script><script src="detalhes-v4.js?revisao=1"></script><script src="ambiente.js"></script><script src="aeronaves.js"></script><script src="carros.js?revisao=5"></script><script src="toque.js"></script><script src="rua.js?revisao=13"></script><script src="piso.js?revisao=2"></script><script src="entrega.js?revisao=4"></script><script src="supabase-config.js"></script><script>
 const configuracaoCidade={veiculos:10,peoes:5,radio:true,mundo:{...padraoMundo},aviso:''};
 const carregarConfiguracao=(async()=>{
  try{
@@ -421,12 +423,14 @@ async function abrir(){
  });
  let entrega=null,rua=null,servicos=null,corridas=null,sic=null,pvp=null;
  const botaoMira=document.querySelector('#mirar-pulso'),botaoDisparo=document.querySelector('#disparar-pulso');
+ const botaoDenuncia=document.querySelector('#denunciar-kilamba');
  const movement={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
  onkeydown=e=>{
   if(document.querySelector('#interior-residencia[open]')||acessoInicial.aberto||sic?.detido()||pvp?.derrotado()||document.querySelector('#telefone[open],#gps[open],#modo-transporte[open]'))return;
   if(!panel&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true],dialog')){
    if(e.code==='KeyX'&&!botaoMira.hidden){e.preventDefault();if(!e.repeat)botaoMira.click();return}
    if(e.code==='KeyZ'&&!botaoDisparo.hidden){e.preventDefault();if(!e.repeat)botaoDisparo.click();return}
+   if(e.code==='KeyY'&&!botaoDenuncia.hidden){e.preventDefault();if(!e.repeat)botaoDenuncia.click();return}
    if(e.code==='KeyJ'&&podeVoar()){e.preventDefault();if(!e.repeat)alternarVoo();return}
    if(voo&&e.code==='KeyU'&&podeVoar()){e.preventDefault();if(!e.repeat)alternarVistaVoo();return}
    if(voo&&e.code==='KeyI'&&podeVoar()){e.preventDefault();if(!e.repeat)alternarSubidaAlta();return}
@@ -1324,9 +1328,17 @@ function drawPeople(ocultarJogador=false){
   gps.missoes(missoesAtuais.map(m=>({...m.inicio,name:m.nome+' · '+kwanza(m.premio)})));
  }
  atualizarMissoes(configuracaoCidade.mundo.missoes);
+ const investigacaoKilamba=criarInvestigacaoKilamba({
+  chamar:async (acao,p,peao)=>cloudCall('/rest/v1/rpc/luanda_kilamba',
+   {acao,px:p?.x??null,pz:p?.z??null,peao},await tokenJogador()),
+  jogador:()=>estaOnline()?me?.id:null,
+  posicao:()=>estaOnline()&&temPersonagem()&&!sic?.detido()&&!pvp?.derrotado()?peaoJogador():null,
+  entrar:p=>{go(p);void updateTiles(true);telefone.close();canvas.focus()},
+  modelos:streetModels(gl,pos,col),avisar:avisarMissao,focar:()=>canvas.focus()
+ });
  const montarCampanhas=criarPainelCampanhas({
   consultar:async (acao,missao=null)=>cloudCall('/rest/v1/rpc/luanda_campanha',{acao,missao},await tokenJogador()),
-  marcar:gps.marcar
+  marcar:gps.marcar,iniciarBusca:investigacaoKilamba.iniciar
  });
  const secaoMissoes=criarAppBiscates({
   ...contextoApps,jogador:()=>temPersonagem()?me:null,entrar:entrarNoModoVida,limparGps:gps.limparMarcacao,
@@ -2252,6 +2264,8 @@ function drawPeople(ocultarJogador=false){
  gl.uniform1f(marLoc.submerso,rua?.ativo&&rua.submerso?1:0);mostrarTerritorio(t);drawRegion(t);gl.uniform1f(variacaoUniform,.27);for(const a of draw){gl.uniform1f(fachadaUniform,derivados&&a.building?4:0);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,a.stride,a.offset);gl.vertexAttribPointer(col,3,gl.UNSIGNED_BYTE,true,a.stride,a.offset+a.co);gl.drawArrays(gl.TRIANGLES,0,a.count)}gl.uniform1f(fachadaUniform,0);desenharPiloto();marcasVias(x,z,h);if(luzAtual>.65)sombras();if(configuracaoCidade.mundo.postes)luzes.desenhar(luzAtual);if(rua.ativo)rua.draw(emPassageiro,ocultarJogador);else if(entrega?.ativo)entrega.desenhar(ocultarJogador);else if(!emPassageiro)drawPeople(ocultarJogador);
  desenharJogadores(distanciaVisual,alturaVisual,angle,aberturaVisual,w,y);
  rua.desenharVida(posMundo,opacidade);caesBairros.desenhar(posMundo,t);trafegoRegional.desenhar(posMundo,modelosRegionais,taxiHiace,opacidade,desenharCidadao);
+ if(estaOnline()&&temPersonagem())investigacaoKilamba.passos(t);
+ else investigacaoKilamba.limpar();
  monumentos.desenhar(x,z);desenharParagens(x,z,h);desenharResidencias();patrulhas.desenhar(posMundo,modelosPolicia,t);desenharCorridas(ocultarJogador);servicos.desenhar();aereo.desenhar();publicidade.desenhar(x,z,yaw);fauna(x,z,t*.001,opacidade);luzesMissoes.desenhar(marcadoresMissoes,x,z,t);armaPulso.desenhar(t);requestAnimationFrame(frame)}
  document.querySelector('#estado').textContent=modoToque.matches?'Joystick para andar · Arrasta o cenário para controlar a câmara':'WASD para andar · J para voar · Espaço/Q para subir/descer · C para agachar · H para capoeira · Enter para falar';requestAnimationFrame(frame);
  acessoInicial.pronto({

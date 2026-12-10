@@ -1,4 +1,4 @@
-function criarPainelCampanhas({consultar,marcar}){
+function criarPainelCampanhas({consultar,marcar,iniciarBusca}){
  const titulos=['Recém-chegado','Cidadão conhecido','Profissional','Empresário','Magnata de Luanda','Lenda de Luanda'];
  const dinheiro=new Intl.NumberFormat('pt-AO');
  return async function montar(secao,sinal){
@@ -36,6 +36,8 @@ function criarPainelCampanhas({consultar,marcar}){
     }
     const dica=missao?.dica;
     if(Number.isFinite(dica?.x)&&Number.isFinite(dica?.z))botao('Marcar área no GPS',()=>marcar({...dica,name:dica.name||missao.bairro}));
+    if(partida.id==='LC-001'&&iniciarBusca)botao(
+     partida.estado==='aceite'?'Iniciar busca no Kilamba':'Retomar busca no Kilamba',()=>void iniciarBusca());
     botao('Abandonar campanha',()=>acao('abandonar',partida.id));
    }else{
     for(const missao of atual.catalogo){
