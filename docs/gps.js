@@ -213,10 +213,9 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
    for(const ponto of pontosMapa){
     if(s<ponto.zoom)continue;
     const a=w/2+(ponto.x-cx)*s,b=h/2+(ponto.z-cz)*s;
+    c.fillStyle=ponto.tipo?'#f0c47e':'#bde6e3';
     if(a<7||a>w-7||b<7||b>h-7||!legenda(ponto.name,a+7,b+4,false))continue;
-    c.fillStyle=ponto.tipo?'#f0c47e':'#8bd3d0';
     c.beginPath();c.arc(a,b,3,0,Math.PI*2);c.fill();
-    c.fillStyle='#e2d7bd';
     pontosVisiveis.push({ponto,a,b,largura:c.measureText(ponto.name).width});
    }
    c.textAlign='center';c.fillText('▲ N',w-28,20);
@@ -295,16 +294,14 @@ function criarGPS(bytes,locais,{places:regioes={},bounds,tiles,size:tamanhoSetor
     const d=Math.hypot(p.x-x,p.z-z);
     if(d<dist){dist=d;destino=p}
    }
-   if(!destino)for(const {ponto,a,b,largura} of pontosVisiveis){
+   const horizontal=e.clientX-r.left,vertical=e.clientY-r.top;
+   for(const {ponto,a,b,largura} of pontosVisiveis){
     const d=Math.hypot(ponto.x-x,ponto.z-z);
-    const horizontal=e.clientX-r.left,vertical=e.clientY-r.top;
-    if(horizontal>=a+7&&horizontal<=a+7+largura&&vertical>=b-8&&vertical<=b+6){
-     destino={...ponto,name:ponto.tipo?ponto.name+' · '+categorias[ponto.tipo]:ponto.name};
-     break;
-    }
-    if(d<dist){
+    const naLegenda=horizontal>=a+7&&horizontal<=a+7+largura&&vertical>=b-8&&vertical<=b+6;
+    if(naLegenda||d<dist){
      dist=d;
      destino={...ponto,name:ponto.tipo?ponto.name+' · '+categorias[ponto.tipo]:ponto.name};
+     if(naLegenda)break;
     }
    }
    select.value='';choose(destino||{x,z,name:'Ponto marcado'});
