@@ -1,5 +1,45 @@
 const alcancePulso=150;
 const niveisPulso=[1,2,3,8];
+const duracaoIncendioPulso=18000,duracaoDestrocoPulso=30*60*1000;
+
+function acertarCabecaPulso(olho,frente,p){
+ const delta=[olho[0]-p.x,olho[1]-(p.y||0)-1.61,olho[2]-p.z];
+ const b=delta.reduce((s,v,i)=>s+v*frente[i],0);
+ const c=delta.reduce((s,v)=>s+v*v,0)-.145**2;
+ const det=b*b-c;
+ if(det<0)return Infinity;
+ const d=-b-Math.sqrt(det);
+ return d>=.12&&d<=alcancePulso?d:Infinity
+}
+
+function colisaoAlvoPulso(olho,frente,alvo){
+ const corpo=cruzarAlvoPulso(olho,frente,alvo.p,alvo.dimensoes);
+ const cabeca=alvo.tipo==='npc'?acertarCabecaPulso(olho,frente,alvo.p):Infinity;
+ return {d:Math.min(corpo,cabeca),cabeca:cabeca<corpo}
+}
+
+function criarDanosTrafegoPulso(){
+ const atingidas=new Map(),destrocos=[];
+ function atingir(alvo,agora){
+  const id=alvo.p.origemRede,n=(atingidas.get(id)??0)+1;
+  if(n<4){
+   atingidas.set(id,n);
+   return n===1?'Viatura atingida':n===2?'Viatura a deitar fumo':'Motor gravemente danificado'
+  }
+  if(!alvo.atingir?.())return 'Impacto na viatura';
+  atingidas.delete(id);
+  destrocos.push({
+   p:{...alvo.p,rodagem:0,esterco:0,origemColisao:'destroco'},
+   ardeAte:agora+duracaoIncendioPulso,ate:agora+duracaoIncendioPulso+duracaoDestrocoPulso
+  });
+  return 'Viatura em chamas'
+ }
+ function visiveis(p,agora,alcance){
+  while(destrocos.length&&destrocos[0].ate<=agora)destrocos.shift();
+  return destrocos.filter(d=>Math.hypot(d.p.x-p.x,d.p.z-p.z)<alcance)
+ }
+ return {atingir,visiveis,fumo:id=>(atingidas.get(id)??0)>=2,get sofreuDano(){return atingidas.size>0}}
+}
 
 function cruzarAlvoPulso(olho, frente, alvo, dimensoes){
  const c=Math.cos(alvo.angle||0),s=Math.sin(alvo.angle||0);
@@ -25,7 +65,7 @@ function selecionarAlvoPulso(olho,frente,alvos,linha){
  let melhor=null,alcance=alcancePulso;
  for(const alvo of alvos){
   if(Math.hypot(alvo.p.x-olho[0],alvo.p.z-olho[2])>alcancePulso+4)continue;
-  const d=cruzarAlvoPulso(olho,frente,alvo.p,alvo.dimensoes);
+  const {d}=colisaoAlvoPulso(olho,frente,alvo);
   if(d>=alcance)continue;
   alcance=d;melhor=alvo;
  }
@@ -52,8 +92,8 @@ function impactoPulsoNoMundo(olho,frente,limite,superficie){
  }
 }
 
-function criarArmaPulso(gl,pos,col,{alvos,linha,superficie=()=>-Infinity,modelos,som=()=>{}}){
- const buffer=gl.createBuffer(),destrocos=[];
+function criarArmaPulso(gl,pos,col,{alvos,frota=()=>[],linha,superficie=()=>-Infinity,modelos,som=()=>{}}){
+ const buffer=gl.createBuffer(),danos=criarDanosTrafegoPulso();
  let vertices=null,quadro=null,disparo=-Infinity,trajeto=null;
  fetch('modelos/rifle-pulso.bin').then(r=>{
   if(!r.ok)throw Error('Modelo do rifle indisponível');
@@ -75,17 +115,17 @@ function criarArmaPulso(gl,pos,col,{alvos,linha,superficie=()=>-Infinity,modelos
   disparo=agora;
   const {olho,frente,p,ombro}=quadro;
   const alvo=selecionarAlvoPulso(olho,frente,alvos(p),()=>true);
-  const d=alvo?cruzarAlvoPulso(olho,frente,alvo.p,alvo.dimensoes):alcancePulso;
+  const {d,cabeca}=alvo?colisaoAlvoPulso(olho,frente,alvo):{d:alcancePulso,cabeca:false};
   const parede=impactoPulsoNoMundo(olho,frente,d,superficie);
   const fim=parede?.p??olho.map((v,i)=>v+frente[i]*d);
   const distancia=parede?.d??d;
   trajeto={fim,impacto:!!(parede||alvo),origem:(ombro??olho).map((v,i)=>v+frente[i]*(ombro ? .89 : 1.05))};
   som('disparo',distancia);
   if(parede)return 'Impacto na superfície';
-  if(!alvo?.atingir?.())return alvo?'Impacto':'Disparo';
-  if(alvo.tipo==='condutor')destrocos.push({p:alvo.p,ate:agora+12000});
   quadro.alvo=null;
-  return alvo.tipo==='condutor'?'Viatura destruída':'NPC abatido'
+  if(alvo?.tipo==='condutor')return danos.atingir(alvo,agora);
+  if(!alvo?.atingir?.(cabeca))return alvo?'Impacto':'Disparo';
+  return cabeca?'Acerto na cabeça · +2 RP':'NPC abatido · +1 RP'
  }
  function desenharMalha(dados,modo){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.DYNAMIC_DRAW);
@@ -98,19 +138,29 @@ function criarArmaPulso(gl,pos,col,{alvos,linha,superficie=()=>-Infinity,modelos
   const maoMundo=[p.x+mao[0]*c+mao[2]*s,(p.y||0)+mao[1]+.32,p.z-mao[0]*s+mao[2]*c];
   quadro.ombro=maoMundo.map((v,i)=>v-frente[i]*.32+direita[i]*.045)
  }
- function desenhar(agora){
-  while(destrocos.length&&destrocos[0].ate<=agora)destrocos.shift();
-  const fumo=[];
-  for(const {p,ate} of destrocos){
-   if(p.tipo==='autocarro')modelos.autocarro(p,[.08,.075,.075]);
-   else modelos.car(p,[.085,.068,.063]);
-   modelos.avaria(p);
-   for(let i=0;i<8;i++){
-    const t=((agora-ate+12000+i*185)%1480)/1480;
-    fumo.push({x:p.x+t*Math.sin(i)*.45,z:p.z+t*.6,y:(p.y||0)+.98+2.2*t,t,vida:1});
-   }
+ function emitir(particulas,p,agora,tipo){
+  const chama=tipo===2,n=chama?15:10;
+  for(let i=0;i<n;i++){
+   const f=((agora*.001+i/n+(p.z%17)*.13)%1+1)%1;
+   const a=i*2.39,c=Math.cos(p.angle),s=Math.sin(p.angle),capo=p.tipo==='autocarro'?2.9:1.55;
+   particulas.push({x:p.x+capo*s+Math.cos(a)*f*.63,z:p.z+capo*c+Math.sin(a)*f*.63,
+    y:(p.y||0)+.72+f*(chama?1.20:2.7),t:f,vida:1,tipo});
   }
-  if(destrocos.length){modelos.flush();modelos.desenharVapor(fumo)}
+ }
+ function desenhar(agora,observador=quadro?.p){
+  const fumo=[],destrocos=observador?danos.visiveis(observador,agora,280):[];
+  for(const {p,ardeAte} of destrocos){
+   const arde=agora<ardeAte,cor=arde?[.054,.031,.023]:[.017,.015,.015];
+   if(p.tipo==='autocarro')modelos.autocarro(p,cor);
+   else modelos.car(p,cor);
+   modelos.avaria(p);
+   if(arde){emitir(fumo,p,agora,1);emitir(fumo,p,agora,2)}
+  }
+  if(destrocos.length)modelos.flush();
+  if(observador&&danos.sofreuDano)for(const p of frota(observador,170)){
+   if(danos.fumo(p.origemRede))emitir(fumo,p,agora,1)
+  }
+  if(fumo.length)modelos.desenharVapor(fumo);
   const idade=agora-disparo;
   if(trajeto&&idade>=0&&idade<160){
    const {origem,fim,impacto}=trajeto,dados=[];
@@ -149,5 +199,7 @@ function criarArmaPulso(gl,pos,col,{alvos,linha,superficie=()=>-Infinity,modelos
    desenharMalha(new Float32Array(dados),gl.TRIANGLES);
   }
  }
- return {atualizar,apoiar,disparar,desenhar,limpar(){quadro=null}}
+ return {atualizar,apoiar,disparar,desenhar,
+  destrocos(p,alcance=55){return danos.visiveis(p,performance.now(),alcance).map(d=>d.p)},
+  limpar(){quadro=null}}
 }
