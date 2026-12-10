@@ -2191,7 +2191,7 @@ function drawPeople(ocultarJogador=false){
   async google(callback){
    const settings=await cloudCall('/auth/v1/settings',undefined,undefined,'GET');
    if(!settings.external?.google)return false;
-   const parametros=new URLSearchParams({provider:'google',redirect_to:callback});
+   const parametros=new URLSearchParams({provider:'google',redirect_to:callback,prompt:'select_account'});
    location.assign(cloud.url+'/auth/v1/authorize?'+parametros);
    return true;
   },
