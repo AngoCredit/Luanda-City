@@ -1,4 +1,4 @@
-function criarInvestigacaoKilamba({chamar,jogador,posicao,entrar,modelos,avisar,focar}){
+function criarInvestigacaoKilamba({chamar,jogador,posicao,entrar,modelos,avisar,focar,concluir}){
  const botao=document.querySelector('#denunciar-kilamba');
  const origem={x:3892,z:21265};
  const roupas={
@@ -8,7 +8,8 @@ function criarInvestigacaoKilamba({chamar,jogador,posicao,entrar,modelos,avisar,
  };
  let cena=null,ocupado=false,consultaEm=0,amostraEm=0,alvo=null,indisponivel=false;
  function receber(dados){
-  if(dados?.mensagem)avisar(dados.mensagem);
+  if(dados?.estado==='concluida')concluir('O Homem de Calças Vermelhas',dados.mensagem);
+  else if(dados?.mensagem)avisar(dados.mensagem);
   cena=dados?.estado==='activa'?dados:null;
   amostraEm=performance.now();
  }

@@ -255,5 +255,23 @@ function criarSomCidade(definicoes){
   }
   passoAnterior=passo;
  }
- return {desbloquear,atualizar,arma,sirenes,radioPolicia,disparoPolicia};
+ function missaoCompletada(){
+  if(!graus.som||!graus.volume||!som||ctx.state!=='running')return;
+  const inicio=ctx.currentTime;
+  for(const [frequencia,atraso,duracao,nivel] of [
+   [246.94,0,.60,.09],[369.99,0,.65,.065],[493.88,.18,.62,.08],
+   [587.33,.36,.83,.075],[739.99,.53,.88,.065],[987.77,.68,.78,.045]
+  ]){
+   const nota=ctx.createOscillator(),envelope=ganho();
+   nota.type='triangle';nota.frequency.value=frequencia;
+   nota.connect(envelope).connect(som.efeitos);
+   const t=inicio+atraso;
+   envelope.gain.setValueAtTime(.0001,t);
+   envelope.gain.exponentialRampToValueAtTime(nivel,t+.05);
+   envelope.gain.exponentialRampToValueAtTime(.0001,t+duracao);
+   nota.onended=()=>{nota.disconnect();envelope.disconnect()};
+   nota.start(t);nota.stop(t+duracao)
+  }
+ }
+ return {desbloquear,atualizar,arma,sirenes,radioPolicia,disparoPolicia,missaoCompletada};
 }
