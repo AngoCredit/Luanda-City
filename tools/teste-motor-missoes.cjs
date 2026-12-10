@@ -23,7 +23,7 @@ async function testar() {
    insert into luanda_vida.players values
     ('${jogador}','{"balance":1000}'),('${outro}','{"balance":500}');
   `);
-  const migration = join(__dirname, '../supabase/migrations/20261210202009_motor_missoes.sql');
+  const migration = join(__dirname, '../supabase/migrations/20261210202920_motor_missoes.sql');
   await db.exec(readFileSync(migration, 'utf8'));
   await db.exec(`
    insert into luanda_missoes.missions
