@@ -118,3 +118,136 @@ function criarMoradiasTalatona(gl,pos,col,carregar){
  }
  return {ativas,aproximar,colisao,desenhar};
 }
+
+function estruturasDoMapa(estabelecimentos,bases){
+ const modelos=new Map();
+ function adicionar(id,nome,x,z,asset){
+  if(asset&&nome&&!/fechado|closed/i.test(nome)&&Number.isFinite(x)&&Number.isFinite(z))
+   modelos.set(id,{id,nome,x,z,asset});
+ }
+ for(const [id,tipo,nome,x,z] of estabelecimentos){
+  let asset;
+  if(/\b(estacionamento|parking)\b/i.test(nome))asset='parque_estacionamento_01';
+  else if(tipo==='mercado'&&/supermerc|kero|kibabo|angomart|fresmart|shoprite|\bspar\b|intermarket/i.test(nome))
+   asset='supermercado_01';
+  else if(tipo==='restaurante'&&/burger|búrguer|hamburg/i.test(nome))asset='burger_01';
+  else if(tipo==='restaurante'&&/caf[eé]|pastelaria|coffee/i.test(nome))asset='cafe_01';
+  adicionar(id,nome,x,z,asset);
+ }
+ for(const {osm,tipo,nome,x,z} of bases){
+  if(tipo==='policia')adicionar(osm,nome,x,z,'posto_policia_01');
+  else if(/\b(estacionamento|parking)\b/i.test(nome))adicionar(osm,nome,x,z,'parque_estacionamento_01');
+ }
+ return [...modelos.values()];
+}
+
+function pontoNaRua(rua,x,z){
+ const [a,b,c,d]=rua,u=c-a,v=d-b;
+ const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/Math.max(.0001,u*u+v*v)));
+ return [a+t*u,b+t*v];
+}
+
+function implantarEstrutura(local,asset,ruas,livre,ocupados){
+ if(!ruas.length)return null;
+ const [[ux,vx],[uz,vz]]=asset.bounds_blender_xyz;
+ for(const raio of [0,7,14,22,32])for(let i=0;i<(raio?12:1);i++){
+  const rumo=i*Math.PI/6,x=local.x+raio*Math.cos(rumo),z=local.z+raio*Math.sin(rumo);
+  let frente=null,dist=Infinity;
+  for(const rua of ruas){
+   const ponto=pontoNaRua(rua,x,z),d=Math.hypot(ponto[0]-x,ponto[1]-z);
+   if(d<dist){dist=d;frente=ponto}
+  }
+  if(dist<2||dist>55)continue;
+  const angulo=Math.atan2(frente[0]-x,frente[1]-z),c=Math.cos(angulo),s=Math.sin(angulo);
+  for(const escala of [1,.8]){
+   const w=Math.max(-ux,vx)*escala+.45,d=Math.max(-uz,vz)*escala+.45;
+   const alcance=Math.hypot(w,d);
+   if(dist>23+alcance||ocupados.some(p=>Math.hypot(x-p.x,z-p.z)<alcance+p.alcance))continue;
+   const raioRua=alcance+5;
+   const nasImediacoes=ruas.filter(([a,b,c,d])=>
+    Math.min(a,c)<=x+raioRua&&Math.max(a,c)>=x-raioRua&&Math.min(b,d)<=z+raioRua&&Math.max(b,d)>=z-raioRua);
+   const ponto=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
+   const bloqueia=(px,pz,margem=0)=>Math.abs((px-x)*c-(pz-z)*s)<w+margem&&Math.abs((px-x)*s+(pz-z)*c)<d+margem;
+   let seguro=true;
+   const nx=Math.ceil(w),nz=Math.ceil(d);
+   for(let a=-nx;seguro&&a<=nx;a++)for(let b=-nz;seguro&&b<=nz;b++){
+    const [px,pz]=ponto(a*w/nx,b*d/nz);
+    seguro=livre(px,pz)&&!nasImediacoes.some(rua=>{
+     const [u,v]=pontoNaRua(rua,px,pz);
+     return Math.hypot(u-px,v-pz)<(rua[4]===2?4.7:3.2);
+    });
+   }
+   if(seguro)return {...local,x,z,alcance,escala,ponto,bloqueia};
+  }
+ }
+ return null;
+}
+
+function criarEstruturasDoMapa(gl,pos,col,carregar,locais,gps,livre,podeImplantar){
+ const fonte=criarMostruarioUrbano(carregar),catalogo=new Map(),malhas=new Map();
+ const ativos=new Map(),grade=new Map(),semLote=new Set();
+ let proximaConsulta=0;
+ for(const local of locais){
+  const k=Math.floor(local.x/160)+':'+Math.floor(local.z/160);
+  if(!grade.has(k))grade.set(k,[]);
+  grade.get(k).push(local);
+ }
+ void fonte.catalogo().then(assets=>{
+  for(const a of assets)catalogo.set(a.id,a);
+ }).catch(erro=>console.warn('Catálogo de estruturas indisponível.',erro));
+ function aproximar(x,z){
+  const agora=performance.now();
+  if(agora<proximaConsulta||!catalogo.size||gl.isContextLost())return;
+  proximaConsulta=agora+400;
+  for(const [id,p] of ativos)if(Math.hypot(x-p.x,z-p.z)>320){
+   gl.deleteBuffer(p.buffer);ativos.delete(id);
+  }
+  const ix=Math.floor(x/160),iz=Math.floor(z/160);
+  const perto=[];
+  for(let i=ix-2;i<=ix+2;i++)for(let j=iz-2;j<=iz+2;j++)
+   for(const p of grade.get(i+':'+j)??[])
+    if(Math.hypot(p.x-x,p.z-z)<230&&!ativos.has(p.id)&&!semLote.has(p.id)&&podeImplantar(p.x,p.z))perto.push(p);
+  const ocupados=[...ativos.values()];
+  let tentativas=0;
+  for(const local of perto){
+   const asset=catalogo.get(local.asset);
+   if(!asset)continue;
+   if(!malhas.has(asset.id)){
+    malhas.set(asset.id,null);
+    void fonte.ler(asset).then(vertices=>malhas.set(asset.id,vertices)).catch(erro=>{
+     malhas.set(asset.id,[]);console.warn('Estrutura indisponível.',erro);
+    });
+   }
+   const malha=malhas.get(asset.id);
+   if(!malha?.length)continue;
+   if(tentativas++===3)break;
+   const lote=implantarEstrutura(local,asset,gps.ruasProximas(local.x,local.z,72),livre,ocupados);
+   if(!lote){semLote.add(local.id);continue}
+   if(lote.bloqueia(x,z,2))continue;
+   const dados=new Float32Array(malha);
+   for(let i=0;i<dados.length;i+=6){
+    [dados[i],dados[i+2]]=lote.ponto(dados[i]*lote.escala,dados[i+2]*lote.escala);
+    dados[i+1]=dados[i+1]*lote.escala+.32;
+   }
+   const buffer=gl.createBuffer();
+   if(!buffer)continue;
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,dados,gl.STATIC_DRAW);
+   lote.buffer=buffer;lote.n=dados.length/6;
+   ocupados.push(lote);ativos.set(local.id,lote);
+  }
+ }
+ function colisao(x,z,margem){
+  for(const lote of ativos.values())if(lote.bloqueia(x,z,margem))return true;
+  return false;
+ }
+ function desenhar(x,z){
+  for(const lote of ativos.values()){
+   if(Math.hypot(x-lote.x,z-lote.z)>270)continue;
+   gl.bindBuffer(gl.ARRAY_BUFFER,lote.buffer);
+   gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);
+   gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);
+   gl.drawArrays(gl.TRIANGLES,0,lote.n);
+  }
+ }
+ return {aproximar,colisao,desenhar};
+}
