@@ -28,9 +28,11 @@ function criarSomCidade(definicoes){
  const Audio=window.AudioContext||window.webkitAudioContext;
  let ctx,som,velAnterior=0,motorAnterior=false,passoAnterior=-1,impactoEm=-10;
  const graus=definicoes.valores,gravacoes=new Map(),passos=[];
+ const radioSic=new Map();
+ let filaSic=Promise.resolve(),radioRestante=0;
  let pediuGravacoes=false,ultimoPasso=-1;
- async function lerGravacao(nome){
-  const resposta=await fetch('assets/audio-cidade/'+nome+'.mp3',{signal:AbortSignal.timeout(12000)});
+ async function lerGravacao(nome,extensao='mp3'){
+  const resposta=await fetch('assets/audio-cidade/'+nome+'.'+extensao,{signal:AbortSignal.timeout(12000)});
   if(!resposta.ok)throw Error('Áudio indisponível: '+nome);
   return ctx.decodeAudioData(await resposta.arrayBuffer());
  }
@@ -151,6 +153,57 @@ function criarSomCidade(definicoes){
    batida(4200,.15,.035,'highpass',.22)
   }
  }
+ function panSic(origem,ouvinte,rumo){
+  const dx=origem.x-ouvinte.x,dz=origem.z-ouvinte.z,d=Math.hypot(dx,dz);
+  return Math.max(-1,Math.min(1,(Math.cos(rumo)*dx-Math.sin(rumo)*dz)/Math.max(3,d)))
+ }
+ function sirenes(unidades,ouvinte,rumo,t){
+  if(!som)return;
+  som.sirenes??=[0,1].map(()=>{
+   const onda=ctx.createOscillator(),volume=ganho(),pan=ctx.createStereoPanner?.();
+   onda.type='triangle';onda.connect(filtro('lowpass',2200)).connect(volume);
+   if(pan)volume.connect(pan).connect(som.efeitos);else volume.connect(som.efeitos);
+   onda.start();return {onda,volume,pan}
+  });
+  const perto=unidades.map(v=>({v,d:Math.hypot(v.x-ouvinte.x,v.z-ouvinte.z)})).sort((a,b)=>a.d-b.d);
+  som.sirenes.forEach(({onda,volume,pan},i)=>{
+   const fonte=perto[i],d=fonte?.d??Infinity;
+   suavizar(volume.gain,d<220?.19*(1-d/220)/(1+d/45):0,.12);
+   if(!fonte||d>=220)return;
+   const fase=t*.001*(i===0?1:1.13)+i*.55;
+   suavizar(onda.frequency,710+370*(1+Math.sin(fase*4.4))*.5,.047);
+   if(pan)suavizar(pan.pan,panSic(fonte.v,ouvinte,rumo),.13);
+  })
+ }
+ function radioPolicia(codigo,volume=1){
+  if(!graus.som||!graus.volume||!volume||radioRestante>=2)return;
+  desbloquear();
+  if(!som)return;
+  if(!radioSic.has(codigo))radioSic.set(codigo,lerGravacao('sic-'+codigo,'wav').catch(()=>{
+   radioSic.delete(codigo);return null
+  }));
+  const gravacao=radioSic.get(codigo);
+  radioRestante++;
+  filaSic=filaSic.then(async()=>{
+   const audio=await gravacao;
+   if(!audio||!graus.som||ctx.state!=='running'||document.hidden)return;
+   const fonte=ctx.createBufferSource(),voz=ganho(.60*volume),alto=filtro('highpass',420),baixo=filtro('lowpass',2800);
+   fonte.buffer=audio;fonte.connect(alto).connect(baixo).connect(voz).connect(som.efeitos);
+   batida(1800,.13,.10,'bandpass');
+   await new Promise(resolve=>{
+    fonte.onended=()=>{fonte.disconnect();alto.disconnect();baixo.disconnect();voz.disconnect();resolve()};
+    fonte.start(ctx.currentTime+.105);
+   });
+   batida(1650,.10,.095,'bandpass');
+  }).catch(()=>{radioSic.delete(codigo)}).finally(()=>{radioRestante--})
+ }
+ function disparoPolicia(origem,ouvinte,rumo){
+  if(!som)return;
+  const d=Math.hypot(origem.x-ouvinte.x,origem.z-ouvinte.z),pan=panSic(origem,ouvinte,rumo);
+  const nivel=.6/(1+d/20);
+  batida(3200,nivel,.10,'highpass',pan);
+  batida(280,nivel*.65,.22,'lowpass',pan);
+ }
  function atualizar({ativo,distanciaMar,velocidade,motorLigado,acelerar,trafego,esterco=0,passoPe=null,
   voo=false,altitude=0,impulso=0,config=somMundoPadrao}){
   if(!som||ctx.state!=='running')return;
@@ -202,5 +255,5 @@ function criarSomCidade(definicoes){
   }
   passoAnterior=passo;
  }
- return {desbloquear,atualizar,arma};
+ return {desbloquear,atualizar,arma,sirenes,radioPolicia,disparoPolicia};
 }

@@ -168,7 +168,7 @@ function criarCombate({peoes,linha,patrulhas,estado,agir,agora,impedirMenus,reco
    if(p&&ativo&&!detido())atingir(origem,id,p);
   }
   if(ativo)void processar();
-  patrulhas.passo(dt,p,procurado()&&!detido(),deter);
+  if(ativo)patrulhas.passo(dt,p,procurado()&&!detido(),deter);
   sinais.hidden=!ativo||detido()||tempo>=ateAviso;
   if(ativo)mostrarDetencao();else if(painel.open)painel.close();
  }

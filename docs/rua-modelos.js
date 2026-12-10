@@ -449,7 +449,7 @@ function streetModels(gl,pos,col){
    block(p,x,y,z,r,.038*f,r,cor);
   }
  }
- function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1,pants=[.045,.068,.094]){
+ function person(p,step,shirt=[.12,.30,.25],carrying=false,soco=-1,pants=[.045,.068,.094],mirando=false){
   const skin=[.35,.17,.095];if(!p.y)shadow(p,.31,.23);
   limb(p,[0,.78,0],[0,1.36,0],.17,.235,shirt);
   limb(p,[0,1.38,0],[0,1.48,0],.073,.08,skin);
@@ -463,9 +463,21 @@ function streetModels(gl,pos,col){
    const golpe=s===-1&&soco>=0?Math.sin(soco/.58*Math.PI):0;
    const elbow=[s*.255,1.08+golpe*.27,-swing*.52+golpe*.25];
    limb(p,[s*.20,1.33,0],elbow,.081,.072,shirt);
-   limb(p,elbow,[s*.23,carrying?1.04:.88+golpe*.47,carrying?.22:-swing+golpe*.62],.061,.049,skin)
+   limb(p,elbow,mirando?[s*.07,1.20,.49]:
+    [s*.23,carrying?1.04:.88+golpe*.47,carrying?.22:-swing+golpe*.62],.061,.049,skin)
   }
   if(carrying)block(p,0,.91,.23,.43,.28,.34,[.68,.37,.14])
+ }
+ function armaPolicia(p,disparo){
+  block(p,.045,1.205,.55,.084,.085,.29,[.083,.095,.105]);
+  block(p,.045,1.13,.48,.071,.11,.08,[.085,.087,.09]);
+  if(!disparo)return;
+  const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=disparo.x-p.x,dz=disparo.z-p.z;
+  const x=dx*c-dz*s,z=dx*s+dz*c,y=disparo.y,laranja=[1,.52,.085];
+  face(p,[.045,1.24,.71],[.19,1.30,.65],[.045,1.48,.61],laranja);
+  face(p,[.045,1.24,.71],[.045,1.48,.61],[-.12,1.29,.65],laranja);
+  const a=[.035,1.24,.72],b=[.055,1.26,.72],fim=[x,y,z];
+  face(p,a,b,fim,[1,.76,.35]);face(p,b,a,fim,[1,.76,.35])
  }
  function avaria(p){
   const vermelho=[.96,.28,.05],escuro=[.27,.20,.14];
@@ -529,5 +541,5 @@ function streetModels(gl,pos,col){
   block(p,x,y+.44,z,.22,.24,.21,cor);
   for(const lado of [-1,1])block(p,x+lado*.145,y+.25,z+.19,.10,.10,.37,cor);
  }
- return {chapeu,botas,sangue,luzesPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,avaria,beacon,flush,casa,condutor}
+ return {chapeu,botas,sangue,luzesPolicia,armaPolicia,wheel,cao,painels,escape,desenharVapor,shadow,car,servico,autocarro,taxi,person,parcel,avaria,beacon,flush,casa,condutor}
 }

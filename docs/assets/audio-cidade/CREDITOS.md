@@ -9,3 +9,7 @@ As gravações abaixo foram obtidas nas páginas dos autores no OpenGameArt. Tod
 - **Passos** — GboxMikeFozzy, [Footsteps](https://opengameart.org/content/footsteps-0) · `01-footstep_0.ogg` a `04-footstep.ogg`.
 
 Os sons foram recortados, ajustados em nível e convertidos para MP3. Os ambientes e o motor têm transições entre o fim e o início de cada ciclo.
+
+## Rádio e sirenes do SIC
+
+As quatro falas originais do rádio foram sintetizadas localmente com as vozes Daniel e Maria em português do Windows. Os ficheiros `sic-*.wav` são reproduzidos com um filtro de rádio. As sirenes e os disparos da polícia são sintetizados pelo jogo.
