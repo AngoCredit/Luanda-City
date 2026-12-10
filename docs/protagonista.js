@@ -23,6 +23,29 @@ async function carregarProtagonistaV1(gl,programa,pos){
  const cor=gl.getAttribLocation(programa,'col');
  const altura=gl.getUniformLocation(programa,'alturaModelo'),postura=gl.getUniformLocation(programa,'posturaNpc');
  const textura=gl.getUniformLocation(programa,'roupa');gl.uniform1i(textura,1);
+ const mapaNormal=gl.getUniformLocation(programa,'normalProtagonista');
+ const relevo=gl.getUniformLocation(programa,'relevoProtagonista');
+ let relevoDisponivel=false;
+ if(mapaNormal!==null){
+  gl.uniform1i(mapaNormal,7);
+  const normal=new Image();normal.src='modelos/protagonista-luanda-normal.jpg';
+  void normal.decode().then(()=>{
+   gl.activeTexture(gl.TEXTURE7);
+   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,normal);
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   if(Number.isInteger(Math.log2(normal.width))&&Number.isInteger(Math.log2(normal.height))){
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+   }
+   gl.activeTexture(gl.TEXTURE0);
+   relevoDisponivel=true;
+  }).catch(erro=>console.warn('Mapa de normais do protagonista indisponível.',erro));
+ }
  const ativo=gl.getUniformLocation(programa,'v1Ativo'),mistura=gl.getUniformLocation(programa,'v1Mistura'),pose=gl.getUniformLocation(programa,'poseModelo');
  const destino=gl.getAttribLocation(programa,'v1Proximo'),uv=gl.getAttribLocation(programa,'v1UV');
  const anteriorA=gl.getAttribLocation(programa,'v1AnteriorA'),anteriorB=gl.getAttribLocation(programa,'v1AnteriorB');
@@ -165,7 +188,9 @@ async function carregarProtagonistaV1(gl,programa,pos){
   gl.bindBuffer(gl.ARRAY_BUFFER,geometria);
   gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,8,uvOffset);
   if(mascara){gl.bindBuffer(gl.ARRAY_BUFFER,mascara);gl.enableVertexAttribArray(marcaRoupa);gl.vertexAttribPointer(marcaRoupa,2,gl.UNSIGNED_BYTE,true,2,0)}
+  gl.uniform1f(relevo,relevoDisponivel?1:0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_SHORT,0);
+  gl.uniform1f(relevo,0);
   if(mascara)gl.disableVertexAttribArray(marcaRoupa);
   gl.uniform4f(corCamisa,0,0,0,0);gl.uniform4f(corCalcas,0,0,0,0);
   gl.disableVertexAttribArray(anteriorA);gl.disableVertexAttribArray(anteriorB);gl.enableVertexAttribArray(cor);gl.disableVertexAttribArray(destino);gl.disableVertexAttribArray(uv);gl.uniform1f(ativo,0);gl.uniform1f(altura,0);gl.uniform1f(postura,0);
