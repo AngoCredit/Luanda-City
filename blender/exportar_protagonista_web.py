@@ -49,11 +49,11 @@ def distancia_mao(coords, calcas, maos):
     return [min(arvore.find(coords[indice])[2] for indice in mao) for mao in maos]
 
 
-def exportar(out):
+def exportar(out, *, dados_topologia=None, exportar_cor=True):
     cena = bpy.context.scene
     rig, = (o for o in cena.objects if o.type == 'ARMATURE')
     obj, = (o for o in cena.objects if o.type == 'MESH' and o.find_armature() == rig)
-    verts, uvs, indices = topologia(obj.data)
+    verts, uvs, indices = dados_topologia if dados_topologia is not None else topologia(obj.data)
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
     repouso = coordenadas(obj)
@@ -133,11 +133,12 @@ def exportar(out):
     (out / 'protagonista-luanda.bin').write_bytes(
         struct.pack('<III', len(verts), len(indices), AMOSTRAS) + uvs.tobytes() + b''.join(poses) + indices.tobytes())
     (out / 'pegas-luanda.json').write_text(json.dumps(pegas, separators=(',', ':')), encoding='utf-8')
-    material = obj.data.materials[0]
-    shader = next(n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    cor = shader.inputs['Base Color'].links[0].from_node.image
-    cor.file_format = 'JPEG'
-    cor.save(filepath=str(out / 'protagonista-luanda.jpg'))
+    if exportar_cor:
+        material = obj.data.materials[0]
+        shader = next(n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        cor = shader.inputs['Base Color'].links[0].from_node.image
+        cor.file_format = 'JPEG'
+        cor.save(filepath=str(out / 'protagonista-luanda.jpg'))
     print('PROTAGONISTA_WEB', len(verts), len(indices), len(poses))
 
 

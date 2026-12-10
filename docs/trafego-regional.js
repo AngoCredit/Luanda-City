@@ -1,6 +1,6 @@
-function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,poseNpc,morto,ocupada,aoMoverViatura}){
+function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,poseNpc,morto,ocupada,aoMoverViatura,movel=()=>false}){
  const memoria=new Map();
- let ativos=[], setAtual='', proximidade=0, consulta=0;
+ let ativos=[], setAtual='', proximidade=0, consulta=0, mediaFrame=1/60;
  const {size,coord,nos,vizinhos}=rede;
  const ruido=n=>{const x=Math.sin(n*78.233+4.712)*43758.5453;return x-Math.floor(x)};
  const distancia=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -35,7 +35,8 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
   const id=i+','+j;
   if(memoria.has(id))return memoria.get(id);
   const base=(i+200)*641+(j+200)*17;
-  const carros=Math.min(12,Math.ceil(configuracaoCidade.veiculos*.68)),peoes=Math.min(3,Math.ceil(configuracaoCidade.peoes/3));
+  const carros=Math.min(movel()?13:18,Math.ceil(configuracaoCidade.veiculos*(movel()?1:1.2)));
+  const peoes=Math.min(3,Math.ceil(configuracaoCidade.peoes/3));
   const entities=[];
   for(let k=0;k<carros+peoes;k++){
    const p=criar(i,j,k>=carros,base*32+(k>=carros?16+k-carros:k));
@@ -103,11 +104,13 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
  }
  function passo(dt,c,obstaculos=[]){
   atualizarAtivos(c);
+  mediaFrame+=(dt-mediaFrame)*Math.min(1,dt*1.5);
+  const alcance=movel()||mediaFrame>1/28?550:720;
   proximidade=0;
   consulta-=dt;
   const mover=consulta<=0, parte=mover?Math.max(.06,.06-consulta):0;
   if(mover)consulta=.06;
-  const perto=ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&distancia(e.pos,c)<920);
+  const perto=ativos.filter(e=>!e.retirado&&!ocupada(e.pos.origemRede)&&distancia(e.pos,c)<alcance+200);
   const grelha=grelhaViaturas();
   const admitidos=new Set();
   for(const p of obstaculos)grelha.inserir(p);
@@ -132,7 +135,7 @@ function criarTrafegoRegional(rede,{livre,distanciaAoVermelho,pertoDaMarginal,po
     avancar(e,parte,grelha.perto(e.pos),grelha);
     grelha.inserir(e.pos);
    }
-   const alvo=pertoDaMarginal(e.pos.x,e.pos.z)?0:Math.max(0,Math.min(1,(720-d)/180));
+   const alvo=pertoDaMarginal(e.pos.x,e.pos.z)?0:Math.max(0,Math.min(1,(alcance-d)/180));
    e.opacidade+=(alvo-e.opacidade)*Math.min(1,dt*2);
    if(e.tipo!=='peao'&&e.opacidade>.3)proximidade+=Math.max(0,1-d/75);
   }

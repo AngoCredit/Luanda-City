@@ -106,8 +106,8 @@ def agachamento(cena, rig, obj, nome, abaixado, em_pe, inclinacao):
     print('AGACHAR_ALTURA', nome, round(min(alturas), 3), round(max(alturas), 3))
 
 
-def capoeira_web(cena, rig, obj, acao, out):
-    indices, _, _ = topologia(obj.data)
+def capoeira_web(cena, rig, obj, acao, out, *, dados_topologia=None, tempo_publicado=None):
+    indices, _, _ = dados_topologia if dados_topologia is not None else topologia(obj.data)
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
     repouso = coordenadas(obj)
@@ -118,6 +118,8 @@ def capoeira_web(cena, rig, obj, acao, out):
     inicio, fim = acao.frame_range
     duracao = (fim - inicio) * cena.render.fps_base / cena.render.fps
     amostras = max(2, round(duracao * 18) + 1)
+    if tempo_publicado is not None:
+        amostras, duracao = tempo_publicado
     poses = []
     for i in range(amostras):
         amostrar(cena, inicio + (fim - inicio) * i / (amostras - 1))

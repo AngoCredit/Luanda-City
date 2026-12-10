@@ -12,11 +12,11 @@ from exportar_protagonista_web import coordenadas, topologia
 from preparar_protagonista import amostrar, importar_fbx, retarget
 
 
-def exportar(fbx, destino):
+def exportar(fbx, destino, *, dados_topologia=None):
     cena = bpy.context.scene
     rig, = (obj for obj in cena.objects if obj.type == 'ARMATURE')
     malha, = (obj for obj in cena.objects if obj.type == 'MESH' and obj.find_armature() == rig)
-    indices, _, _ = topologia(malha.data)
+    indices, _, _ = dados_topologia if dados_topologia is not None else topologia(malha.data)
     rig.animation_data.use_nla = False
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
