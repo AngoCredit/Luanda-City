@@ -40,7 +40,8 @@ function criarSomCidade(definicoes){
   const compressor=ctx.createDynamicsCompressor();
   master.connect(compressor).connect(ctx.destination);
   const fundo=ganho(),mar=ganho(),rodagem=ganho(),motor=ganho(),resvalar=ganho(),efeitos=ganho();
-  for(const node of [fundo,mar,rodagem,motor,resvalar,efeitos])node.connect(master);
+  const vento=ganho(),jato=ganho();
+  for(const node of [fundo,mar,rodagem,motor,resvalar,efeitos,vento,jato])node.connect(master);
   const buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
   const dados=buf.getChannelData(0);
   let ruidoGrave=0;
@@ -54,6 +55,10 @@ function criarSomCidade(definicoes){
   const bandaPiso=filtro('bandpass',860),bandaDerrape=filtro('bandpass',2350);
   ruido.connect(bandaPiso).connect(rodagem);
   ruido.connect(bandaDerrape).connect(resvalar);
+  const bandaVento=filtro('bandpass',380),bandaJato=filtro('bandpass',920);
+  bandaVento.Q.value=.55;bandaJato.Q.value=.8;
+  ruido.connect(bandaVento).connect(vento);
+  ruido.connect(bandaJato).connect(jato);
   ruido.start();
   const grave=ctx.createOscillator(),harmonico=ctx.createOscillator(),pulso=ctx.createOscillator();
   const abafado=filtro('lowpass',350);
@@ -61,7 +66,11 @@ function criarSomCidade(definicoes){
   grave.connect(abafado);harmonico.connect(ganho(.18)).connect(abafado);
   pulso.type='sine';pulso.connect(ganho(.27)).connect(abafado);
   abafado.connect(motor);grave.start();harmonico.start();pulso.start();
-  som={master,fundo,mar,rodagem,motor,resvalar,efeitos,grave,harmonico,pulso,abafado,bandaPiso,buf};
+  const turbina=ctx.createOscillator(),turbinaFiltro=filtro('lowpass',1150);
+  turbina.type='triangle';turbina.frequency.value=170;
+  turbina.connect(turbinaFiltro).connect(ganho(.11)).connect(jato);turbina.start();
+  som={master,fundo,mar,rodagem,motor,resvalar,efeitos,vento,jato,bandaVento,bandaJato,turbina,
+   grave,harmonico,pulso,abafado,bandaPiso,buf};
  }
  function desbloquear(){
   if(!Audio)return;
@@ -85,7 +94,8 @@ function criarSomCidade(definicoes){
   g.gain.setValueAtTime(volume,inicio);g.gain.exponentialRampToValueAtTime(.001,inicio+duracao);
   fonte.start(inicio,Math.random()*2);fonte.stop(inicio+duracao);
  }
- function atualizar({ativo,distanciaMar,velocidade,motorLigado,acelerar,trafego,esterco=0,passoPe=null,config=somMundoPadrao}){
+ function atualizar({ativo,distanciaMar,velocidade,motorLigado,acelerar,trafego,esterco=0,passoPe=null,
+  voo=false,altitude=0,impulso=0,config=somMundoPadrao}){
   if(!som||ctx.state!=='running')return;
   const master=ativo&&graus.som&&config.ativo&&!document.hidden?graus.volume*config.geral/10000:0;
   suavizar(som.master.gain,master);
@@ -94,13 +104,24 @@ function criarSomCidade(definicoes){
   const v=Math.abs(velocidade), motorVol=graus.motor*config.motor/10000,fx=config.efeitos/100;
   const rpm=28+v*2.7+(acelerar?13:0)+Math.sin(ctx.currentTime*8)*1.3;
   const derrape=motorLigado?Math.min(.18,Math.max(0,v-5)*Math.abs(esterco)*.009):0;
-  suavizar(som.fundo.gain,ambiente*(.055+.065*trafego));
-  suavizar(som.mar.gain,ambiente*costa*onda*.24);
+  const altura=voo?Math.max(0,altitude):0;
+  const pertoDoSolo=1/(1+(altura/120)**2);
+  const aereo=voo?1-Math.exp(-altura/1100):0;
+  const ar=Math.exp(-altura/41000);
+  const potencia=voo?Math.max(0,Math.min(1,impulso)):0;
+  const rajada=.9+.07*Math.sin(ctx.currentTime*1.6)+.03*Math.sin(ctx.currentTime*5.2);
+  suavizar(som.fundo.gain,ambiente*(.055+.065*trafego)*pertoDoSolo);
+  suavizar(som.mar.gain,ambiente*costa*onda*.24*pertoDoSolo);
+  suavizar(som.vento.gain,voo?ambiente*(.046+.19*aereo+.035*potencia)*ar*rajada:0);
+  suavizar(som.bandaVento.frequency,380+320*aereo+105*potencia);
+  suavizar(som.jato.gain,voo?motorVol*(.18+.26*potencia):0,.09);
+  suavizar(som.bandaJato.frequency,920+650*potencia);
+  suavizar(som.turbina.frequency,170+135*potencia+Math.sin(ctx.currentTime*8)*3,.09);
   suavizar(som.efeitos.gain,fx);
   suavizar(som.rodagem.gain,motorLigado?motorVol*Math.min(.16,v*.005):0);
   suavizar(som.resvalar.gain,fx*derrape,.05);
   suavizar(som.bandaPiso.frequency,570+v*25);
-  suavizar(som.motor.gain,motorLigado?motorVol*(.12+Math.min(v*.005,.09)):motorVol*trafego*.033);
+  suavizar(som.motor.gain,motorLigado?motorVol*(.12+Math.min(v*.005,.09)):motorVol*trafego*.033*pertoDoSolo);
   suavizar(som.grave.frequency,motorLigado?rpm:35);
   suavizar(som.harmonico.frequency,motorLigado?rpm*2.015:70);
   suavizar(som.pulso.frequency,motorLigado?rpm*.5:17.5);
@@ -111,7 +132,7 @@ function criarSomCidade(definicoes){
    batida(850,.10,.12,'bandpass');
   }
   velAnterior=v;motorAnterior=motorLigado;
-  const passo=passoPe===null?-1:Math.floor(passoPe/Math.PI);
+  const passo=voo||passoPe===null?-1:Math.floor(passoPe/Math.PI);
   if(master&&passo>=0&&passoAnterior!==-1&&passo!==passoAnterior){
    batida(costa>.55?650:295,costa>.55?.10:.16,.11,'bandpass');
    batida(112,.08,.105,'lowpass');
