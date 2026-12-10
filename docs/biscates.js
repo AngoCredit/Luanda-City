@@ -36,7 +36,7 @@ function progredirBiscate(jogador,acao,opcao,posicao,agora,catalogo,rotas=biscat
 }
 
 function criarAppBiscates({catalogo,posicao,marcar,jogador,agir,entrar,limparGps,agora,
- rotas=()=>biscatesCidade,campo='biscates',tituloApp='Biscates',guiar}){
+ rotas=()=>biscatesCidade,campo='biscates',tituloApp='Biscates',guiar,complemento}){
  const missao=campo==='missoes',tarefa=missao?'missão':'biscate';
  const resolver=p=>typeof p==='string'?catalogo.get(p):p;
  return function abrir(secao,sinal){
@@ -51,6 +51,11 @@ function criarAppBiscates({catalogo,posicao,marcar,jogador,agir,entrar,limparGps
    estado.textContent='Entra em Vida em Luanda para aceitar tarefas e receber Kwanza.';
    botao(secao,'Entrar em Vida em Luanda',entrar);
    return;
+  }
+  if(complemento){
+   const area=document.createElement('div');
+   secao.append(area);
+   complemento(area,sinal);
   }
   const progressos=perfil[campo]??{},ativo=progressos.ativo;
   const feitos=progressos.dia===tempoLuanda(agora()).dia?progressos.feitos:{};
